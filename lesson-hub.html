@@ -114,12 +114,17 @@
     ["18","lesson-18-dc-motor","DC Motor Control","https://www.autoboticedu.com/lessons/lesson-18-dc-motor"],
     ["19","lesson-19-camera-opencv","Camera & OpenCV","https://www.autoboticedu.com/lessons/lesson-19-camera-opencv"],
     ["20","lesson-20-hsv-tracker","HSV Colour Tracker","https://www.autoboticedu.com/lessons/lesson-20-hsv-tracker"],
-    ["21","lesson-21-object-following","Object Following","https://www.autoboticedu.com/lessons/lesson-21-object-following"]
+    ["21","lesson-21-object-following","Object Following","https://www.autoboticedu.com/lessons/lesson-21-object-following"],
+    ["P2","intermediate-gp-2-reaction-game","Reaction Test Game","https://www.autoboticedu.com/lessons/intermediate-gp-2-reaction-game"]
   ];
 
   const grid = document.getElementById("grid");
   const byId = {};
   lessons.forEach(([num,id,title,url])=>{
+    // "P2" = Guided Project 2: coin shows P2 (not LP2), label says "Project 2".
+    const isProject = /^P\d/.test(num);
+    const coinTag = isProject ? num : "L"+num;
+    const kind = isProject ? "Project "+num.slice(1) : "Lesson "+num;
     // Every lesson row above carries its full URL (the /lessons/<slug> dynamic pages).
     const lessonUrl = url;
     const a = document.createElement("a");
@@ -135,11 +140,11 @@
       <div class="stage">
         <div class="check">✓</div>
         <div class="coin">
-          <div class="face front"><span class="sym">$</span><span class="num">L${num}</span></div>
-          <div class="face back"><span class="sym">$</span><span class="num">L${num}</span></div>
+          <div class="face front"><span class="sym">$</span><span class="num">${coinTag}</span></div>
+          <div class="face back"><span class="sym">$</span><span class="num">${coinTag}</span></div>
         </div>
       </div>
-      <div class="label">Lesson ${num}<br>${title}</div>
+      <div class="label">${kind}<br>${title}</div>
       <div class="status">Not done yet</div>`;
     grid.appendChild(a);
     byId[id] = a;
