@@ -123,7 +123,7 @@
 
 <script>
 (function () {
-  var DATA = null, PERIOD = 'week', COURSE = 'all';
+  var DATA = null, PERIOD = 'week', COURSE = 'all', OBS_NOTE = '';
   var ACTIONS = {
     /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
     sessionNote: 'Log every session with a lesson comment, the same day.',
@@ -172,6 +172,53 @@
       list('Quiet students: ' + w.quiet, w.quietList, w.quiet) + list('Stopped students: ' + w.stopped, w.stoppedList, w.stopped);
   }
 
+  // Class observation: shown, never scored. A trainer only receives their own line from the backend.
+  function obsLine(r) {
+    var O = DATA.observation, per = DATA.courses[COURSE][PERIOD];
+    if (!O || !per || !per.obs || r.unassigned) return '';
+    var o = per.obs[String(r.name || '').toLowerCase()];
+    if (!o) return '';
+    return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
+      '<div class="item"><span>Class observation (' + o.count + ', last ' + esc(o.last) + ')</span><span class="n' + (o.secondLook ? ' miss' : '') + '">' + o.avg + '</span></div>' +
+      (o.weakest ? '<div class="item"><span>Lowest line: ' + esc(o.weakest.label) + '</span><span class="n">' + o.weakest.avg + '</span></div>' : '') +
+      '</div><div class="sub" style="margin-top:4px">' + (o.secondLook ? 'Below ' + O.secondLook + ': a second observation is needed. ' : '') + 'Out of 100. Not part of your % yet.</div>';
+  }
+
+  function obsForm() {
+    var O = DATA.observation;
+    if (!O || !O.canObserve) return '';
+    var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    var sel = 'width:100%;margin-top:4px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px \'DM Sans\',sans-serif';
+    var opts = function (arr) { return '<option value="">Choose…</option>' + arr.map(function (x) { return '<option>' + esc(x) + '</option>'; }).join(''); };
+    return '<details class="card" id="obsBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Record a class observation (Kian and head facilitator only)</summary>' +
+      '<div class="sub" style="margin:8px 0">Watch 15 minutes. Score each line 100, 80, 60, 40 or 20. A line at 40 or 20 needs a note. Tell the trainer within one day.</div>' +
+      '<label class="sub">Trainer<select id="obTrainer" style="' + sel + '">' + opts(O.trainers || []) + '</select></label>' +
+      '<label class="sub" style="display:block;margin-top:8px">Course<select id="obCourse" style="' + sel + '">' + opts(['Beginner', 'Intermediate']) + '</select></label>' +
+      '<label class="sub" style="display:block;margin-top:8px">Class date<input type="date" id="obDate" value="' + today + '" max="' + today + '" style="' + sel + '"></label>' +
+      (O.lines || []).map(function (l) {
+        return '<label class="sub" style="display:block;margin-top:10px"><b style="color:var(--text)">' + esc(l.label) + '</b>: ' + esc(l.hint) +
+          '<select class="obScore" data-k="' + esc(l.key) + '" style="' + sel + '">' + opts(O.levels || []) + '</select></label>';
+      }).join('') +
+      '<label class="sub" style="display:block;margin-top:10px">Note (what you saw)<textarea id="obNote" rows="3" maxlength="1000" style="' + sel + '"></textarea></label>' +
+      '<button class="btn" id="obSave">Save observation</button><div class="sub" id="obMsg" style="margin-top:8px"></div></details>';
+  }
+  function wireObsForm() {
+    var b = $('obSave'); if (!b) return;
+    b.onclick = function () {
+      var scores = {};
+      Array.prototype.forEach.call(document.querySelectorAll('.obScore'), function (s) { if (s.value) scores[s.getAttribute('data-k')] = Number(s.value); });
+      var payload = { trainerName: $('obTrainer').value, course: $('obCourse').value, classDate: $('obDate').value, scores: scores, note: $('obNote').value };
+      $('obMsg').textContent = 'Saving…'; b.disabled = true;
+      try { parent.postMessage({ source: 'trainer-observation-save', payload: payload }, '*'); } catch (e) { $('obMsg').textContent = 'Could not send. Refresh the page.'; b.disabled = false; }
+    };
+  }
+  function obsSaved(d) {
+    var m = $('obMsg'), b = $('obSave');
+    if (b) b.disabled = false;
+    if (d.ok) { OBS_NOTE = 'Saved: ' + (d.trainerName || '') + ', ' + d.average + ' out of 100.'; if (m) m.textContent = OBS_NOTE + ' Refreshing…'; }
+    else if (m) m.textContent = d.error || 'Could not save.';
+  }
+
   function card(r, labels) {
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
@@ -197,7 +244,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + '</div>';
   }
 
   function history(h) {
@@ -247,8 +294,10 @@
     html += '<h2>Ranking</h2>' + (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
-      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>';
+      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + obsForm();
     $('out').innerHTML = html;
+    wireObsForm();
+    if (OBS_NOTE && $('obsBox')) { $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     $('copyBtn').onclick = function () {
       var txt = summaryText(rows, p.label);
       var done = function () { var t = $('toast'); t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 1500); };
@@ -266,6 +315,7 @@
   }
 
   function receive(d) {
+    if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
     if (!d || d.source !== 'trainer-scorecard') return;
     DATA = d;
     $('gen').textContent = d.error ? '' : 'Updated ' + new Date(d.generatedAt).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
