@@ -199,7 +199,7 @@
       '<div class="sub" style="margin-top:4px">From the student feedback card. Fun is out of 100. Not part of your % yet.</div>';
   }
 
-  // Lesson-comment quality: graded weekly by Kian's Claude (Goal / Did / Gap / Next, out of 8).
+  // Lesson-comment quality: graded weekly by Kian's Claude (Did / Stuck / Next / Help, Handbook 5.1, out of 8).
   // Shown, never scored yet. A trainer only receives their own line from the backend.
   function cqLine(r) {
     var per = DATA.courses[COURSE][PERIOD];
@@ -216,7 +216,7 @@
       '<div class="item"><span>Lesson comments graded (' + c.count + ')</span><span class="n' + (c.pctGood < 50 ? ' miss' : '') + '">' + c.pctGood + '% good</span></div>' +
       '<div class="item"><span>Average comment score</span><span class="n">' + c.avg + '/8</span></div>' +
       (weak ? '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">Comments to improve (' + (c.okay + c.bad) + ')</summary>' + weak + '</details>' : '') +
-      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more: Goal, Did, Gap, Next. Graded weekly. Not part of your % yet.</div>';
+      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded weekly. Not part of your % yet.</div>';
   }
 
   function obsForm() {
