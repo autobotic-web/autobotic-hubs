@@ -199,6 +199,26 @@
       '<div class="sub" style="margin-top:4px">From the student feedback card. Fun is out of 100. Not part of your % yet.</div>';
   }
 
+  // Lesson-comment quality: graded weekly by Kian's Claude (Goal / Did / Gap / Next, out of 8).
+  // Shown, never scored yet. A trainer only receives their own line from the backend.
+  function cqLine(r) {
+    var per = DATA.courses[COURSE][PERIOD];
+    if (!per || !per.cq || r.unassigned) return '';
+    var c = per.cq[String(r.name || '').toLowerCase()];
+    if (!c) return '';
+    var goodAt = DATA.commentGoodAt || 6;
+    var weak = (c.weak || []).map(function (w) {
+      return '<div class="item" style="display:block"><span><b>' + w.total + '/8</b> · ' + esc(w.date) + ' · ' + esc(w.student) +
+        (w.item ? ' · ' + esc(w.item) : '') + '</span><div class="sub">' + esc(w.reason || '') +
+        (w.editedSince ? ' <i>(edited since grading; regraded next week)</i>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
+      '<div class="item"><span>Lesson comments graded (' + c.count + ')</span><span class="n' + (c.pctGood < 50 ? ' miss' : '') + '">' + c.pctGood + '% good</span></div>' +
+      '<div class="item"><span>Average comment score</span><span class="n">' + c.avg + '/8</span></div>' +
+      (weak ? '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">Comments to improve (' + (c.okay + c.bad) + ')</summary>' + weak + '</details>' : '') +
+      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more: Goal, Did, Gap, Next. Graded weekly. Not part of your % yet.</div>';
+  }
+
   function obsForm() {
     var O = DATA.observation;
     if (!O || !O.canObserve) return '';
@@ -259,7 +279,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + cqLine(r) + '</div>';
   }
 
   function history(h) {
