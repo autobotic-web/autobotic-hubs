@@ -87,6 +87,7 @@
   <div class="step"><b>1</b> Choose period</div>
   <div class="tabs" id="periodTabs">
     <button class="tab on" data-v="week">This week</button>
+    <button class="tab" data-v="lastWeek">Last week</button>
     <button class="tab" data-v="month">This month</button>
     <button class="tab" data-v="lastMonth">Last month</button>
     <button class="tab" data-v="year">This year</button>
@@ -210,7 +211,7 @@
   }
 
   function summaryText(rows, label) {
-    var title = { week: 'This week', month: 'This month', lastMonth: 'Last month', year: 'Year to date' }[PERIOD];
+    var title = { week: 'This week', lastWeek: 'Last week', month: 'This month', lastMonth: 'Last month', year: 'Year to date' }[PERIOD];
     var c = { all: '', beginner: ' (Beginner)', intermediate: ' (Intermediate)' }[COURSE];
     var lines = ['📊 Trainer Report – ' + title + c + ' (' + label + ')', 'Target: 95% of required tasks done on time', ''];
     var medals = ['🥇', '🥈', '🥉'];
@@ -220,7 +221,7 @@
     });
     var missers = rows.filter(function (r) { return !r.unassigned && r.missedCount; });
     if (missers.length) {
-      lines.push('', PERIOD === 'year' ? 'Missed this year:' : PERIOD === 'lastMonth' ? 'Missed last month:' : 'Missed (please fix by Wednesday):');
+      lines.push('', PERIOD === 'year' ? 'Missed this year:' : PERIOD === 'lastMonth' ? 'Missed last month:' : PERIOD === 'lastWeek' ? 'Missed last week (please fix by Wednesday):' : 'Missed (please fix by Wednesday):');
       missers.forEach(function (r) { lines.push('• ' + r.name + ' – ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '')); });
     }
     var un = rows.filter(function (r) { return r.unassigned; })[0];
