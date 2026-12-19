@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class feedback</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --navy: #0B1120; --panel: #121A2E; --panel2: #18223A; --line: #24304D; --teal: #00C9A7; --text: #EAF0FF; --muted: #93A0BD; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--navy); color: var(--text); font: 15px/1.45 'DM Sans', system-ui, sans-serif; }
+  .card { height: 100%; border: 1px solid var(--teal); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; background: var(--panel); }
+  h1 { font: 700 17px 'Sora', sans-serif; margin: 0 28px 2px 0; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .q { font-weight: 700; margin: 14px 0 8px; }
+  .row { display: flex; gap: 8px; }
+  .opt { flex: 1; background: var(--panel2); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 10px 4px; font: 500 14px 'DM Sans', sans-serif; cursor: pointer; text-align: center; min-height: 48px; }
+  .opt .big { display: block; font-size: 26px; line-height: 1.1; }
+  .opt.on { border-color: var(--teal); background: rgba(0, 201, 167, .16); }
+  .opt:focus-visible, .btn:focus-visible, .x:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .btn { margin-top: auto; background: var(--teal); color: var(--navy); border: 0; border-radius: 12px; padding: 12px; font: 700 15px 'Sora', sans-serif; cursor: pointer; width: 100%; }
+  .btn[disabled] { opacity: .45; cursor: default; }
+  .x { position: absolute; top: 10px; right: 12px; background: transparent; border: 0; color: var(--muted); font: 500 13px 'DM Sans', sans-serif; cursor: pointer; padding: 6px; }
+  .msg { min-height: 18px; margin-top: 8px; font-size: 13px; color: var(--muted); text-align: center; }
+  .done { margin: auto; text-align: center; }
+  .done .big { font-size: 44px; }
+  .demo { color: #FFC857; font-size: 12px; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="card" id="card" style="position:relative">
+  <div class="sub" id="wait">Loading…</div>
+</div>
+<script>
+(function () {
+  var C = null, FUN = 0, FRIEND = '';
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var send = function (m) { try { parent.postMessage(m, '*'); } catch (e) {} };
+  var FACES = [['😕', 'Not fun'], ['🙂', 'OK'], ['🤩', 'Super fun']];
+
+  function niceDate(iso) {
+    var d = new Date(iso + 'T12:00:00+08:00');
+    return isNaN(d) ? iso : d.toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function draw() {
+    var when = C.today ? "today's class" : 'your class on ' + esc(niceDate(C.classDate));
+    var funOpts = '';
+    if (C.scale === 3) {
+      funOpts = FACES.map(function (f, i) { return '<button class="opt" data-fun="' + (i + 1) + '"><span class="big">' + f[0] + '</span>' + f[1] + '</button>'; }).join('');
+    } else {
+      for (var i = 1; i <= 5; i++) funOpts += '<button class="opt" data-fun="' + i + '"><span class="big">' + i + '</span>' + (i === 1 ? 'Not fun' : i === 5 ? 'Super fun' : '&nbsp;') + '</button>';
+    }
+    $('card').innerHTML =
+      '<button class="x" id="later" aria-label="Not now">Not now ✕</button>' +
+      '<h1>How was ' + when + '?</h1>' +
+      '<div class="sub">' + esc(C.item || '') + (C.trainer ? ' · with ' + esc(C.trainer) : '') + '</div>' +
+      (C.demo ? '<div class="demo">Sample card for staff. Nothing is saved.</div>' : '') +
+      '<div class="q">1. How fun was ' + (C.today ? "today's class" : 'that class') + '?</div><div class="row" id="funRow">' + funOpts + '</div>' +
+      '<div class="q">2. Did you build or solve something with a friend?</div><div class="row" id="frRow">' +
+      '<button class="opt" data-fr="yes">Yes</button><button class="opt" data-fr="little">A little</button><button class="opt" data-fr="no">No</button></div>' +
+      '<div class="msg" id="msg"></div><button class="btn" id="go" disabled>Send</button>';
+    var pick = function (rowId, attr, set) {
+      Array.prototype.forEach.call($(rowId).querySelectorAll('.opt'), function (b) {
+        b.onclick = function () {
+          Array.prototype.forEach.call($(rowId).querySelectorAll('.opt'), function (o) { o.classList.remove('on'); o.setAttribute('aria-pressed', 'false'); });
+          b.classList.add('on'); b.setAttribute('aria-pressed', 'true'); set(b.getAttribute(attr));
+          $('go').disabled = !(FUN && FRIEND);
+        };
+      });
+    };
+    pick('funRow', 'data-fun', function (v) { FUN = Number(v); });
+    pick('frRow', 'data-fr', function (v) { FRIEND = v; });
+    $('later').onclick = function () { send({ source: 'feedback-card-close' }); };
+    $('go').onclick = function () {
+      if (!(FUN && FRIEND)) return;
+      $('go').disabled = true; $('msg').textContent = 'Sending…';
+      send({ source: 'feedback-card-answer', fun: FUN, friend: FRIEND });
+    };
+  }
+  function saved(d) {
+    if (d.ok) { $('card').innerHTML = '<div class="done"><div class="big">🎉</div><h1 style="margin:8px 0 4px">Thank you!</h1><div class="sub">Your answer helps us make class better.</div></div>'; return; }
+    if ($('msg')) $('msg').textContent = d.error || 'Could not save. Please try again.';
+    if ($('go')) $('go').disabled = false;
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data || {};
+    if (d.source === 'feedback-card' && !C) { C = d; draw(); }
+    else if (d.source === 'feedback-card-saved') saved(d);
+  });
+  var tries = 0, iv = setInterval(function () { if (C || ++tries > 30) return clearInterval(iv); send({ source: 'feedback-card-ready' }); }, 600);
+  if (/[?&]demo=1/.test(location.search)) { C = { scale: /five/.test(location.search) ? 5 : 3, today: true, classDate: '2026-12-19', item: 'BDIY 3 · The Glowing Minecraft Head', trainer: 'Thiri', demo: true }; draw(); }
+})();
+</script>
+</body>
+</html>
