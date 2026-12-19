@@ -107,7 +107,7 @@
       <div class="band"><span><span class="chip c-Needs">Needs improvement 70–84%</span></span><span>Fix by Wednesday + 10-min check-in with Kian.</span></div>
       <div class="band"><span><span class="chip c-Action">Action plan below 70%</span></span><span>Private meeting and written improvement plan.</span></div>
       <div class="band"><span><span class="chip c-None">No sessions logged</span></span><span>You taught but didn't log. Log every session in the teacher console.</span></div>
-      <div class="band"><span><span class="chip c-None">Too few tasks to rate</span></span><span>Fewer than 5 points of tasks in this period, so no rating or rank yet. Still fix anything listed as missed.</span></div>
+      <div class="band"><span><span class="chip c-None">Too few tasks to rate</span></span><span>Fewer than <span id="minPts">10</span> points of tasks in this period, so no rating or rank yet. Still fix anything listed as missed.</span></div>
     </div>
     <p><b>What we check, and what to do if you miss one:</b></p>
     <ul id="itemGuide"></ul>
@@ -124,10 +124,11 @@
 (function () {
   var DATA = null, PERIOD = 'week', COURSE = 'all';
   var ACTIONS = {
+    /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
     sessionNote: 'Log every session with a lesson comment, the same day.',
     lessonComment: 'Write the teacher comment on each finished lesson by Wednesday.',
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
-    notStuck: 'Student stuck 3+ sessions on one item: change approach, and tell the parent within 7 days.',
+    notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
     videoReviewed: 'Review and score build videos within 7 days.',
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.'
   };
@@ -149,6 +150,26 @@
   }
   tabs('periodTabs', function (v) { PERIOD = v; });
   tabs('courseTabs', function (v) { COURSE = v; });
+
+  // Watch numbers: shown, never scored. Whose student = the trainer who logged their latest session.
+  function watch(r) {
+    var w = r.watch; if (!w || r.unassigned) return '';
+    if (!w.active && !w.stopped && w.pace == null) return '';
+    var qd = (DATA.quietDays || 14) + 1, sd = DATA.stoppedDays || 45;
+    var list = function (title, arr, n) {
+      if (!n) return '';
+      return '<details class="miss"><summary>' + title + '</summary><ul>' + (arr || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+        (n > (arr || []).length ? '<li>…and ' + (n - arr.length) + ' more</li>' : '') + '</ul>' +
+        '<div class="action"><b>What to do:</b><ul><li>Tell Kian or the head facilitator today, so the parent is contacted.</li></ul></div></details>';
+    };
+    return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
+      '<div class="item"><span>Your students (class in the last ' + sd + ' days)</span><span class="n">' + w.active + '</span></div>' +
+      '<div class="item"><span>Quiet: no class for ' + qd + '+ days</span><span class="n' + (w.quiet ? ' miss' : '') + '">' + w.quiet + '</span></div>' +
+      '<div class="item"><span>Stopped in this period: no class for ' + sd + '+ days</span><span class="n' + (w.stopped ? ' miss' : '') + '">' + w.stopped + '</span></div>' +
+      (w.pace != null ? '<div class="item"><span>Lessons finished per lesson session</span><span class="n">' + w.pace.toFixed(2) + '</span></div>' : '') +
+      '</div><div class="sub" style="margin-top:4px">Watch numbers. Not part of your % yet.</div>' +
+      list('Quiet students: ' + w.quiet, w.quietList, w.quiet) + list('Stopped students: ' + w.stopped, w.stoppedList, w.stopped);
+  }
 
   function card(r, labels) {
     var me = DATA.me && r.email === DATA.me;
@@ -175,7 +196,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + '</div>';
   }
 
   function history(h) {
@@ -248,6 +269,7 @@
     DATA = d;
     $('gen').textContent = d.error ? '' : 'Updated ' + new Date(d.generatedAt).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
     if (!d.error) {
+      if (d.minRatedPoints && $('minPts')) $('minPts').textContent = d.minRatedPoints;
       $('itemGuide').innerHTML = Object.keys(d.labels).map(function (k) {
         return '<li><b>' + esc(d.labels[k]) + '</b> (' + d.weights[k] + ' pt' + (d.weights[k] > 1 ? 's' : '') + '): ' + esc(ACTIONS[k] || '') + '</li>';
       }).join('');
