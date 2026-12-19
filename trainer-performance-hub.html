@@ -184,6 +184,21 @@
       '</div><div class="sub" style="margin-top:4px">' + (o.secondLook ? 'Below ' + O.secondLook + ': a second observation is needed. ' : '') + 'Out of 100. Not part of your % yet.</div>';
   }
 
+  // Student feedback card: shown, never scored. Numbers appear after 5 answers in the period.
+  function fbLine(r) {
+    var per = DATA.courses[COURSE][PERIOD];
+    if (!per || !per.fb || r.unassigned) return '';
+    var f = per.fb[String(r.name || '').toLowerCase()];
+    if (!f) return '';
+    var min = DATA.feedbackMinAnswers || 5;
+    var box = '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">';
+    if (!f.enough) return box + '<div class="item"><span>Student feedback answers</span><span class="n">' + f.count + '</span></div></div>' +
+      '<div class="sub" style="margin-top:4px">Shown after ' + min + ' answers in the period.</div>';
+    return box + '<div class="item"><span>Students: how fun was class (' + f.count + ' answers)</span><span class="n">' + f.fun + '</span></div>' +
+      '<div class="item"><span>Students: built or solved with a friend</span><span class="n">' + f.friend + '%</span></div></div>' +
+      '<div class="sub" style="margin-top:4px">From the student feedback card. Fun is out of 100. Not part of your % yet.</div>';
+  }
+
   function obsForm() {
     var O = DATA.observation;
     if (!O || !O.canObserve) return '';
@@ -244,7 +259,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + '</div>';
   }
 
   function history(h) {
