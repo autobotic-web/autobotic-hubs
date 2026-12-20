@@ -94,6 +94,7 @@
             border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
   .result .big { font: 800 20px 'Sora', sans-serif; }
   .btn { background: var(--teal); color: var(--navy); border: 0; border-radius: 10px; padding: 10px 14px; font: 700 14px 'Sora', sans-serif; cursor: pointer; width: 100%; margin-top: 14px; }
+  .btn:active { transform: scale(.98); opacity: .75; }
   .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
   .disabled { opacity: .45; pointer-events: none; }
   .loading { text-align: center; color: var(--muted); padding: 60px 0; }
@@ -458,6 +459,7 @@
     else if (m) m.textContent = d.error || 'Could not save.';
   }
 
+  var REFRESHING = false, REFRESHED = '';
   var CONSOLE = { beginner: 'https://autoboticedu.com/beginner-teacher-console', intermediate: 'https://autoboticedu.com/intermediate-teacher-console' };
   // One list of actions per trainer, in a fixed order. Used by the card and by the private Lark messages.
   function actionsFor(r) {
@@ -645,8 +647,10 @@
     if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
     wireCare();
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
-    var copyOut = function (txt) {
-      var done = function () { var t = $('toast'); t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 1500); };
+    var copyOut = function (txt, btn) {
+      var label = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', label);
+      var flash = function (t) { btn.textContent = t; clearTimeout(btn._t); btn._t = setTimeout(function () { btn.textContent = label; }, 3000); };
+      var done = function () { flash('✓ Copied. Now paste it in Lark'); };
       /* execCommand FIRST: writeText() rejects inside the Wix cross-origin iframe, and its
          rejection runs after the click gesture has expired, so nothing could copy from there.
          Do not reorder (same rule as the other hubs, 25 Nov 2026). */
@@ -657,9 +661,10 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { prompt('Copy this:', txt); });
       else prompt('Copy this:', txt);
     };
-    $('copyBtn').onclick = function () { copyOut(summaryText(rows, p.label)); };
-    if ($('copyPrivBtn')) $('copyPrivBtn').onclick = function () { copyOut(privateMessages(rows, p.label)); };
-    $('reloadBtn').onclick = function () { $('out').innerHTML = '<div class="loading">Refreshing…</div>'; parent.postMessage({ source: 'trainer-scorecard-reload' }, '*'); };
+    $('copyBtn').onclick = function () { copyOut(summaryText(rows, p.label), this); };
+    if ($('copyPrivBtn')) $('copyPrivBtn').onclick = function () { copyOut(privateMessages(rows, p.label), this); };
+    $('reloadBtn').onclick = function () { this.textContent = 'Refreshing…'; this.disabled = true; REFRESHING = true; parent.postMessage({ source: 'trainer-scorecard-reload' }, '*'); };
+    if (REFRESHED) { $('reloadBtn').textContent = '✓ Refreshed at ' + REFRESHED; var rb = $('reloadBtn'); setTimeout(function () { if (rb.isConnected) rb.textContent = 'Refresh scores'; }, 4000); REFRESHED = ''; }
   }
 
   function receive(d) {
@@ -669,6 +674,7 @@
     if (d && d.source === 'care-saved') return careSaved(d);
     if (!d || d.source !== 'trainer-scorecard') return;
     DATA = d;
+    if (REFRESHING) { REFRESHING = false; REFRESHED = new Date().toLocaleTimeString('en-MY', { hour: 'numeric', minute: '2-digit' }); }
     $('gen').textContent = d.error ? '' : 'Updated ' + new Date(d.generatedAt).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
     if (!d.error) {
       if (d.minRatedPoints && $('minPts')) $('minPts').textContent = d.minRatedPoints;
