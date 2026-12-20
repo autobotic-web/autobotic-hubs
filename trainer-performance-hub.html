@@ -145,6 +145,7 @@
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
+      <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
       <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). Students who passed a mark before 21 Dec 2026 and were never interviewed get one catch-up interview, to finish by 31 Jan 2027.</li>
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
@@ -305,6 +306,7 @@
     if (!o) return '';
     return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
       '<div class="item"><span>Home Coach of</span><span class="n">' + o.students + ' students</span></div>' +
+      (o.active ? '<div class="item"><span>Students still coming (class in the last ' + (o.keepDays || 15) + ' days)</span><span class="n">' + o.coming + ' of ' + o.active + ' · ' + Math.round(100 * o.coming / o.active) + '%</span></div>' : '') +
       '<div class="item"><span>Interviews and parent meetings: due / overdue</span><span class="n' + (o.overdue ? ' miss' : '') + '">' + o.due + ' / ' + o.overdue + '</span></div></div>';
   }
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
@@ -554,7 +556,9 @@
           (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
     // observation + feedback mini line
     var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
-    var mini = (DATA.observation ? 'Class observation: ' + (O ? O.avg + '/100' + (O.secondLook ? ' (second look needed)' : '') : 'none') + ' · ' : '') +
+    var kc = CARE && CARE.byTrainer && CARE.byTrainer[nm];
+    var keep = kc && kc.active ? 'Students still coming: ' + kc.coming + ' of ' + kc.active + ' (' + Math.round(100 * kc.coming / kc.active) + '%) · ' : '';
+    var mini = keep + (DATA.observation ? 'Class observation: ' + (O ? O.avg + '/100' + (O.secondLook ? ' (second look needed)' : '') : 'none') + ' · ' : '') +
       'Student feedback: ' + (F ? (F.enough ? 'fun ' + F.fun + '/100, with a friend ' + F.friend + '%' : F.count + ' answers (shown after ' + min + ')') : 'none');
     // do this week (max 3, fixed order)
     var todo = actionsFor(r).map(function (a) { return a.red ? '<span class="red">' + esc(a.text) + '</span>' + (a.missed ? ' (see Details)' : '') : esc(a.text); });
