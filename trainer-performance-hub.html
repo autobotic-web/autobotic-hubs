@@ -149,6 +149,8 @@
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>Your card:</b> three tiles (Tasks on time, Students per class, Comment quality) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
+    <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
+    <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
   </details>
 
@@ -456,6 +458,36 @@
     else if (m) m.textContent = d.error || 'Could not save.';
   }
 
+  var CONSOLE = { beginner: 'https://autoboticedu.com/beginner-teacher-console', intermediate: 'https://autoboticedu.com/intermediate-teacher-console' };
+  // One list of actions per trainer, in a fixed order. Used by the card and by the private Lark messages.
+  function actionsFor(r) {
+    var nm = String(r.name || '').toLowerCase(), per = DATA.courses[COURSE][PERIOD];
+    var c = per && per.cq && per.cq[nm], w = r.watch || {}, cr = CARE && CARE.byTrainer && CARE.byTrainer[nm], a = [];
+    if (r.missedCount) a.push({ red: 1, missed: 1, text: 'Fix ' + r.missedCount + ' missed task' + (r.missedCount > 1 ? 's' : '') });
+    if (r.rating === 'No sessions logged') a.push({ red: 1, text: 'Log every session you teach, with a comment' });
+    if (w.stopped) a.push({ text: 'Tell Kian about ' + w.stopped + ' stopped student' + (w.stopped > 1 ? 's' : '') + ' (no class 45+ days)' });
+    if (cr && cr.overdue) a.push({ text: 'Do ' + cr.overdue + ' overdue interview' + (cr.overdue > 1 ? 's' : '') + ' or parent meeting' + (cr.overdue > 1 ? 's' : '') });
+    if (c && (c.okay + c.bad)) a.push({ text: 'Rewrite ' + (c.okay + c.bad) + ' lesson comment' + ((c.okay + c.bad) > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)' });
+    if (w.quiet) a.push({ text: 'Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)' });
+    return a;
+  }
+  // Manager only: one private message per trainer, to paste into each trainer's own Lark chat.
+  function privateMessages(rows, label) {
+    var R = ratioOf(), T = (DATA && DATA.ratioTarget) || 6, per = DATA.courses[COURSE][PERIOD];
+    return rows.filter(function (r) { return !r.unassigned; }).map(function (r) {
+      var nm = String(r.name || '').toLowerCase();
+      var m = R && (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
+      var c = per && per.cq && per.cq[nm], acts = actionsFor(r).slice(0, 3);
+      return ['Hi ' + r.name + ', your Trainer Performance (' + label + '):',
+        '• Tasks on time: ' + (r.tooFew || r.score == null ? 'not rated yet' : Math.round(r.score * 100) + '% ' + (r.rating || '')),
+        '• Students per class: ' + (m ? Number(m.avg).toFixed(1) + ' of ' + T + ' (' + m.pct + '% of target)' : '–'),
+        '• Lesson comments: ' + (c ? c.pctGood + '% good' : 'not graded yet'),
+        acts.length ? 'Do this week, by Wednesday:' : 'Nothing to fix this week. Well done!']
+        .concat(acts.map(function (a, i) { return (i + 1) + '. ' + a.text; }))
+        .concat(['Open Trainer Performance in the teacher console for details.']).join('\n');
+    }).join('\n\n----------\n\n');
+  }
+
   function card(r, labels) {
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
@@ -516,16 +548,25 @@
     var mini = (DATA.observation ? 'Class observation: ' + (O ? O.avg + '/100' + (O.secondLook ? ' (second look needed)' : '') : 'none') + ' · ' : '') +
       'Student feedback: ' + (F ? (F.enough ? 'fun ' + F.fun + '/100, with a friend ' + F.friend + '%' : F.count + ' answers (shown after ' + min + ')') : 'none');
     // do this week (max 3, fixed order)
-    var todo = [], w = r.watch || {}, cr = CARE && CARE.byTrainer && CARE.byTrainer[nm];
-    if (r.missedCount) todo.push('<span class="red">Fix ' + r.missedCount + ' missed task' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' by Wednesday') + '</span> (see Details)');
-    if (noLog) todo.push('<span class="red">Log every session you teach, with a comment</span>');
-    if (w.stopped) todo.push('Tell Kian about ' + w.stopped + ' stopped student' + (w.stopped > 1 ? 's' : '') + ' (no class 45+ days)');
-    if (cr && cr.overdue) todo.push('Do ' + cr.overdue + ' overdue interview' + (cr.overdue > 1 ? 's' : '') + ' or parent meeting' + (cr.overdue > 1 ? 's' : ''));
-    if (c && (c.okay + c.bad)) todo.push('Rewrite ' + (c.okay + c.bad) + ' lesson comment' + ((c.okay + c.bad) > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)');
-    if (w.quiet) todo.push('Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)');
+    var todo = actionsFor(r).map(function (a) { return a.red ? '<span class="red">' + esc(a.text) + '</span>' + (a.missed ? ' (see Details)' : '') : esc(a.text); });
     var extra = todo.length > 3 ? todo.length - 3 : 0;
-    var todoHtml = '<div class="todo"><div class="hd">Do this week</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
-      (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + '</div>';
+    var weekly = PERIOD === 'week' || PERIOD === 'lastWeek';
+    // follow-up: what is still open from last week (live status, so a fixed item disappears)
+    var carry = '';
+    if (PERIOD === 'week' && prevRow) {
+      var bits = [];
+      if (prevRow.missedCount) bits.push('<span class="red">' + prevRow.missedCount + ' missed task' + (prevRow.missedCount > 1 ? 's' : '') + ' still not fixed</span>');
+      if (prevC && (prevC.okay + prevC.bad)) {
+        var done = (prevC.weak || []).filter(function (x) { return x.editedSince; }).length;
+        bits.push((prevC.okay + prevC.bad) + ' weak comment' + ((prevC.okay + prevC.bad) > 1 ? 's' : '') + ', ' + done + ' rewritten');
+      }
+      carry = '<div class="sub" style="margin-top:6px"><b>From last week:</b> ' + (bits.length ? bits.join(' · ') : '✓ nothing left open') + '</div>';
+    }
+    var link = function (label, url) { return '<a class="btn ghost" style="width:auto;margin:0;padding:7px 12px;font-size:13px;text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>'; };
+    var cons = todo.length ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+      (COURSE !== 'intermediate' ? link('Open Beginner console', CONSOLE.beginner) : '') + (COURSE !== 'beginner' ? link('Open Intermediate console', CONSOLE.intermediate) : '') + '</div>' : '';
+    var todoHtml = '<div class="todo"><div class="hd">Do this week' + (todo.length && weekly ? ' · by Wednesday' : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
+      (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
     var detail = '<details class="more"' + (r.missedCount ? ' open' : '') + '><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (r.rank || '–') + '</div>' +
@@ -597,15 +638,14 @@
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
-      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + obsForm() + leaveForm() + '</details>' : '');
+      (canObs ? '<button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' : '') + '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + obsForm() + leaveForm() + '</details>' : '');
     $('out').innerHTML = html;
     wireObsForm();
     wireLeave();
     if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
     wireCare();
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
-    $('copyBtn').onclick = function () {
-      var txt = summaryText(rows, p.label);
+    var copyOut = function (txt) {
       var done = function () { var t = $('toast'); t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 1500); };
       /* execCommand FIRST: writeText() rejects inside the Wix cross-origin iframe, and its
          rejection runs after the click gesture has expired, so nothing could copy from there.
@@ -617,6 +657,8 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { prompt('Copy this:', txt); });
       else prompt('Copy this:', txt);
     };
+    $('copyBtn').onclick = function () { copyOut(summaryText(rows, p.label)); };
+    if ($('copyPrivBtn')) $('copyPrivBtn').onclick = function () { copyOut(privateMessages(rows, p.label)); };
     $('reloadBtn').onclick = function () { $('out').innerHTML = '<div class="loading">Refreshing…</div>'; parent.postMessage({ source: 'trainer-scorecard-reload' }, '*'); };
   }
 
