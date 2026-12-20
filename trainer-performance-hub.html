@@ -387,6 +387,9 @@
   }
   function wireCr() {
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
+    Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
+      b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    });
     if ($('crNew')) $('crNew').onclick = function () { CR_FORM = true; CR_MSG = ''; render(); };
     if ($('crCancel')) $('crCancel').onclick = function () { CR_FORM = false; render(); };
     if ($('crSend')) $('crSend').onclick = function () {
@@ -740,6 +743,8 @@
       var help5 = 'Points for mistakes or improvements you reported in lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. Report one under "Content fixes" below the ranking. Not part of your rank or %.';
       t5 = mb ? tile('t-ok', 'Content fixes', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
         : tile('t-na', 'Content fixes', '0 <small>pts</small>', 'Report a mistake to earn', help5);
+      // a real button in the tile, so trainers can find where to report (21 Dec 2026)
+      t5 = t5.replace(/<\/div>\s*$/, '<button class="tab crGo" style="margin-top:8px;width:100%">Report a problem ↓</button></div>');
     }
     // tile 4: readiness (check 1 of 5, not scored)
     var RD = readyOf(r);
