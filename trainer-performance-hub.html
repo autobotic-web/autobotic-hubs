@@ -151,7 +151,7 @@
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>Your card:</b> four tiles (Tasks on time, Students per class, Comment quality, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
-    <p><b>Readiness:</b> are you ready to teach each level? The tile counts the levels where you finished every lesson on your own login and no quiz is under 80%. Beginner has 4 levels (Foundation, Level 1, 2, 3); Intermediate has 3 parts. This is check 1 of 5. The TTT check, teach-back and class practice are recorded by Kian until they are built here. Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. How to get ready: Handbook section 15.</p>
+    <p><b>Readiness:</b> are you ready to teach each level? The tile shows the lessons you finished on your own login, the quizzes to redo, and how many levels are ready. A level is ready when every lesson is done and no quiz is under 80%. Details names each quiz to redo and lists how to get full. You can retake a quiz; the best score is kept. Beginner has 4 levels (Foundation, Level 1, 2, 3); Intermediate has 3 parts. This is check 1 of 5. The TTT check, teach-back and class practice are recorded by Kian until they are built here. Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. How to get ready: Handbook section 15.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
@@ -488,18 +488,18 @@
     var want = COURSE !== 'all' ? [COURSE] : (taught.length ? taught : ['beginner', 'intermediate']);
     var cs = want.filter(function (c) { return R.courses[c]; }).map(function (c) { var o = R.courses[c]; o.course = c; return o; });
     if (!cs.length) return null;
-    var ok = 0, tot = 0, next = null;
-    cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; c.levels.forEach(function (L) { if (!next && !L.ok) next = { c: c, L: L }; }); });
-    return { cs: cs, ok: ok, tot: tot, next: next };
+    var ok = 0, tot = 0, next = null, ld = 0, lt = 0, redo = 0;
+    cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; ld += c.lessonsDone; lt += c.lessonsTotal; redo += c.quizRedo || 0; c.levels.forEach(function (L) { if (!next && !L.ok) next = { c: c, L: L }; }); });
+    return { cs: cs, ok: ok, tot: tot, next: next, ld: ld, lt: lt, redo: redo };
   }
   function readyLine(r) {
     var X = readyOf(r); if (!X) return '';
     var cap = function (c) { return c === 'beginner' ? 'Beginner' : 'Intermediate'; };
     return '<div class="sub" style="margin-top:8px"><b>Readiness (check 1 of 5: lessons and quizzes)</b><br>' + X.cs.map(function (c) {
       return '<b>' + cap(c.course) + '</b> · ready by ' + esc(c.readyBy) + '<br>' + c.levels.map(function (L) {
-        return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' lessons done' + (L.redo ? ', <span class="red">' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' under 80% to redo</span>' : '');
+        return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' lessons done' + (L.redo ? ', <span class="red">' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' under 80% to redo</span>' + ((L.redoList || []).length ? ': ' + L.redoList.map(function (q) { return esc(q.title) + ' (' + esc(q.score || '') + ')'; }).join('; ') : '') : '');
       }).join('<br>') + (c.bdiyTotal ? '<br>BDIY builds marked complete: ' + c.bdiyDone + ' of ' + c.bdiyTotal : '<br>Own project build: recorded by Kian');
-    }).join('<br>') + '<br>TTT check, teach-back and class practice are recorded by Kian for now. See Handbook section 15.</div>';
+    }).join('<br>') + '<br><b>How to get full</b><br>1. Finish every lesson in the level on your own login. Opening a lesson is not enough.<br>2. Score 80% or more on every lesson quiz. One quiz under 80% keeps the whole level at not ready. You can retake a quiz; your best score is kept.<br>3. Full = every level ready.<br>4. A full tile is only the first check. The TTT check, a teach-back with Kian and class practice come after, and Kian records them for now. See Handbook section 15.</div>';
   }
   function actionsFor(r) {
     var nm = String(r.name || '').toLowerCase(), per = DATA.courses[COURSE][PERIOD];
@@ -594,10 +594,10 @@
           (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
     // tile 4: readiness (check 1 of 5, not scored)
     var RD = readyOf(r);
-    var help4 = 'Are you ready to teach each level? This shows check 1 of 5: every lesson done on your own login and each quiz at 80% or more. The other checks (TTT, teach-back, class practice) are recorded by Kian for now. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
+    var help4 = 'Are you ready to teach each level? The big number is lessons you finished on your own login. A level is ready when every lesson is done and no quiz is under 80%. This is check 1 of 5. The other checks (TTT, teach-back, class practice) are recorded by Kian for now. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
     var t4 = !RD ? tile('t-na', 'Readiness', '–', 'No lessons found', help4)
-      : tile(RD.ok >= RD.tot ? 't-ok' : 't-low', 'Readiness', RD.ok + ' <small>/ ' + RD.tot + ' levels</small>',
-          RD.ok >= RD.tot ? '✓ Lessons and quizzes done' : 'Next: ' + esc(RD.next.L.label) + (RD.next.L.done < RD.next.L.total ? ' ' + RD.next.L.done + '/' + RD.next.L.total : ', redo ' + RD.next.L.redo + ' quiz' + (RD.next.L.redo > 1 ? 'zes' : '')), help4);
+      : tile(RD.ok >= RD.tot ? 't-ok' : 't-low', 'Readiness', RD.ld + ' <small>/ ' + RD.lt + ' lessons</small>',
+          RD.ok >= RD.tot ? '✓ All ' + RD.tot + ' levels ready' : (RD.redo ? RD.redo + ' quiz' + (RD.redo > 1 ? 'zes' : '') + ' to redo<br>' : '') + RD.ok + ' of ' + RD.tot + ' levels ready', help4);
     // observation + feedback mini line
     var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
     var kc = CARE && CARE.byTrainer && CARE.byTrainer[nm];
