@@ -123,7 +123,7 @@
 
 <script>
 (function () {
-  var DATA = null, PERIOD = 'week', COURSE = 'all', OBS_NOTE = '';
+  var DATA = null, PERIOD = 'week', COURSE = 'all', OBS_NOTE = '', CARE = null, CARE_MSG = '', CARE_OPEN = {};
   var ACTIONS = {
     /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
     sessionNote: 'Log every session with a lesson comment, the same day.',
@@ -219,6 +219,90 @@
       '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded weekly. Not part of your % yet.</div>';
   }
 
+  /* ---- Home Coach and interviews (Kian, 20 Dec 2026). Shown, never scored. ---- */
+  function careLine(r) {
+    if (!CARE || !CARE.byTrainer || r.unassigned) return '';
+    var o = CARE.byTrainer[String(r.name || '').toLowerCase()];
+    if (!o) return '';
+    return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
+      '<div class="item"><span>Home Coach of</span><span class="n">' + o.students + ' students</span></div>' +
+      '<div class="item"><span>Interviews and parent meetings: due / overdue</span><span class="n' + (o.overdue ? ' miss' : '') + '">' + o.due + ' / ' + o.overdue + '</span></div></div>';
+  }
+  var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
+  function careSection() {
+    if (!CARE || CARE.error) return '';
+    var C = CARE, html = '<div class="step" style="margin-top:22px"><b>4</b> Home Coach and interviews</div>';
+    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. Not part of the % yet.</div>';
+    if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
+    var due = [];
+    (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
+    due.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
+    html += '<div class="card"><b>' + (C.canManage ? 'Interviews due (all coaches)' : 'Your interviews due') + ': ' + due.length + '</b>';
+    if (!due.length) html += '<div class="sub" style="margin-top:6px">Nothing due. Interviews count from 21 Dec 2026.</div>';
+    due.forEach(function (d) {
+      var k = d.s.memberId + '|' + d.x.key, open = CARE_OPEN[k] || '';
+      html += '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
+        '<div class="item"><span><b>' + esc(d.s.name) + '</b> · ' + esc(d.x.label) + (C.canManage ? ' · ' + esc(d.s.coachName || 'no Home Coach') : '') + '</span>' +
+        '<span class="n' + (d.x.status === 'overdue' ? ' miss' : '') + '">' + (d.x.status === 'overdue' ? 'Overdue ' : 'By ') + esc(d.x.dueBy) + '</span></div>' +
+        '<div style="display:flex;gap:8px;margin-top:6px">' +
+        '<button class="tab' + (open === 'interview' ? ' on' : '') + '" data-care="' + esc(k) + '|interview"' + (d.x.interviewDone ? ' disabled' : '') + '>' + (d.x.interviewDone ? 'Interview done' : 'Record interview') + '</button>' +
+        '<button class="tab' + (open === 'meeting' ? ' on' : '') + '" data-care="' + esc(k) + '|meeting"' + (d.x.meetingDone ? ' disabled' : '') + '>' + (d.x.meetingDone ? 'Parent meeting done' : 'Record parent meeting') + '</button></div>';
+      if (open === 'interview') {
+        html += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
+          return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
+        }).join('') + '<button class="btn" data-save="' + esc(k) + '">Save interview</button></div>';
+      }
+      if (open === 'meeting') {
+        var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+        html += '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
+          '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
+          '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
+          '<label class="sub" style="display:block;margin-top:8px">What you told the parent: strengths, what to improve, next step<textarea rows="3" maxlength="1500" data-f="notes" style="width:100%;' + SEL + '"></textarea></label>' +
+          '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+    if (C.canManage) {
+      var todo = (C.students || []).filter(function (s) { return s.active && !s.coachEmail && s.suggestedEmail && s.suggestedShare >= 50; }).length;
+      html += '<div class="card" style="margin-top:10px"><b>Set Home Coaches (Kian and head facilitator only)</b>' +
+        '<div class="sub" style="margin-top:6px">' + C.unassignedActive + ' active students have no Home Coach. The suggestion is the trainer who taught most of their classes in the last 60 days.</div>' +
+        (todo ? '<button class="btn" id="careAccept">Accept ' + todo + ' suggestions (50% or more of classes)</button>' : '') +
+        '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">All students (' + (C.students || []).length + ')</summary>' +
+        (C.students || []).map(function (s) {
+          var opts = '<option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
+          return '<div class="item" style="border-top:1px solid var(--line);padding-top:6px;margin-top:6px"><span>' + esc(s.name) + ' <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days' +
+            (s.suggestedName ? ' · suggested ' + esc(s.suggestedName) + ' (' + s.suggestedShare + '%)' : '') + '</span></span>' +
+            '<select data-coach="' + esc(s.memberId) + '" style="' + SEL + '">' + opts + '</select></div>';
+        }).join('') + '</details></div>';
+    }
+    return html;
+  }
+  function wireCare() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
+      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; render(); };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
+      b.onclick = function () {
+        var f = b.parentNode, k = f.getAttribute('data-k').split('|'), part = f.getAttribute('data-part');
+        var payload = { memberId: k[0], milestone: k[1], part: part };
+        if (part === 'interview') { payload.answers = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-q]'), function (t) { payload.answers[t.getAttribute('data-q')] = t.value; }); }
+        else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.value; });
+        b.disabled = true; b.textContent = 'Saving…';
+        try { parent.postMessage({ source: 'care-save', payload: payload }, '*'); } catch (e) {}
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-coach]'), function (s) {
+      s.onchange = function () { CARE_MSG = 'Saving…'; try { parent.postMessage({ source: 'care-set-coach', payload: { memberId: s.getAttribute('data-coach'), coachEmail: s.value } }, '*'); } catch (e) {} };
+    });
+    var a = $('careAccept'); if (a) a.onclick = function () { a.disabled = true; a.textContent = 'Saving…'; try { parent.postMessage({ source: 'care-accept' }, '*'); } catch (e) {} };
+  }
+  function careSaved(d) {
+    if (d.ok) { CARE_OPEN = {}; CARE_MSG = d.set != null ? 'Home Coach set for ' + d.set + ' students. Refreshing…' : 'Saved. Refreshing…'; }
+    else CARE_MSG = d.error || 'Could not save.';
+    render();
+  }
+
   function obsForm() {
     var O = DATA.observation;
     if (!O || !O.canObserve) return '';
@@ -279,7 +363,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + cqLine(r) + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</div>';
   }
 
   function history(h) {
@@ -329,9 +413,10 @@
     html += '<h2>Ranking</h2>' + (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
-      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + obsForm();
+      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + obsForm();
     $('out').innerHTML = html;
     wireObsForm();
+    wireCare();
     if (OBS_NOTE && $('obsBox')) { $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     $('copyBtn').onclick = function () {
       var txt = summaryText(rows, p.label);
@@ -351,6 +436,8 @@
 
   function receive(d) {
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
+    if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
+    if (d && d.source === 'care-saved') return careSaved(d);
     if (!d || d.source !== 'trainer-scorecard') return;
     DATA = d;
     $('gen').textContent = d.error ? '' : 'Updated ' + new Date(d.generatedAt).toLocaleString('en-MY', { dateStyle: 'medium', timeStyle: 'short' });
