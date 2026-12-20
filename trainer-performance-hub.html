@@ -185,7 +185,8 @@
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
     notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
     videoReviewed: 'Review and score build videos within 7 days.',
-    starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.'
+    starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
+    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in Home Coach and interviews on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
   };
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   function $(id) { return document.getElementById(id); }
@@ -416,7 +417,7 @@
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<div class="step" style="margin-top:22px"><b>4</b> Home Coach and interviews</div>';
-    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, by 31 Jan 2027. Not part of the % yet.</div>';
+    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</div>';
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
