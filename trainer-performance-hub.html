@@ -267,6 +267,10 @@
       var todo = (C.students || []).filter(function (s) { return s.active && !s.coachEmail && s.suggestedEmail && s.suggestedShare >= 50; }).length;
       html += '<div class="card" style="margin-top:10px"><b>Set Home Coaches (Kian and head facilitator only)</b>' +
         '<div class="sub" style="margin-top:6px">' + C.unassignedActive + ' active students have no Home Coach. The suggestion is the trainer who taught most of their classes in the last 60 days.</div>' +
+        (C.load && C.load.length ? '<div style="margin-top:8px">' + C.load.map(function (t) {
+          var over = t.coached > t.cap;
+          return '<div class="item"><span>' + esc(t.name) + ' <span class="sub">· ' + t.sessions60 + ' sessions in 60 days</span></span><span class="n' + (over ? ' miss' : '') + '">' + t.coached + ' / ' + t.cap + '</span></div>';
+        }).join('') + '<div class="sub" style="margin-top:4px">Home Coach students / cap. Cap 25 for trainers with 40+ sessions in 60 days, otherwise 10. Accepting suggestions never goes over a cap.</div></div>' : '') +
         (todo ? '<button class="btn" id="careAccept">Accept ' + todo + ' suggestions (50% or more of classes)</button>' : '') +
         '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">All students (' + (C.students || []).length + ')</summary>' +
         (C.students || []).map(function (s) {
@@ -298,7 +302,12 @@
     var a = $('careAccept'); if (a) a.onclick = function () { a.disabled = true; a.textContent = 'Saving…'; try { parent.postMessage({ source: 'care-accept' }, '*'); } catch (e) {} };
   }
   function careSaved(d) {
-    if (d.ok) { CARE_OPEN = {}; CARE_MSG = d.set != null ? 'Home Coach set for ' + d.set + ' students. Refreshing…' : 'Saved. Refreshing…'; }
+    if (d.ok) {
+      CARE_OPEN = {};
+      CARE_MSG = d.set != null
+        ? 'Home Coach set for ' + d.set + ' students.' + (d.skipped ? ' ' + d.skipped + ' left for you to place by hand, because their suggested trainer is at the cap.' : '') + (d.mentors ? ' ' + d.mentors + ' Starter records now name the Home Coach as mentor.' : '') + ' Refreshing…'
+        : (d.warning ? d.warning + ' ' : '') + (d.mentors ? 'Starter record updated with this mentor. ' : '') + 'Saved. Refreshing…';
+    }
     else CARE_MSG = d.error || 'Could not save.';
     render();
   }
