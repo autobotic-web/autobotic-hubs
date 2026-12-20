@@ -49,7 +49,7 @@
   .fold > summary::-webkit-details-marker { display: none; }
   .fold[open] > summary { border-bottom: 1px dashed var(--line); }
   .fold .card { border: 0; margin: 0; background: transparent; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-top: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
   .tile { border-radius: 10px; padding: 10px; border: 1px solid; }
   .tile .l { font-size: 13px; line-height: 1.25; display: flex; justify-content: space-between; gap: 4px; }
   .tile .v { font: 700 24px 'JetBrains Mono', monospace; margin-top: 2px; }
@@ -150,9 +150,10 @@
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
-    <p><b>Your card:</b> three tiles (Tasks on time, Students per class, Comment quality) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
+    <p><b>Your card:</b> four tiles (Tasks on time, Students per class, Comment quality, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
+    <p><b>Readiness:</b> are you ready to teach each level? The tile counts the levels where you finished every lesson on your own login and no quiz is under 80%. Beginner has 4 levels (Foundation, Level 1, 2, 3); Intermediate has 3 parts. This is check 1 of 5. The TTT check, teach-back and class practice are recorded by Kian until they are built here. Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. How to get ready: Handbook section 15.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
-    <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
+    <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
   </details>
 
@@ -476,6 +477,30 @@
   var REFRESHING = false, REFRESHED = '', CATCH_OPEN = false;
   var CONSOLE = { beginner: 'https://autoboticedu.com/beginner-teacher-console', intermediate: 'https://autoboticedu.com/intermediate-teacher-console' };
   // One list of actions per trainer, in a fixed order. Used by the card and by the private Lark messages.
+  // Readiness, check 1 of 5 (Handbook 15). Courses = the ones this trainer logged sessions in this year.
+  function readyOf(r) {
+    var nm = String(r.name || '').toLowerCase(), R = DATA && DATA.readiness && !DATA.readiness.error && DATA.readiness[nm];
+    if (!R) return null;
+    var taught = ['beginner', 'intermediate'].filter(function (c) {
+      var rows = (DATA.courses[c] && DATA.courses[c].year && DATA.courses[c].year.rows) || [];
+      return rows.some(function (x) { return String(x.name || '').toLowerCase() === nm && x.sessions > 0; });
+    });
+    var want = COURSE !== 'all' ? [COURSE] : (taught.length ? taught : ['beginner', 'intermediate']);
+    var cs = want.filter(function (c) { return R.courses[c]; }).map(function (c) { var o = R.courses[c]; o.course = c; return o; });
+    if (!cs.length) return null;
+    var ok = 0, tot = 0, next = null;
+    cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; c.levels.forEach(function (L) { if (!next && !L.ok) next = { c: c, L: L }; }); });
+    return { cs: cs, ok: ok, tot: tot, next: next };
+  }
+  function readyLine(r) {
+    var X = readyOf(r); if (!X) return '';
+    var cap = function (c) { return c === 'beginner' ? 'Beginner' : 'Intermediate'; };
+    return '<div class="sub" style="margin-top:8px"><b>Readiness (check 1 of 5: lessons and quizzes)</b><br>' + X.cs.map(function (c) {
+      return '<b>' + cap(c.course) + '</b> · ready by ' + esc(c.readyBy) + '<br>' + c.levels.map(function (L) {
+        return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' lessons done' + (L.redo ? ', <span class="red">' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' under 80% to redo</span>' : '');
+      }).join('<br>') + (c.bdiyTotal ? '<br>BDIY builds marked complete: ' + c.bdiyDone + ' of ' + c.bdiyTotal : '<br>Own project build: recorded by Kian');
+    }).join('<br>') + '<br>TTT check, teach-back and class practice are recorded by Kian for now. See Handbook section 15.</div>';
+  }
   function actionsFor(r) {
     var nm = String(r.name || '').toLowerCase(), per = DATA.courses[COURSE][PERIOD];
     var c = per && per.cq && per.cq[nm], w = r.watch || {}, cr = CARE && CARE.byTrainer && CARE.byTrainer[nm], a = [];
@@ -490,6 +515,9 @@
     if (cr && cr.overdue) a.push({ text: 'Do ' + cr.overdue + ' overdue interview' + (cr.overdue > 1 ? 's' : '') + ' or parent meeting' + (cr.overdue > 1 ? 's' : '') });
     if (c && (c.okay + c.bad)) a.push({ text: 'Rewrite ' + (c.okay + c.bad) + ' lesson comment' + ((c.okay + c.bad) > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)' });
     if (w.quiet) a.push({ text: 'Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)' });
+    var X = readyOf(r);
+    if (X && X.next) { var L = X.next.L, left = L.total - L.done;
+      a.push({ text: 'Readiness: ' + (left ? 'do ' + left + ' more lesson' + (left > 1 ? 's' : '') : 'redo ' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' to 80%') + ' in ' + (X.cs.length > 1 ? (X.next.c.course === 'beginner' ? 'Beginner ' : 'Intermediate ') : '') + L.label + ' (by ' + X.next.c.readyBy + ')' }); }
     return a;
   }
   // Manager only: one private message per trainer, to paste into each trainer's own Lark chat.
@@ -564,6 +592,12 @@
     var t3 = !c ? tile('t-na', 'Comments', '–', 'Not graded yet', help3)
       : tile(c.pctGood >= 80 ? 't-ok' : 't-low', 'Comments', c.pctGood + '% <small>good</small>',
           (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
+    // tile 4: readiness (check 1 of 5, not scored)
+    var RD = readyOf(r);
+    var help4 = 'Are you ready to teach each level? This shows check 1 of 5: every lesson done on your own login and each quiz at 80% or more. The other checks (TTT, teach-back, class practice) are recorded by Kian for now. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
+    var t4 = !RD ? tile('t-na', 'Readiness', '–', 'No lessons found', help4)
+      : tile(RD.ok >= RD.tot ? 't-ok' : 't-low', 'Readiness', RD.ok + ' <small>/ ' + RD.tot + ' levels</small>',
+          RD.ok >= RD.tot ? '✓ Lessons and quizzes done' : 'Next: ' + esc(RD.next.L.label) + (RD.next.L.done < RD.next.L.total ? ' ' + RD.next.L.done + '/' + RD.next.L.total : ', redo ' + RD.next.L.redo + ' quiz' + (RD.next.L.redo > 1 ? 'zes' : '')), help4);
     // observation + feedback mini line
     var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
     var kc = CARE && CARE.byTrainer && CARE.byTrainer[nm];
@@ -591,10 +625,10 @@
     var todoHtml = '<div class="todo"><div class="hd">Do this week' + (todo.length && weekly ? ' · by Wednesday' : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
       (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
     var detail = '<details class="more"' + (r.missedCount ? ' open' : '') + '><summary>Details</summary>' +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</details>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + readyLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (r.rank || '–') + '</div>' +
       '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
-    var body = '<div class="tiles">' + t1 + t2 + t3 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    var body = '<div class="tiles">' + t1 + t2 + t3 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
     if (me) return '<div class="card me" id="myCard">' + head + body + '</div>';
     return '<details class="fold"><summary><span class="rank">' + (r.rank || '–') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
       '<span style="text-align:right"><span class="mono" style="color:' + color(r.tooFew ? null : r.score) + ';font-weight:700">' + pct(r.tooFew ? null : r.score) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
