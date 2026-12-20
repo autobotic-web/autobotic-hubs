@@ -151,7 +151,7 @@
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>Your card:</b> four tiles (Tasks on time, Students per class, Comment quality, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
-    <p><b>Readiness:</b> are you ready to teach each level? The tile shows the lessons you finished on your own login, the quizzes to redo, and how many levels are ready. A level is ready when every lesson is done, no quiz is under 80%, and (Beginner Level 1 to 4) its two BDIYs are done: page finished, quiz at 80%, and the build marked complete by Kian. BDIY 1-2 belong to Level 1, 3-4 to Level 2, 5-6 to Level 3, 7-8 to Level 4. Details names each quiz to redo and lists how to get full. You can retake a quiz; the best score is kept. Beginner has 5 levels (Foundation, Level 1, 2, 3, 4); Intermediate has 3 parts. These are checks 1 and 2 of 5. The TTT check, teach-back and class practice are recorded by Kian until they are built here. Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. How to get ready: Handbook section 15.</p>
+    <p><b>Readiness:</b> are you ready to teach each level? The tile shows the lessons you finished on your own login, the quizzes to redo, and how many levels are ready. A level is ready when every lesson is done, no quiz is under 80%, and (Beginner Level 1 to 4) its two BDIYs are done: page finished, quiz at 80%, and the build marked complete by Kian. BDIY 1-2 belong to Level 1, 3-4 to Level 2, 5-6 to Level 3, 7-8 to Level 4. Details names each quiz to redo and lists how to get full. You can retake a quiz; the best score is kept. Beginner has 5 levels (Foundation, Level 1, 2, 3, 4); Intermediate has 3 parts of 8 lessons, plus the nine IMCC missions (quiz at 80% and the practical marked by Kian). These are checks 1 and 2 of 5. The TTT check, teach-back and class practice are recorded by Kian until they are built here. Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. How to get ready: Handbook section 15.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
@@ -488,15 +488,22 @@
     var want = COURSE !== 'all' ? [COURSE] : (taught.length ? taught : ['beginner', 'intermediate']);
     var cs = want.filter(function (c) { return R.courses[c]; }).map(function (c) { var o = R.courses[c]; o.course = c; return o; });
     if (!cs.length) return null;
-    var ok = 0, tot = 0, next = null, ld = 0, lt = 0, redo = 0, bd = 0, bt = 0;
-    cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; ld += c.lessonsDone; lt += c.lessonsTotal; redo += c.quizRedo || 0; bd += c.bdiyDone || 0; bt += c.bdiyTotal || 0; c.levels.forEach(function (L) { if (!next && !L.ok) next = { c: c, L: L }; }); });
-    return { cs: cs, ok: ok, tot: tot, next: next, ld: ld, lt: lt, redo: redo, bd: bd, bt: bt };
+    var ok = 0, tot = 0, next = null, ld = 0, lt = 0, redo = 0, bd = 0, bt = 0, im = 0, it = 0;
+    cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; ld += c.lessonsDone; lt += c.lessonsTotal; redo += c.quizRedo || 0; bd += c.bdiyDone || 0; bt += c.bdiyTotal || 0; im += c.imccDone || 0; it += c.imccTotal || 0; c.levels.forEach(function (L) { if (!next && !L.ok) next = { c: c, L: L }; }); });
+    return { cs: cs, ok: ok, tot: tot, next: next, ld: ld, lt: lt, redo: redo, bd: bd, bt: bt, im: im, it: it };
   }
   function readyLine(r) {
     var X = readyOf(r); if (!X) return '';
     var cap = function (c) { return c === 'beginner' ? 'Beginner' : 'Intermediate'; };
-    return '<div class="sub" style="margin-top:8px"><b>Readiness (checks 1 and 2 of 5: lessons, quizzes, BDIY)</b><br>' + X.cs.map(function (c) {
+    return '<div class="sub" style="margin-top:8px"><b>Readiness (checks 1 and 2 of 5: lessons, quizzes, BDIY, IMCC)</b><br>' + X.cs.map(function (c) {
       return '<b>' + cap(c.course) + '</b> · ready by ' + esc(c.readyBy) + '<br>' + c.levels.map(function (L) {
+        if (L.kind === 'missions') return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' done' + (L.missions || []).filter(function (m) { return !m.ok; }).map(function (m) {
+          var miss = [];
+          if (m.quiz == null) miss.push('take the quiz');
+          else if (!m.quizOk) miss.push(m.attemptsLeft ? 'redo the quiz (' + m.quiz + '%, ' + m.attemptsLeft + ' attempt' + (m.attemptsLeft > 1 ? 's' : '') + ' left)' : 'quiz is ' + m.quiz + '% and no attempts are left: ask Kian to reset it');
+          if (!m.marked) miss.push('do the practical and ask Kian to mark it');
+          return '<br>&nbsp;&nbsp;<span class="red">Mission ' + esc(m.id) + ':</span> ' + miss.join(', ');
+        }).join('');
         return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' lessons done' + (L.redo ? ', <span class="red">' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' under 80% to redo</span>' + ((L.redoList || []).length ? ': ' + L.redoList.map(function (q) { return esc(q.title) + ' (' + esc(q.score || '') + ')'; }).join('; ') : '') : '') +
           (L.bdiy || []).map(function (b) {
             if (b.ok) return '<br>&nbsp;&nbsp;✓ BDIY ' + b.n + ' done';
@@ -507,7 +514,7 @@
             return '<br>&nbsp;&nbsp;<span class="red">BDIY ' + b.n + ':</span> ' + miss.join(', ');
           }).join('');
       }).join('<br>') + (c.bdiyTotal ? '<br>BDIY builds done: ' + (c.bdiyDone || 0) + ' of ' + c.bdiyTotal + ' (BDIY 1-2 Level 1, 3-4 Level 2, 5-6 Level 3, 7-8 Level 4)' : '<br>Own project build: recorded by Kian');
-    }).join('<br>') + '<br><b>How to get full</b><br>1. Finish every lesson in the level on your own login. Opening a lesson is not enough.<br>2. Score 80% or more on every lesson quiz. One quiz under 80% keeps the whole level at not ready. You can retake a quiz; your best score is kept.<br>3. Beginner Level 1 to 4: do the two BDIYs of the level (BDIY 1-2 Level 1, 3-4 Level 2, 5-6 Level 3, 7-8 Level 4). For each one: finish the BDIY page, score 80% or more on its quiz, build it, and ask Kian to mark your build complete.<br>4. Full = every level ready.<br>5. A full tile covers the first two checks only. The TTT check, a teach-back with Kian and class practice come after, and Kian records them for now. See Handbook section 15.</div>';
+    }).join('<br>') + '<br><b>How to get full</b><br>1. Finish every lesson in the level on your own login. Opening a lesson is not enough.<br>2. Score 80% or more on every lesson quiz. One quiz under 80% keeps the whole level at not ready. You can retake a quiz; your best score is kept.<br>3. Beginner Level 1 to 4: do the two BDIYs of the level (BDIY 1-2 Level 1, 3-4 Level 2, 5-6 Level 3, 7-8 Level 4). For each one: finish the BDIY page, score 80% or more on its quiz, build it, and ask Kian to mark your build complete.<br>4. Intermediate: do all nine IMCC missions. For each one: score 80% or more on its quiz (3 attempts; Kian can reset them) and do the practical, then ask Kian to mark it.<br>5. Full = every level ready.<br>6. A full tile covers the first two checks only. The TTT check, a teach-back with Kian and class practice come after, and Kian records them for now. See Handbook section 15.</div>';
   }
   function actionsFor(r) {
     var nm = String(r.name || '').toLowerCase(), per = DATA.courses[COURSE][PERIOD];
@@ -525,7 +532,7 @@
     if (w.quiet) a.push({ text: 'Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)' });
     var X = readyOf(r);
     if (X && X.next) { var L = X.next.L, left = L.total - L.done;
-      a.push({ text: 'Readiness: ' + (left ? 'do ' + left + ' more lesson' + (left > 1 ? 's' : '') : L.redo ? 'redo ' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' to 80%' : 'finish BDIY ' + (L.bdiy || []).filter(function (b) { return !b.ok; }).map(function (b) { return b.n; }).join(' and ')) + ' in ' + (X.cs.length > 1 ? (X.next.c.course === 'beginner' ? 'Beginner ' : 'Intermediate ') : '') + L.label + ' (by ' + X.next.c.readyBy + ')' }); }
+      a.push({ text: 'Readiness: ' + (L.kind === 'missions' ? 'finish ' + left + ' IMCC mission' + (left > 1 ? 's' : '') + ' (quiz 80% and practical marked)' : left ? 'do ' + left + ' more lesson' + (left > 1 ? 's' : '') : L.redo ? 'redo ' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' to 80%' : 'finish BDIY ' + (L.bdiy || []).filter(function (b) { return !b.ok; }).map(function (b) { return b.n; }).join(' and ')) + ' in ' + (X.cs.length > 1 ? (X.next.c.course === 'beginner' ? 'Beginner ' : 'Intermediate ') : '') + L.label + ' (by ' + X.next.c.readyBy + ')' }); }
     return a;
   }
   // Manager only: one private message per trainer, to paste into each trainer's own Lark chat.
@@ -602,10 +609,10 @@
           (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
     // tile 4: readiness (check 1 of 5, not scored)
     var RD = readyOf(r);
-    var help4 = 'Are you ready to teach each level? The big number is lessons you finished on your own login. A level is ready when every lesson is done, no quiz is under 80%, and its BDIYs are done (Beginner Level 1 to 4). These are checks 1 and 2 of 5. The other checks (TTT, teach-back, class practice) are recorded by Kian for now. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
+    var help4 = 'Are you ready to teach each level? The big number is lessons you finished on your own login. A level is ready when every lesson is done, no quiz is under 80%, and its BDIYs are done (Beginner Level 1 to 4). Intermediate also needs the nine IMCC missions. These are checks 1 and 2 of 5. The other checks (TTT, teach-back, class practice) are recorded by Kian for now. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
     var t4 = !RD ? tile('t-na', 'Readiness', '–', 'No lessons found', help4)
       : tile(RD.ok >= RD.tot ? 't-ok' : 't-low', 'Readiness', RD.ld + ' <small>/ ' + RD.lt + ' lessons</small>',
-          RD.ok >= RD.tot ? '✓ All ' + RD.tot + ' levels ready' : [RD.redo ? RD.redo + ' quiz' + (RD.redo > 1 ? 'zes' : '') + ' to redo' : '', RD.bt ? 'BDIY ' + RD.bd + '/' + RD.bt : ''].filter(Boolean).join(' · ') + '<br>' + RD.ok + ' of ' + RD.tot + ' levels ready', help4);
+          RD.ok >= RD.tot ? '✓ All ' + RD.tot + ' levels ready' : [RD.redo ? RD.redo + ' quiz' + (RD.redo > 1 ? 'zes' : '') + ' to redo' : '', RD.bt ? 'BDIY ' + RD.bd + '/' + RD.bt : '', RD.it ? 'IMCC ' + RD.im + '/' + RD.it : ''].filter(Boolean).join(' · ') + '<br>' + RD.ok + ' of ' + RD.tot + ' levels ready', help4);
     // observation + feedback mini line
     var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
     var kc = CARE && CARE.byTrainer && CARE.byTrainer[nm];
