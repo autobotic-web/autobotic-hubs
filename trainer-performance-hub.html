@@ -116,7 +116,7 @@
     <p><b>Also on this page — shown, not part of your % yet:</b></p>
     <ul>
       <li><b>Watch numbers:</b> your active, quiet (no class 15+ days) and stopped (45+ days) students, and lessons finished per lesson session.</li>
-<li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. On duty = full-time trainers on every class day (Saturday 3 classes, Sunday 4, unless on leave), plus anyone who clocked in on Lark (half day if you clocked out early) or logged a student. On duty but logged no students = counted with 0 students and flagged. Target 6. Log every student who came.</li>
+<li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. On duty = full-time trainers on every class day (Saturday 3 classes, Sunday 4, unless Kian or the head facilitator marks leave), plus anyone who clocked in on Lark (half day if you clocked out early) or logged a student. On duty but logged no students = counted with 0 students and flagged. Target 6. Log every student who came.</li>
       <li><b>Over-staffing:</b> trainers needed on a day = the biggest booked class ÷ 6, rounded up, at least 1. More trainers on duty than that = over-staffed; the action is to reduce staff. "Next class days" shows how many trainers the coming class days need, from bookings so far.</li>
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
@@ -375,6 +375,39 @@
       '<label class="sub" style="display:block;margin-top:10px">Note (what you saw)<textarea id="obNote" rows="3" maxlength="1000" style="' + sel + '"></textarea></label>' +
       '<button class="btn" id="obSave">Save observation</button><div class="sub" id="obMsg" style="margin-top:8px"></div></details>';
   }
+  // Mark leave (Kian, 20 Dec 2026): Kian and head facilitator only.
+  var LEAVE_NOTE = '';
+  function leaveForm() {
+    var O = DATA.observation;
+    if (!O || !O.canObserve) return '';
+    var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+    var sel = 'width:100%;margin-top:4px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font:14px \'DM Sans\',sans-serif';
+    var L = (DATA.ratio && DATA.ratio.leaves) || [];
+    var list = L.length ? L.map(function (x) {
+      return '<div class="item"><span>' + esc(x.day) + ' – ' + esc(x.trainer) + '</span><button class="btn ghost lvDel" style="margin:0;padding:4px 10px;width:auto" data-t="' + esc(x.trainer) + '" data-d="' + esc(x.day) + '">Remove</button></div>';
+    }).join('') : '<div class="sub">No leave marked in the last 2 months or ahead.</div>';
+    return '<details class="card" id="lvBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Mark trainer leave (Kian and head facilitator only)</summary>' +
+      '<div class="sub" style="margin:8px 0">A trainer on leave is not counted as on duty that day. Use it for full-time trainers (they are expected every class day).</div>' +
+      '<label class="sub">Trainer<select id="lvTrainer" style="' + sel + '"><option value="">Choose…</option>' + (O.trainers || []).map(function (x) { return '<option>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
+      '<label class="sub" style="display:block;margin-top:8px">Leave date<input type="date" id="lvDate" value="' + today + '" style="' + sel + '"></label>' +
+      '<button class="btn" id="lvSave">Save leave</button><div class="sub" id="lvMsg" style="margin-top:8px">' + esc(LEAVE_NOTE) + '</div>' +
+      '<div class="items" style="margin-top:10px">' + list + '</div></details>';
+  }
+  function sendLeave(payload) {
+    $('lvMsg').textContent = 'Saving…';
+    try { parent.postMessage({ source: 'trainer-leave-save', payload: payload }, '*'); } catch (e) { $('lvMsg').textContent = 'Could not send. Refresh the page.'; }
+  }
+  function wireLeave() {
+    var b = $('lvSave'); if (!b) return;
+    b.onclick = function () { sendLeave({ trainer: $('lvTrainer').value, day: $('lvDate').value }); };
+    Array.prototype.forEach.call(document.querySelectorAll('.lvDel'), function (x) {
+      x.onclick = function () { sendLeave({ trainer: x.getAttribute('data-t'), day: x.getAttribute('data-d'), remove: true }); };
+    });
+  }
+  function leaveSaved(d) {
+    LEAVE_NOTE = d.ok ? (d.removed ? 'Removed: ' : 'Saved: ') + d.trainer + ' on leave ' + d.day + (d.removed ? ' (cancelled)' : '') + '. Refreshing…' : (d.error || 'Could not save.');
+    var m = $('lvMsg'); if (m) m.textContent = LEAVE_NOTE;
+  }
   function wireObsForm() {
     var b = $('obSave'); if (!b) return;
     b.onclick = function () {
@@ -476,9 +509,11 @@
     html += '<h2>Ranking</h2>' + (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
-      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + obsForm();
+      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + obsForm() + leaveForm();
     $('out').innerHTML = html;
     wireObsForm();
+    wireLeave();
+    if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; }
     wireCare();
     if (OBS_NOTE && $('obsBox')) { $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     $('copyBtn').onclick = function () {
@@ -499,6 +534,7 @@
 
   function receive(d) {
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
+    if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
     if (d && d.source === 'care-saved') return careSaved(d);
     if (!d || d.source !== 'trainer-scorecard') return;
