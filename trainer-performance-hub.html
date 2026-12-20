@@ -124,7 +124,7 @@
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
-    <p class="sub">Last updated 20 Dec 2026.</p>
+    <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
   </details>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
@@ -422,12 +422,18 @@
   function summaryText(rows, label) {
     var title = { week: 'This week', lastWeek: 'Last week', month: 'This month', lastMonth: 'Last month', year: 'Year to date' }[PERIOD];
     var c = { all: '', beginner: ' (Beginner)', intermediate: ' (Intermediate)' }[COURSE];
-    var lines = ['📊 Trainer Report – ' + title + c + ' (' + label + ')', 'Target: 95% of required tasks done on time', ''];
+    var lines = ['📊 Trainer Report – ' + title + c + ' (' + label + ')', 'Target: 95% of required tasks done on time · 6 students per trainer per class', ''];
     var medals = ['🥇', '🥈', '🥉'];
     if (!rows.some(function (r) { return !r.unassigned; })) lines.push('No sessions logged yet in this period.');
+    var R = ratioOf(), T = (DATA && DATA.ratioTarget) || 6;
+    var mine = function (r) {
+      var o = R && (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === String(r.name || '').toLowerCase(); })[0];
+      return o ? ' · ' + o.avg + ' students/class (' + o.pct + '% of ' + T + ')' : '';
+    };
     rows.filter(function (r) { return !r.unassigned; }).forEach(function (r) {
-      lines.push((r.rank && r.rank <= 3 ? medals[r.rank - 1] + ' ' : '• ') + r.name + ' – ' + (r.tooFew ? 'too few tasks to rate' : pct(r.score) + ' ' + (r.rating || '')));
+      lines.push((r.rank && r.rank <= 3 ? medals[r.rank - 1] + ' ' : '• ') + r.name + ' – ' + (r.tooFew ? 'too few tasks to rate' : pct(r.score) + ' ' + (r.rating || '')) + mine(r));
     });
+    if (R && R.classDays) lines.push('', '👥 Students per trainer per class: ' + R.perTrainer + ' (' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes) = ' + R.pct + '% of target ' + T + '. Log every student who came.');
     var missers = rows.filter(function (r) { return !r.unassigned && r.missedCount; });
     if (missers.length) {
       lines.push('', PERIOD === 'year' ? 'Missed this year:' : PERIOD === 'lastMonth' ? 'Missed last month:' : PERIOD === 'lastWeek' ? 'Missed last week (please fix by Wednesday):' : 'Missed (please fix by Wednesday):');
