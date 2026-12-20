@@ -728,9 +728,19 @@
     var per = DATA.courses[COURSE][PERIOD], c = per && per.cq && per.cq[nm], goodAt = DATA.commentGoodAt || 6;
     var prevC = prevKind && DATA.courses[COURSE][prevKind] && DATA.courses[COURSE][prevKind].cq && DATA.courses[COURSE][prevKind].cq[nm];
     var help3 = 'Your lesson comments, graded weekly on Did, Stuck, Next, Help (Handbook 5.1). Good = ' + goodAt + '/8 or more. Target: all comments good.';
-    var t3 = !c ? tile('t-na wide', 'Comments', '–', 'Not graded yet', help3)
-      : tile((c.pctGood >= 80 ? 't-ok' : 't-low') + ' wide', 'Comments', c.pctGood + '% <small>good</small>',
+    var t3 = !c ? tile('t-na', 'Comments', '–', 'Not graded yet', help3)
+      : tile((c.pctGood >= 80 ? 't-ok' : 't-low'), 'Comments', c.pctGood + '% <small>good</small>',
           (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
+    // tile 5: content fixes this month (Kian, 21 Dec 2026; not scored, not in rank)
+    var t5 = '';
+    if (CR && !CR.error) {
+      var bd = CR.board || [], bi = -1;
+      bd.forEach(function (x, i) { if (String(x.name).toLowerCase() === String(nm).toLowerCase()) bi = i; });
+      var mb = bi >= 0 ? bd[bi] : null;
+      var help5 = 'Points for mistakes or improvements you reported in lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. Report one under "Content fixes" below the ranking. Not part of your rank or %.';
+      t5 = mb ? tile('t-ok', 'Content fixes', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
+        : tile('t-na', 'Content fixes', '0 <small>pts</small>', 'Report a mistake to earn', help5);
+    }
     // tile 4: readiness (check 1 of 5, not scored)
     var RD = readyOf(r);
     var help4 = 'Are you ready to teach each level? A tick means ready: every lesson finished on your own login, no quiz under 80%, and (Beginner Level 1 to 4) its two BDIYs done; for Intermediate, the IMCC missions of the level done (1 to 3 for Level 2; 4 and 5.1 to 5.5 for Level 3). A cross means not ready yet, and the grey text says what is missing. Details lists each lesson, quiz, BDIY and mission. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
@@ -740,8 +750,7 @@
     var kc = CARE && CARE.byTrainer && CARE.byTrainer[nm];
     var keep = kc && kc.active ? 'Students still coming: ' + kc.coming + ' of ' + kc.active + ' (' + Math.round(100 * kc.coming / kc.active) + '%) · ' : '';
     var mini = keep + (DATA.observation ? 'Class observation: ' + (O ? O.avg + '/100' + (O.secondLook ? ' (second look needed)' : '') : 'none') + ' · ' : '') +
-      'Student feedback: ' + (F ? (F.enough ? 'fun ' + F.fun + '/100, with a friend ' + F.friend + '%' : F.count + ' answers (shown after ' + min + ')') : 'none')
-      + (CR && !CR.error ? ' · Content fixes this month: ' + (function () { var b = (CR.board || []).filter(function (x) { return String(x.name).toLowerCase() === String(nm).toLowerCase(); })[0]; return b ? b.points + ' pts' : '0 pts'; })() : '');
+      'Student feedback: ' + (F ? (F.enough ? 'fun ' + F.fun + '/100, with a friend ' + F.friend + '%' : F.count + ' answers (shown after ' + min + ')') : 'none');
     // do this week (max 3, fixed order)
     var todo = actionsFor(r).map(function (a) { return a.red ? '<span class="red">' + esc(a.text) + '</span>' + (a.missed ? ' (see Details)' : '') : esc(a.text); });
     var extra = todo.length > 3 ? todo.length - 3 : 0;
@@ -766,7 +775,7 @@
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + readyLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (r.rank || '–') + '</div>' +
       '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
-    var body = '<div class="tiles">' + t1 + t2 + t3 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    var body = '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
     if (me) return '<div class="card me" id="myCard">' + head + body + '</div>';
     return '<details class="fold"><summary><span class="rank">' + (r.rank || '–') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
       '<span style="text-align:right"><span class="mono" style="color:' + color(r.tooFew ? null : r.score) + ';font-weight:700">' + pct(r.tooFew ? null : r.score) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
