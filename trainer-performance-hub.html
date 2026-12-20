@@ -116,7 +116,7 @@
     <p><b>Also on this page — shown, not part of your % yet:</b></p>
     <ul>
       <li><b>Watch numbers:</b> your active, quiet (no class 15+ days) and stopped (45+ days) students, and lessons finished per lesson session.</li>
-<li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. On duty = clocked in on Lark (half day if you clocked out early) or logged a student. Clocked in but logged no students = counted with 0 students and flagged. Target 6. Log every student who came.</li>
+<li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. On duty = full-time trainers on every class day (Saturday 3 classes, Sunday 4, unless on leave), plus anyone who clocked in on Lark (half day if you clocked out early) or logged a student. On duty but logged no students = counted with 0 students and flagged. Target 6. Log every student who came.</li>
       <li><b>Over-staffing:</b> trainers needed on a day = the biggest booked class ÷ 6, rounded up, at least 1. More trainers on duty than that = over-staffed; the action is to reduce staff. "Next class days" shows how many trainers the coming class days need, from bookings so far.</li>
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
@@ -242,15 +242,15 @@
         (d.needed ? ' · needed ' + d.needed + ' (biggest class ' + d.peakBooked + ' booked)' : '') +
         (d.over ? ' · <b style="color:#ff8a5b">OVER-STAFFED by ' + d.over + '</b>' : '');
     }).join('<br>');
-    var noLog = (R.noLogs || []).length ? '<div class="card" style="margin-top:10px;border-color:#ff8a5b;background:rgba(255,138,91,.08)"><b style="color:#ff8a5b">⚠ Clocked in on Lark but logged no students:</b><div class="sub" style="margin-top:4px">' +
-      R.noLogs.map(function (x) { return esc(x.day) + ' – ' + esc(x.trainer) + ' (' + x.classes + ' classes)'; }).join('<br>') + '<br>Counted as on duty with 0 students. Log every student you teach.</div></div>' : '';
+    var noLog = (R.noLogs || []).length ? '<div class="card" style="margin-top:10px;border-color:#ff8a5b;background:rgba(255,138,91,.08)"><b style="color:#ff8a5b">⚠ On duty but logged no students:</b><div class="sub" style="margin-top:4px">' +
+      R.noLogs.map(function (x) { return esc(x.day) + ' – ' + esc(x.trainer) + ' (' + x.classes + ' classes' + (x.expected ? ', expected every class day' : '') + ')'; }).join('<br>') + '<br>Counted as on duty with 0 students. Log every student you teach.</div></div>' : '';
     var over = R.overDays ? '<div class="card" style="margin-top:10px;border-color:#ff8a5b;background:rgba(255,138,91,.08)"><b style="color:#ff8a5b">⚠ Over-staffing: ' + R.overDays + ' of ' + R.classDays + ' class days had more trainers than needed (' + R.extraTrainerDays + ' extra trainer-days).</b><div class="sub" style="margin-top:4px">Action: reduce staff. Roster only the trainers needed — the biggest class ÷ ' + T + ', rounded up, at least 1.</div></div>' : '';
     var up = (DATA.ratio.upcoming || []).map(function (u) { return esc(u.day) + ': biggest class ' + u.peakBooked + ' booked → <b>' + u.needed + ' trainer' + (u.needed > 1 ? 's' : '') + ' needed</b>'; }).join('<br>');
     up = up ? '<div class="sub" style="margin-top:8px"><b>Next class days (from bookings so far):</b><br>' + up + '</div>' : '';
     return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + (R.perTrainer >= T ? 'var(--teal)' : '#ff8a5b') + '">' + R.perTrainer + '</span></div>' +
       '<div class="sub">' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes. Target ' + R.targetStudents + ' students (' + T + ' per trainer per class): <b>' + R.pct + '% of target</b>. ' + R.classDays + ' class days. Both courses together.</div>' +
       '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">By day</summary><div class="sub">' + days + '</div></details>' + noLog + over + up +
-      '<div class="sub" style="margin-top:6px">On duty = clocked in on Lark (until ' + esc(DATA.ratio.larkUntil || 'no Lark data yet') + ') or logged a student. Trainers not on Lark count only when they log.</div>';
+      '<div class="sub" style="margin-top:6px">On duty = full-time trainers on every class day, plus anyone who clocked in on Lark (until ' + esc(DATA.ratio.larkUntil || 'no Lark data yet') + ') or logged a student.</div>';
   }
   function ratioLine(r) {
     var R = ratioOf();
