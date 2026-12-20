@@ -158,7 +158,7 @@
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
-      <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). <b>Scored from 21 Dec 2026:</b> each one is a 2-point task in Tasks on time, done only when BOTH the interview and the parent meeting are saved within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, to finish by 31 Jan 2027 (not scored).</li>
+      <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). <b>Scored from 21 Dec 2026:</b> each one is a 2-point task in Tasks on time, done only when BOTH the interview and the parent meeting are saved within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, to finish by 31 Jan 2027 (not scored). The parent meeting can be at pickup (talk to the parent when they collect the child, inside class time), in person, online or by phone. If the parent cannot be reached, choose "parent not reachable" and record two tries on two different days within the 14 days: that counts as done. Kian spot-checks a few each month.</li>
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
@@ -443,7 +443,10 @@
         html += '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
           '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
-          '<label class="sub" style="display:block;margin-top:8px">What you told the parent: strengths, what to improve, next step<textarea rows="3" maxlength="1500" data-f="notes" style="width:100%;' + SEL + '"></textarea></label>' +
+          '<div class="sub" style="margin-top:8px">Only if the parent could not be reached: choose "parent not reachable" above and give two tries on two different days.</div>' +
+          '<div style="display:flex;gap:8px"><label class="sub" style="flex:1">1st try<input type="date" data-f="try1" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
+          '<label class="sub" style="flex:1">2nd try<input type="date" data-f="try2" max="' + today + '" style="width:100%;' + SEL + '"></label></div>' +
+          '<label class="sub" style="display:block;margin-top:8px">What you told the parent: strengths, what to improve, next step. If not reachable: how you tried each time and what happened.<textarea rows="3" maxlength="1500" data-f="notes" style="width:100%;' + SEL + '"></textarea></label>' +
           '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
       }
       html += '</div>';
