@@ -219,6 +219,28 @@
       '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded weekly. Not part of your % yet.</div>';
   }
 
+  /* ---- Students per trainer per class (Kian, 20 Dec 2026). Target 6. Shown, never scored. ---- */
+  function ratioOf() { return DATA && DATA.ratio && !DATA.ratio.error ? DATA.ratio[PERIOD] : null; }
+  function ratioBox() {
+    if (!DATA || !DATA.ratio) return '';
+    var R = ratioOf(), T = DATA.ratioTarget || 6;
+    if (!R) return '<div class="sub" style="margin-top:6px">Students per trainer per class: see the week and month tabs.</div>';
+    if (!R.rated) return '<div class="sub" style="margin-top:6px">Students per trainer per class: no classes matched yet in this period.</div>';
+    return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + (R.avg >= T ? 'var(--teal)' : '#ff8a5b') + '">' + R.avg + '</span></div>' +
+      '<div class="sub">Target: ' + T + ' or more. ' + R.under + ' of ' + R.rated + ' classes below ' + T + ' (1–2 students: ' + R.dist['1-2'] + ', 3–5: ' + R.dist['3-5'] + ', ' + T + '+: ' + R.dist['6+'] + '). Both courses together.</div>';
+  }
+  function ratioLine(r) {
+    var R = ratioOf();
+    if (!R || r.unassigned) return '';
+    var o = (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === String(r.name || '').toLowerCase(); })[0];
+    if (!o) return '';
+    var T = DATA.ratioTarget || 6;
+    return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
+      '<div class="item"><span>Students per trainer in your classes (' + o.classes + ' classes)</span><span class="n' + (o.avg < T ? ' miss' : '') + '">' + o.avg + '</span></div>' +
+      '<div class="item"><span>Classes below ' + T + '</span><span class="n">' + o.under + '</span></div></div>' +
+      '<div class="sub" style="margin-top:4px">Booked students in the class ÷ trainers who taught it. Target ' + T + '. Not part of your % — it depends on the roster.</div>';
+  }
+
   /* ---- Home Coach and interviews (Kian, 20 Dec 2026). Shown, never scored. ---- */
   function careLine(r) {
     if (!CARE || !CARE.byTrainer || r.unassigned) return '';
@@ -372,7 +394,7 @@
       '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
       (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
       (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</div>';
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</div>';
   }
 
   function history(h) {
@@ -418,7 +440,7 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var html = '<div class="step"><b>3</b> Result</div><div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:' + color(team) + '">' + pct(team) + '</span></div>' +
-      '<div class="sub">' + atTarget + ' of ' + rated.length + ' rated trainers at target (95%+)</div></div>';
+      '<div class="sub">' + atTarget + ' of ' + rated.length + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
     html += '<h2>Ranking</h2>' + (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
