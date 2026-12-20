@@ -44,6 +44,29 @@
   .c-None { background: rgba(140,153,181,.15); color: var(--muted); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
   .card.me { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
+  .fold { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; }
+  .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 11px 16px; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold[open] > summary { border-bottom: 1px dashed var(--line); }
+  .fold .card { border: 0; margin: 0; background: transparent; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 8px; margin-top: 12px; }
+  .tile { border-radius: 10px; padding: 10px; border: 1px solid; }
+  .tile .l { font-size: 13px; line-height: 1.25; display: flex; justify-content: space-between; gap: 4px; }
+  .tile .v { font: 700 24px 'JetBrains Mono', monospace; margin-top: 2px; }
+  .tile .v small { font-size: 13px; }
+  .tile .s { font-size: 13px; margin-top: 2px; }
+  .tile .q { cursor: pointer; border: 1px solid currentColor; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .tile .h { display: none; font-size: 13px; color: #C9D2E6; margin-top: 6px; }
+  .tile.showh .h { display: block; }
+  .t-ok { background: rgba(0,201,167,.12); border-color: rgba(0,201,167,.5); color: #9fe1cb; } .t-ok .v { color: var(--teal); }
+  .t-low { background: rgba(239,159,39,.12); border-color: rgba(239,159,39,.55); color: #FAC775; } .t-low .v { color: #EF9F27; }
+  .t-bad { background: rgba(255,92,108,.12); border-color: rgba(255,92,108,.5); color: #f7c1c1; } .t-bad .v { color: var(--ap); }
+  .t-na { background: var(--panel2); border-color: var(--line); color: var(--muted); } .t-na .v { color: var(--muted); font-size: 16px; }
+  .todo { margin-top: 12px; font-size: 14px; line-height: 1.7; }
+  .todo .hd { font-weight: 700; font-size: 13px; color: var(--text); }
+  .todo .red { color: var(--ap); }
+  details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .tab { padding-top: 7px !important; padding-bottom: 7px !important; }
   .card.unassigned { background: #1E1520; border-color: #4A2333; }
   .top { display: flex; align-items: center; gap: 12px; }
   .rank { font: 800 18px 'Sora', sans-serif; color: var(--muted); width: 28px; }
@@ -125,6 +148,7 @@
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
+    <p><b>Your card:</b> three tiles (Tasks on time, Students per class, Comment quality) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
   </details>
 
@@ -160,6 +184,13 @@
       cb(b.getAttribute('data-v')); render();
     });
   }
+  (function () {
+    var wd = new Date(Date.now() + 8 * 3600000).getUTCDay();
+    if (wd >= 1 && wd <= 5) {
+      PERIOD = 'lastWeek';
+      [].forEach.call($('periodTabs').children, function (x) { x.classList.toggle('on', x.getAttribute('data-v') === 'lastWeek'); });
+    }
+  })();
   tabs('periodTabs', function (v) { PERIOD = v; });
   tabs('courseTabs', function (v) { COURSE = v; });
 
@@ -248,9 +279,9 @@
     var up = (DATA.ratio.upcoming || []).map(function (u) { return esc(u.day) + ': biggest class ' + u.peakBooked + ' booked → <b>' + u.needed + ' trainer' + (u.needed > 1 ? 's' : '') + ' needed</b>'; }).join('<br>');
     up = up ? '<div class="sub" style="margin-top:8px"><b>Next class days (from bookings so far):</b><br>' + up + '</div>' : '';
     return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + (R.perTrainer >= T ? 'var(--teal)' : '#ff8a5b') + '">' + R.perTrainer + '</span></div>' +
-      '<div class="sub">' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes. Target ' + R.targetStudents + ' students (' + T + ' per trainer per class): <b>' + R.pct + '% of target</b>. ' + R.classDays + ' class days. Both courses together.</div>' +
+      '<div class="sub">' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes. Target ' + R.targetStudents + ' students (' + T + ' per trainer per class): <b>' + R.pct + '% of target</b>. ' + R.classDays + ' class day' + (R.classDays === 1 ? '' : 's') + '. Both courses together.</div>' +
       '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">By day</summary><div class="sub">' + days + '</div></details>' + noLog + over + up +
-      '<div class="sub" style="margin-top:6px">On duty = full-time trainers on every class day, plus anyone who clocked in on Lark (until ' + esc(DATA.ratio.larkUntil || 'no Lark data yet') + ') or logged a student.</div>';
+      '';
   }
   function ratioLine(r) {
     var R = ratioOf();
@@ -445,12 +476,65 @@
         '<div class="action"><b>Action for all trainers:</b> log every session in the teacher console, so this work is credited to you.</div>' + (items ? '<div class="items">' + items + '</div>' : '') + missed + '</div>';
     }
     var noLog = r.rating === 'No sessions logged';
-    return '<div class="card' + (me ? ' me' : '') + '"><div class="top"><div class="rank">' + (r.rank || '–') + '</div>' +
-      '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' (you)' : '') + '</div><div class="meta">' + r.sessions + ' sessions · ' + r.students + ' students · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div>' +
-      '<div style="text-align:right"><div class="pct" style="color:' + color(r.tooFew ? null : r.score) + '">' + pct(r.tooFew ? null : r.score) + '</div><span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></div></div>' +
-      (r.score != null && !r.tooFew ? '<div class="bar"><i style="width:' + Math.round(r.score * 100) + '%;background:' + color(r.score) + '"></i></div>' : '') +
-      (noLog ? '<div class="action"><b>What to do:</b> log every session you teach in the teacher console, with a comment.</div>' : '') +
-      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</div>';
+    var nm = String(r.name || '').toLowerCase();
+    var prevKind = { week: 'lastWeek', month: 'lastMonth' }[PERIOD];
+    var prevRow = prevKind && DATA.courses[COURSE][prevKind] && (DATA.courses[COURSE][prevKind].rows || []).filter(function (x) { return String(x.name || '').toLowerCase() === nm; })[0];
+    var arrow = function (now, before, digits) {
+      if (now == null || before == null) return '';
+      var d = now - before, was = { week: 'last week', month: 'last month' }[PERIOD];
+      if (Math.abs(d) < Math.pow(10, -digits) / 2) return '<br>= ' + was;
+      return '<br>' + (d > 0 ? '↑' : '↓') + ' from ' + before.toFixed(digits);
+    };
+    var tile = function (cls, label, value, sub, help) {
+      return '<div class="tile ' + cls + '"><div class="l"><span>' + label + '</span><span class="q" role="button" tabindex="0" aria-label="What is this?" onclick="this.closest(\'.tile\').classList.toggle(\'showh\')">?</span></div>' +
+        '<div class="v">' + value + '</div><div class="s">' + sub + '</div><div class="h">' + help + '</div></div>';
+    };
+    // tile 1: tasks on time (ranked)
+    var t1;
+    if (r.tooFew || r.score == null) t1 = tile('t-na', 'Tasks on time', noLog ? 'No logs' : 'Too few', noLog ? 'Log every session' : 'Not rated yet', 'The % of your required tasks done on time. Fewer than ' + (DATA.minRatedPoints || 10) + ' points of tasks = not rated yet.');
+    else t1 = tile(r.score >= .95 ? 't-ok' : r.score >= .85 ? 't-low' : 't-bad', 'Tasks on time', Math.round(r.score * 100) + '%',
+      (r.score >= .95 ? '✓ ' : '') + esc(r.rating || '') + (prevRow && prevRow.score != null && !prevRow.tooFew ? arrow(r.score * 100, prevRow.score * 100, 0).replace(/(\d+)$/, '$1%') : ''),
+      'The % of your required tasks done on time. Target 95%. This number makes your rank.');
+    // tile 2: students per class
+    var R = ratioOf(), T = DATA.ratioTarget || 6, mine = null, prevMine = null;
+    if (R) mine = (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
+    if (prevKind && DATA.ratio && DATA.ratio[prevKind]) prevMine = (DATA.ratio[prevKind].byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
+    var help2 = 'Students you logged ÷ classes on the days you were on duty (Saturday 3, Sunday 4, empty classes included). Target ' + T + '. It depends mostly on the roster.';
+    var t2 = !R ? tile('t-na', 'Students / class', 'See month tabs', 'Not on the year view', help2)
+      : !mine ? tile('t-na', 'Students / class', '–', 'No class days yet', help2)
+      : tile(mine.avg >= T ? 't-ok' : 't-low', 'Students / class', Number(mine.avg).toFixed(1) + ' <small>/ ' + T + '</small>',
+          (mine.avg >= T ? '✓ ' : '') + mine.pct + '% of target' + (prevMine ? arrow(mine.avg, prevMine.avg, 1) : ''), help2);
+    // tile 3: comment quality
+    var per = DATA.courses[COURSE][PERIOD], c = per && per.cq && per.cq[nm], goodAt = DATA.commentGoodAt || 6;
+    var prevC = prevKind && DATA.courses[COURSE][prevKind] && DATA.courses[COURSE][prevKind].cq && DATA.courses[COURSE][prevKind].cq[nm];
+    var help3 = 'Your lesson comments, graded weekly on Did, Stuck, Next, Help (Handbook 5.1). Good = ' + goodAt + '/8 or more. Target: all comments good.';
+    var t3 = !c ? tile('t-na', 'Comments', '–', 'Not graded yet', help3)
+      : tile(c.pctGood >= 80 ? 't-ok' : 't-low', 'Comments', c.pctGood + '% <small>good</small>',
+          (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC ? arrow(c.pctGood, prevC.pctGood, 0).replace(/(\d+)$/, '$1%') : ''), help3);
+    // observation + feedback mini line
+    var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
+    var mini = (DATA.observation ? 'Class observation: ' + (O ? O.avg + '/100' + (O.secondLook ? ' (second look needed)' : '') : 'none') + ' · ' : '') +
+      'Student feedback: ' + (F ? (F.enough ? 'fun ' + F.fun + '/100, with a friend ' + F.friend + '%' : F.count + ' answers (shown after ' + min + ')') : 'none');
+    // do this week (max 3, fixed order)
+    var todo = [], w = r.watch || {}, cr = CARE && CARE.byTrainer && CARE.byTrainer[nm];
+    if (r.missedCount) todo.push('<span class="red">Fix ' + r.missedCount + ' missed task' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' by Wednesday') + '</span> (see Details)');
+    if (noLog) todo.push('<span class="red">Log every session you teach, with a comment</span>');
+    if (w.stopped) todo.push('Tell Kian about ' + w.stopped + ' stopped student' + (w.stopped > 1 ? 's' : '') + ' (no class 45+ days)');
+    if (cr && cr.overdue) todo.push('Do ' + cr.overdue + ' overdue interview' + (cr.overdue > 1 ? 's' : '') + ' or parent meeting' + (cr.overdue > 1 ? 's' : ''));
+    if (c && (c.okay + c.bad)) todo.push('Rewrite ' + (c.okay + c.bad) + ' lesson comment' + ((c.okay + c.bad) > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)');
+    if (w.quiet) todo.push('Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)');
+    var extra = todo.length > 3 ? todo.length - 3 : 0;
+    var todoHtml = '<div class="todo"><div class="hd">Do this week</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
+      (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + '</div>';
+    var detail = '<details class="more"' + (r.missedCount ? ' open' : '') + '><summary>Details</summary>' +
+      (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + cqLine(r) + '</details>';
+    var head = '<div class="top"><div class="rank">' + (r.rank || '–') + '</div>' +
+      '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
+    var body = '<div class="tiles">' + t1 + t2 + t3 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    if (me) return '<div class="card me" id="myCard">' + head + body + '</div>';
+    return '<details class="fold"><summary><span class="rank">' + (r.rank || '–') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
+      '<span style="text-align:right"><span class="mono" style="color:' + color(r.tooFew ? null : r.score) + ';font-weight:700">' + pct(r.tooFew ? null : r.score) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
+      '<div class="card">' + '<div class="meta sub">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
 
   function history(h) {
@@ -506,16 +590,20 @@
     var html = '<div class="step"><b>3</b> Result</div><div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:' + color(team) + '">' + pct(team) + '</span></div>' +
       '<div class="sub">' + atTarget + ' of ' + rated.length + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
-    html += '<h2>Ranking</h2>' + (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
+    var canObs = DATA.observation && DATA.observation.canObserve;
+    var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
+    html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
+      '<div class="sub">Only "Tasks on time" makes your rank and %. Same % = more students per class ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
+    html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
-      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + obsForm() + leaveForm();
+      '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + obsForm() + leaveForm() + '</details>' : '');
     $('out').innerHTML = html;
     wireObsForm();
     wireLeave();
-    if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; }
+    if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
     wireCare();
-    if (OBS_NOTE && $('obsBox')) { $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
+    if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     $('copyBtn').onclick = function () {
       var txt = summaryText(rows, p.label);
       var done = function () { var t = $('toast'); t.style.display = 'block'; setTimeout(function () { t.style.display = 'none'; }, 1500); };
