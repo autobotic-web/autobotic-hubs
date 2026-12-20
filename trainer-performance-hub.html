@@ -145,7 +145,7 @@
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
-      <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days).</li>
+      <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). Students who passed a mark before 21 Dec 2026 and were never interviewed get one catch-up interview, to finish by 31 Jan 2027.</li>
     </ul>
     <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
@@ -311,14 +311,14 @@
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<div class="step" style="margin-top:22px"><b>4</b> Home Coach and interviews</div>';
-    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. Not part of the % yet.</div>';
+    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, by 31 Jan 2027. Not part of the % yet.</div>';
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
     due.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
     html += '<div class="card"><b>' + (C.canManage ? 'Interviews due (all coaches)' : 'Your interviews due') + ': ' + due.length + '</b>';
-    if (!due.length) html += '<div class="sub" style="margin-top:6px">Nothing due. Interviews count from 21 Dec 2026.</div>';
-    due.forEach(function (d) {
+    if (!due.length) html += '<div class="sub" style="margin-top:6px">Nothing due.</div>';
+    var dueRow = function (d) {
       var k = d.s.memberId + '|' + d.x.key, open = CARE_OPEN[k] || '';
       html += '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
         '<div class="item"><span><b>' + esc(d.s.name) + '</b> · ' + esc(d.x.label) + (C.canManage ? ' · ' + esc(d.s.coachName || 'no Home Coach') : '') + '</span>' +
@@ -340,7 +340,14 @@
           '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
       }
       html += '</div>';
-    });
+    };
+    var regular = due.filter(function (d) { return !d.x.catchUp; }), catchUp = due.filter(function (d) { return d.x.catchUp; });
+    regular.forEach(dueRow);
+    if (catchUp.length) {
+      html += '<details id="catchBox"' + (CATCH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Catch-up interviews: ' + catchUp.length + '</b> <span class="sub">· students who passed Starter or a 12-session mark before 21 Dec 2026 and were never interviewed. One each, for their latest mark. Finish by 31 Jan 2027.</span></summary>';
+      catchUp.forEach(dueRow);
+      html += '</details>';
+    }
     html += '</div>';
     if (C.canManage) {
       var todo = (C.students || []).filter(function (s) { return s.active && !s.coachEmail && s.suggestedEmail && s.suggestedShare >= 50; }).length;
@@ -459,7 +466,7 @@
     else if (m) m.textContent = d.error || 'Could not save.';
   }
 
-  var REFRESHING = false, REFRESHED = '';
+  var REFRESHING = false, REFRESHED = '', CATCH_OPEN = false;
   var CONSOLE = { beginner: 'https://autoboticedu.com/beginner-teacher-console', intermediate: 'https://autoboticedu.com/intermediate-teacher-console' };
   // One list of actions per trainer, in a fixed order. Used by the card and by the private Lark messages.
   function actionsFor(r) {
@@ -646,6 +653,7 @@
     wireLeave();
     if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
     wireCare();
+    if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
       var label = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', label);
