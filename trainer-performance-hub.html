@@ -117,6 +117,7 @@
     <ul>
       <li><b>Watch numbers:</b> your active, quiet (no class 15+ days) and stopped (45+ days) students, and lessons finished per lesson session.</li>
 <li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. Target 6. Log every student who came.</li>
+      <li><b>Over-staffing:</b> trainers needed on a day = the biggest booked class ÷ 6, rounded up, at least 1. More trainers on duty than that = over-staffed; the action is to reduce staff. "Next class days" shows how many trainers the coming class days need, from bookings so far.</li>
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
@@ -236,10 +237,17 @@
     var R = ratioOf(), T = DATA.ratioTarget || 6;
     if (!R) return '<div class="sub" style="margin-top:6px">Students per trainer per class: see the week and month tabs.</div>';
     if (!R.classDays) return '<div class="sub" style="margin-top:6px">Students per trainer per class: no class days logged yet in this period.</div>';
-    var days = (R.days || []).map(function (d) { return esc(d.day) + ': ' + d.students + ' ÷ (' + d.trainers + ' trainers × ' + d.classes + ' classes) = ' + d.perTrainer; }).join('<br>');
+    var days = (R.days || []).map(function (d) {
+      return esc(d.day) + ': ' + d.students + ' ÷ (' + d.trainers + ' trainers × ' + d.classes + ' classes) = ' + d.perTrainer +
+        (d.needed ? ' · needed ' + d.needed + ' (biggest class ' + d.peakBooked + ' booked)' : '') +
+        (d.over ? ' · <b style="color:#ff8a5b">OVER-STAFFED by ' + d.over + '</b>' : '');
+    }).join('<br>');
+    var over = R.overDays ? '<div class="card" style="margin-top:10px;border-color:#ff8a5b;background:rgba(255,138,91,.08)"><b style="color:#ff8a5b">⚠ Over-staffing: ' + R.overDays + ' of ' + R.classDays + ' class days had more trainers than needed (' + R.extraTrainerDays + ' extra trainer-days).</b><div class="sub" style="margin-top:4px">Action: reduce staff. Roster only the trainers needed — the biggest class ÷ ' + T + ', rounded up, at least 1.</div></div>' : '';
+    var up = (DATA.ratio.upcoming || []).map(function (u) { return esc(u.day) + ': biggest class ' + u.peakBooked + ' booked → <b>' + u.needed + ' trainer' + (u.needed > 1 ? 's' : '') + ' needed</b>'; }).join('<br>');
+    up = up ? '<div class="sub" style="margin-top:8px"><b>Next class days (from bookings so far):</b><br>' + up + '</div>' : '';
     return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + (R.perTrainer >= T ? 'var(--teal)' : '#ff8a5b') + '">' + R.perTrainer + '</span></div>' +
       '<div class="sub">' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes. Target ' + R.targetStudents + ' students (' + T + ' per trainer per class): <b>' + R.pct + '% of target</b>. ' + R.classDays + ' class days. Both courses together.</div>' +
-      '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">By day</summary><div class="sub">' + days + '</div></details>';
+      '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">By day</summary><div class="sub">' + days + '</div></details>' + over + up;
   }
   function ratioLine(r) {
     var R = ratioOf();
@@ -434,6 +442,9 @@
       lines.push((r.rank && r.rank <= 3 ? medals[r.rank - 1] + ' ' : '• ') + r.name + ' – ' + (r.tooFew ? 'too few tasks to rate' : pct(r.score) + ' ' + (r.rating || '')) + mine(r));
     });
     if (R && R.classDays) lines.push('', '👥 Students per trainer per class: ' + R.perTrainer + ' (' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes) = ' + R.pct + '% of target ' + T + '. Log every student who came.');
+    if (R && R.overDays) lines.push('⚠️ Over-staffed on ' + R.overDays + ' of ' + R.classDays + ' class days (' + R.extraTrainerDays + ' extra trainer-days). Action: reduce staff.');
+    var U = DATA && DATA.ratio && DATA.ratio.upcoming || [];
+    if (U.length) lines.push('📅 Next class days: ' + U.map(function (u) { return u.day + ' – ' + u.needed + ' trainer' + (u.needed > 1 ? 's' : '') + ' needed (biggest class ' + u.peakBooked + ')'; }).join('; '));
     var missers = rows.filter(function (r) { return !r.unassigned && r.missedCount; });
     if (missers.length) {
       lines.push('', PERIOD === 'year' ? 'Missed this year:' : PERIOD === 'lastMonth' ? 'Missed last month:' : PERIOD === 'lastWeek' ? 'Missed last week (please fix by Wednesday):' : 'Missed (please fix by Wednesday):');
