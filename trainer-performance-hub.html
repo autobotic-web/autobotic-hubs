@@ -116,7 +116,7 @@
     <p><b>Also on this page — shown, not part of your % yet:</b></p>
     <ul>
       <li><b>Watch numbers:</b> your active, quiet (no class 15+ days) and stopped (45+ days) students, and lessons finished per lesson session.</li>
-      <li><b>Students per trainer per class:</b> students you logged that day ÷ classes of that course that day. Target 6 or more. Log every student who came, or your number looks lower. It depends mostly on the roster.</li>
+<li><b>Students per trainer per class:</b> students logged that day ÷ (trainers on duty × classes on the timetable). Saturday has 3 classes, Sunday 4, empty classes included. A trainer who comes counts for the full day. Days with no bookings are holidays and not counted. Target 6. Log every student who came.</li>
       <li><b>Class observation:</b> out of 100, from the 7-line observation form. Below the second-look mark means a second observation.</li>
       <li><b>Student feedback:</b> from the card students answer after today's class. Numbers show after 5 answers in the period.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
@@ -235,13 +235,11 @@
     if (!DATA || !DATA.ratio) return '';
     var R = ratioOf(), T = DATA.ratioTarget || 6;
     if (!R) return '<div class="sub" style="margin-top:6px">Students per trainer per class: see the week and month tabs.</div>';
-    var key = COURSE === 'beginner' ? 'beginner' : COURSE === 'intermediate' ? 'intermediate' : 'all', X = R[key];
-    if (!X || !X.classes) return '<div class="sub" style="margin-top:6px">Students per trainer per class: no classes logged yet in this period.</div>';
-    var col = function (v) { return v >= T ? 'var(--teal)' : '#ff8a5b'; };
-    var split = key === 'all' && R.beginner && R.intermediate ?
-      ' Beginner ' + (R.beginner.perTrainer == null ? '–' : R.beginner.perTrainer) + ', Intermediate ' + (R.intermediate.perTrainer == null ? '–' : R.intermediate.perTrainer) + '.' : '';
-    return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + col(X.perTrainer) + '">' + X.perTrainer + '</span></div>' +
-      '<div class="sub">Target: ' + T + ' or more. ' + X.under + ' of ' + X.classes + ' classes below ' + T + '. Students who came per class: ' + X.perClass + '.' + split + '</div>';
+    if (!R.classDays) return '<div class="sub" style="margin-top:6px">Students per trainer per class: no class days logged yet in this period.</div>';
+    var days = (R.days || []).map(function (d) { return esc(d.day) + ': ' + d.students + ' ÷ (' + d.trainers + ' trainers × ' + d.classes + ' classes) = ' + d.perTrainer; }).join('<br>');
+    return '<div class="big" style="margin-top:10px">Students per trainer per class <span class="mono" style="color:' + (R.perTrainer >= T ? 'var(--teal)' : '#ff8a5b') + '">' + R.perTrainer + '</span></div>' +
+      '<div class="sub">' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes. Target ' + R.targetStudents + ' students (' + T + ' per trainer per class): <b>' + R.pct + '% of target</b>. ' + R.classDays + ' class days. Both courses together.</div>' +
+      '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">By day</summary><div class="sub">' + days + '</div></details>';
   }
   function ratioLine(r) {
     var R = ratioOf();
@@ -250,9 +248,9 @@
     if (!o) return '';
     var T = DATA.ratioTarget || 6;
     return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
-      '<div class="item"><span>Students per trainer in your classes (' + o.classes + ' classes)</span><span class="n' + (o.avg < T ? ' miss' : '') + '">' + o.avg + '</span></div>' +
-      '<div class="item"><span>Classes below ' + T + '</span><span class="n">' + o.under + '</span></div></div>' +
-      '<div class="sub" style="margin-top:4px">Students you logged that day ÷ classes of that course that day. Target ' + T + '. Log every student, or your number looks lower. Not part of your % — it depends on the roster.</div>';
+      '<div class="item"><span>Students per class you taught (' + o.students + ' students ÷ ' + o.classes + ' classes, ' + o.days + ' days)</span><span class="n' + (o.avg < T ? ' miss' : '') + '">' + o.avg + '</span></div>' +
+      '<div class="item"><span>% of target (' + T + ' per class)</span><span class="n">' + o.pct + '%</span></div></div>' +
+      '<div class="sub" style="margin-top:4px">A full day = every class that day (Saturday 3, Sunday 4), empty classes included. Log every student who came. Not part of your % — it depends on the roster.</div>';
   }
 
   /* ---- Home Coach and interviews (Kian, 20 Dec 2026). Shown, never scored. ---- */
