@@ -63,13 +63,23 @@
   .t-bad { background: rgba(255,92,108,.12); border-color: rgba(255,92,108,.5); color: #f7c1c1; } .t-bad .v { color: var(--ap); }
   .t-na { background: var(--panel2); border-color: var(--line); color: var(--muted); } .t-na .v { color: var(--muted); font-size: 16px; }
   .tile.wide { grid-column: 1 / -1; }
-  .rk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 14px; margin-top: 6px; }
+  .rk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 14px; margin-top: 6px; }
   .rk-hd { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
   .rk-hd small { font-weight: 400; color: var(--muted); }
   .rk { list-style: none; margin: 0; padding: 0; }
   .rk li { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; padding: 3px 0; color: var(--text); }
   .rk li .rk-nm { font-weight: 600; flex: none; width: 82px; }
   .rk li .why { color: var(--muted); }
+  /* the exact steps under a level that is not ready (23 Dec 2026) */
+  .rk > li { flex-wrap: wrap; }
+  .rk > li > .why { flex: 1 1 0; min-width: 0; }
+  .rk-do { flex-basis: 100%; list-style: none; margin: 0 0 3px 24px; padding: 0; }
+  .rk .rk-do li { display: block; padding: 1px 0; color: #C9D2E6; overflow-wrap: anywhere; }
+  .rk .rk-do li b { color: var(--text); font-weight: 600; }
+  details.rk-more { flex-basis: 100%; margin: 0 0 3px 24px; }
+  details.rk-more > summary { cursor: pointer; color: var(--teal); font-size: 13px; padding: 5px 0; }
+  details.rk-more[open] > summary { color: var(--muted); }
+  details.rk-more .rk-do { margin-left: 0; }
   .rk-i { flex: none; width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 11px 'DM Sans', sans-serif; margin-top: 1px; }
   .rk-i.yes { background: var(--teal); color: var(--navy); width: 15px; height: 15px; font-size: 10px; border: 1px solid var(--teal); }
   .rk-i.no { border: 2px solid #FF5C6C; color: #FF5C6C; width: 13px; height: 13px; font-size: 10px; }
@@ -166,7 +176,7 @@
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> only Tasks on time decides your rank: the points of your required tasks done on time ÷ the points possible (each task is 1 or 2 points, listed above). Same %? More students per class ranks higher; still equal, the trainer who is Home Coach for more students ranks higher; then alphabetical. The official rank uses the last 4 weeks (the first tab), so one bad week cannot sink you; the week tabs are for your own tracking and the fix-by-Wednesday list. Fewer than 10 points of tasks in the period = not ranked yet. Students per class, Comments, Improvements and Readiness are shown to help you, and do not change your rank.</p>
     <p><b>Your card:</b> five tiles (Tasks on time, Students per class, Comment quality, Improvements, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
-    <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
+    <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. Content points are shown on your card and in the monthly list, and are not part of your rank or %.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
@@ -591,6 +601,26 @@
     cs.forEach(function (c) { ok += c.levelsOk; tot += c.levelsTotal; ld += c.lessonsDone; lt += c.lessonsTotal; redo += c.quizRedo || 0; bd += c.bdiyDone || 0; bt += c.bdiyTotal || 0; im += c.imccDone || 0; it += c.imccTotal || 0; c.levels.forEach(function (L) { if (!next && !L.ok && L.kind !== 'manual') next = { c: c, L: L }; }); });
     return { cs: cs, ok: ok, tot: tot, next: next, ld: ld, lt: lt, redo: redo, bd: bd, bt: bt, im: im, it: it };
   }
+  // What a BDIY or a mission still needs, in words. One wording for the Readiness box and for Details.
+  // '7/10' -> ', need 8/10' (80%, rounded up to a whole answer)
+  function quizNeed(score) {
+    var m = /^(\d+)\/(\d+)$/.exec(String(score || ''));
+    return m ? ', need ' + Math.ceil(Number(m[2]) * 8 / 10) + '/' + m[2] : '';
+  }
+  function bdiyMiss(b) {
+    var miss = [];
+    if (!b.page) miss.push('finish the BDIY page');
+    if (!b.quizOk) miss.push('redo its quiz (' + b.quiz + quizNeed(b.quiz) + ')');
+    if (!b.marked) miss.push('ask Kian to mark your build complete');
+    return miss.join(', ');
+  }
+  function missionMiss(m) {
+    var miss = [];
+    if (m.quiz == null) miss.push('take the quiz');
+    else if (!m.quizOk) miss.push(m.attemptsLeft ? 'redo the quiz (' + m.quiz + '%, ' + m.attemptsLeft + ' attempt' + (m.attemptsLeft > 1 ? 's' : '') + ' left)' : 'quiz is ' + m.quiz + '% and no attempts are left: ask Kian to reset it');
+    if (!m.marked) miss.push('do the practical and ask Kian to mark it');
+    return miss.join(', ');
+  }
   function readyLine(r) {
     var X = readyOf(r); if (!X) return '';
     var cap = function (c) { return c === 'beginner' ? 'Beginner' : 'Intermediate'; };
@@ -598,20 +628,13 @@
       return '<b>' + cap(c.course) + '</b> · ready by ' + esc(c.readyBy) + '<br>' + c.levels.map(function (L) {
         if (L.kind === 'manual') return '○ ' + esc(L.label) + ': Kian checks your own project in person';
         if (L.kind === 'missions') return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' done' + (L.missions || []).filter(function (m) { return !m.ok; }).map(function (m) {
-          var miss = [];
-          if (m.quiz == null) miss.push('take the quiz');
-          else if (!m.quizOk) miss.push(m.attemptsLeft ? 'redo the quiz (' + m.quiz + '%, ' + m.attemptsLeft + ' attempt' + (m.attemptsLeft > 1 ? 's' : '') + ' left)' : 'quiz is ' + m.quiz + '% and no attempts are left: ask Kian to reset it');
-          if (!m.marked) miss.push('do the practical and ask Kian to mark it');
-          return '<br>&nbsp;&nbsp;<span class="red">Mission ' + esc(m.id) + ':</span> ' + miss.join(', ');
+          return '<br>&nbsp;&nbsp;<span class="red">Mission ' + esc(m.id) + ':</span> ' + esc(missionMiss(m));
         }).join('');
         return (L.ok ? '✓ ' : '• ') + esc(L.label) + ': ' + L.done + ' of ' + L.total + ' lessons done' + (L.redo ? ', <span class="red">' + L.redo + ' quiz' + (L.redo > 1 ? 'zes' : '') + ' under 80% to redo</span>' + ((L.redoList || []).length ? ': ' + L.redoList.map(function (q) { return esc(q.title) + ' (' + esc(q.score || '') + ')'; }).join('; ') : '') : '') +
+          ((L.leftList || []).length ? '<br>&nbsp;&nbsp;<span class="red">Still to finish:</span> ' + L.leftList.map(function (t) { return esc(t); }).join('; ') : '') +
           (L.bdiy || []).map(function (b) {
             if (b.ok) return '<br>&nbsp;&nbsp;✓ BDIY ' + b.n + ' done';
-            var miss = [];
-            if (!b.page) miss.push('finish the BDIY page');
-            if (!b.quizOk) miss.push('redo its quiz (' + esc(b.quiz) + ')');
-            if (!b.marked) miss.push('ask Kian to mark your build complete');
-            return '<br>&nbsp;&nbsp;<span class="red">BDIY ' + b.n + ':</span> ' + miss.join(', ');
+            return '<br>&nbsp;&nbsp;<span class="red">BDIY ' + b.n + ':</span> ' + esc(bdiyMiss(b));
           }).join('');
       }).join('<br>') + (c.bdiyTotal ? '<br>BDIY builds done: ' + (c.bdiyDone || 0) + ' of ' + c.bdiyTotal + ' (BDIY 1-2 Level 1, 3-4 Level 2, 5-6 Level 3, 7-8 Level 4)' : '<br>Own project build: recorded by Kian');
     }).join('<br>') + '<br><b>How to get full</b><br>1. Finish every lesson in the level on your own login. Opening a lesson is not enough.<br>2. Score 80% or more on every lesson quiz. One quiz under 80% keeps the whole level at not ready. You can retake a quiz; your best score is kept.<br>3. Beginner Level 1 to 4: do the two BDIYs of the level (BDIY 1-2 Level 1, 3-4 Level 2, 5-6 Level 3, 7-8 Level 4). For each one: finish the BDIY page, score 80% or more on its quiz, build it, and ask Kian to mark your build complete.<br>4. Intermediate: do the IMCC missions of the level (1 to 3 for Level 2; 4 and 5.1 to 5.5 for Level 3). For each one: score 80% or more on its quiz (3 attempts; Kian can reset them) and do the practical, then ask Kian to mark it.<br>5. Full = every level ready.<br>6. A full tile covers the first two checks only. The TTT check, a teach-back with Kian and class practice come after, and Kian records them for now. See Handbook section 15.</div>';
@@ -631,13 +654,35 @@
     if (b.length) why.push('BDIY ' + b.map(function (x) { return x.n; }).join(' & '));
     return sub + (why.join(' · ') || 'Not ready');
   }
+  // The exact steps for a level that is not ready, in the order to do them: lessons to finish,
+  // quizzes to redo (score now and score needed), BDIYs, missions. (Max, 23 Dec 2026)
+  var RK_SHOW = 3;
+  function rkSteps(L) {
+    if (!L || L.ok || L.kind === 'manual') return [];
+    if (L.kind === 'missions') return (L.missions || []).filter(function (m) { return !m.ok; }).map(function (m) { return { k: 'Mission ' + m.id, t: missionMiss(m) }; });
+    var out = [];
+    (L.leftList || []).forEach(function (t) { out.push({ k: 'Finish', t: t }); });
+    (L.redoList || []).forEach(function (q) {
+      out.push({ k: 'Redo quiz', t: q.title + (q.score ? ' (' + q.score + quizNeed(q.score) + ')' : '') });
+    });
+    (L.bdiy || []).filter(function (b) { return !b.ok; }).forEach(function (b) { out.push({ k: 'BDIY ' + b.n, t: bdiyMiss(b) }); });
+    return out;
+  }
+  function rkStepsHtml(L) {
+    var li = rkSteps(L).map(function (s) { return '<li><b>' + esc(s.k) + ':</b> ' + esc(s.t) + '</li>'; });
+    if (!li.length) return '';
+    // one hidden line is not worth a tap: show up to 4, otherwise 3 and the rest behind "+ N more"
+    var cut = li.length <= RK_SHOW + 1 ? li.length : RK_SHOW;
+    return '<ul class="rk-do">' + li.slice(0, cut).join('') + '</ul>' +
+      (li.length > cut ? '<details class="rk-more"><summary>+ ' + (li.length - cut) + ' more</summary><ul class="rk-do">' + li.slice(cut).join('') + '</ul></details>' : '');
+  }
   function readyTile(RD, help) {
     var cap = function (c) { return c === 'beginner' ? 'Beginner' : 'Intermediate'; };
     var cols = RD.cs.map(function (c) {
       var rows = c.levels.map(function (L) {
         var st = L.kind === 'manual' ? 'man' : (L.ok ? 'yes' : 'no');
         var icon = '<span class="rk-i ' + st + '" role="img" aria-label="' + (st === 'yes' ? 'Ready' : st === 'no' ? 'Not ready' : 'Checked by Kian') + '">' + (st === 'yes' ? '✓' : st === 'no' ? '✕' : '') + '</span>';
-        return '<li>' + icon + '<span class="rk-nm">' + esc(L.label.split(' · ')[0]) + '</span><span class="why">' + esc(rkWhy(L)) + '</span></li>';
+        return '<li>' + icon + '<span class="rk-nm">' + esc(L.label.split(' · ')[0]) + '</span><span class="why">' + esc(rkWhy(L)) + '</span>' + rkStepsHtml(L) + '</li>';
       }).join('');
       return '<div><div class="rk-hd">' + cap(c.course) + ' <small>· ' + c.levelsOk + ' of ' + c.levelsTotal + ' ready · by ' + esc(String(c.readyBy || '').replace(/ 20\d\d$/, '')) + '</small></div><ul class="rk">' + rows + '</ul></div>';
     }).join('');
@@ -750,7 +795,7 @@
     }
     // tile 4: readiness (check 1 of 5, not scored)
     var RD = readyOf(r);
-    var help4 = 'Are you ready to teach each level? A tick means ready: every lesson finished on your own login, no quiz under 80%, and (Beginner Level 1 to 4) its two BDIYs done; for Intermediate, the IMCC missions of the level done (1 to 3 for Level 2; 4 and 5.1 to 5.5 for Level 3). A cross means not ready yet, and the grey text says what is missing. Details lists each lesson, quiz, BDIY and mission. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
+    var help4 = 'Are you ready to teach each level? A tick means ready: every lesson finished on your own login, no quiz under 80%, and (Beginner Level 1 to 4) its two BDIYs done; for Intermediate, the IMCC missions of the level done (1 to 3 for Level 2; 4 and 5.1 to 5.5 for Level 3). A cross means not ready yet: the lines under it say exactly what to do (each lesson to finish, each quiz to redo with your score and the score you need, each BDIY and each mission). Tap "+ more" to see the rest. Beginner by 31 Jan 2027, Intermediate by 28 Feb 2027. Handbook section 15. Not part of your rank.';
     var t4 = !RD ? tile('t-na wide', 'Readiness', '–', 'No lessons found', help4) : readyTile(RD, help4);
     // observation + feedback mini line
     var O = per && per.obs && per.obs[nm], F = per && per.fb && per.fb[nm], min = DATA.feedbackMinAnswers || 5;
