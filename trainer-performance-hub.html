@@ -194,7 +194,7 @@
   var CR = null, CR_MSG = '', CR_FORM = false, CR_OPEN = false;
   var ACTIONS = {
     /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
-    sessionNote: 'Log every session with a lesson comment, by 8pm the same day. For classes from 4 January 2027 the point is earned only by a good comment (6/8 or more on Did, Stuck, Next, Help). Below 6? Rewrite it by Wednesday and it is graded again. A comment waiting for its grade is not counted yet.',
+    sessionNote: 'Log every session with a lesson comment, by 8pm the same day. For classes from 19 December 2026 the point is earned only by a good comment (6/8 or more on Did, Stuck, Next, Help). Below 6? Open Details, Comments to improve, and tap Rewrite by the end of Wednesday after the class. For classes from 19 to 27 December you have until the end of 3 January. After that the grade is final. A comment waiting for its grade is not counted yet.',
     lessonComment: 'Write the teacher comment on each finished lesson by Wednesday.',
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
     notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
@@ -272,6 +272,35 @@
 
   // Lesson-comment quality: graded weekly by Kian's Claude (Did / Stuck / Next / Help, Handbook 5.1, out of 8).
   // Shown, never scored yet. A trainer only receives their own line from the backend.
+  // Rewrite a weak comment here: the consoles only list today's classes (26 Dec 2026).
+  var RW_ID = '', RW_TEXT = '', RW_MSG = '', RW_OPEN = false, RW_LAST = '';
+  function rwBox(w) {
+    var by = new Date(w.until - 1).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short' });
+    if (RW_ID !== w.sessionId) return '<div class="sub" style="margin-top:2px"><button class="tab rwGo" data-id="' + esc(w.sessionId) + '" style="padding:6px 12px">Rewrite</button> until ' + esc(by) + '</div>';
+    return '<textarea id="rwText" data-comment-coach maxlength="1500" rows="7" style="width:100%;margin-top:6px;' + SEL + '">' + esc(RW_TEXT) + '</textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:6px"><button class="tab on" id="rwSave" data-id="' + esc(w.sessionId) + '">Save</button><button class="tab" id="rwCancel">Cancel</button></div>' +
+      '<div class="sub" id="rwMsg">Write only what you remember or can check. ' + esc(RW_MSG) + '</div>';
+  }
+  function wireRw() {
+    var notes = {}, cq = (((DATA.courses || {})[COURSE] || {})[PERIOD] || {}).cq || {};
+    Object.keys(cq).forEach(function (k) { (cq[k].weak || []).forEach(function (w) { notes[w.sessionId] = w.note || ''; }); });
+    Array.prototype.forEach.call(document.querySelectorAll('.rwGo'), function (b) {
+      b.onclick = function () { RW_ID = RW_LAST = b.getAttribute('data-id'); RW_TEXT = notes[RW_ID] || ''; RW_MSG = ''; RW_OPEN = true; render(); };
+    });
+    // render() redraws the page: open the place the trainer was working in again
+    var here = RW_LAST && ($('rwText') || document.querySelector('.rwGo[data-id="' + RW_LAST + '"]'));
+    for (var n = here; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+    var t = $('rwText'); if (!t) return;
+    t.oninput = function () { RW_TEXT = t.value; };
+    if (window.AutoboticCommentCoach) window.AutoboticCommentCoach.attach(t);
+    $('rwCancel').onclick = function () { RW_ID = ''; render(); };
+    $('rwSave').onclick = function () {
+      if (t.value.trim().length < 10) { $('rwMsg').textContent = 'Please write a full comment.'; return; }
+      this.disabled = true; this.textContent = 'Saving…';
+      parent.postMessage({ source: 'comment-rewrite', payload: { sessionId: RW_ID, note: t.value } }, '*');
+    };
+  }
+  function rewritten(d) { if (d.ok) { RW_ID = ''; RW_TEXT = ''; RW_MSG = ''; } else RW_MSG = d.error || 'Could not save. Please try again.'; render(); }
   // Comments in by 8pm on the class day (Kian, 26 Dec 2026). Shown, never scored.
   function by8Line(r) {
     var per = DATA.courses[COURSE][PERIOD];
@@ -295,13 +324,13 @@
     var weak = (c.weak || []).map(function (w) {
       return '<div class="item" style="display:block"><span><b>' + w.total + '/8</b> · ' + esc(w.date) + ' · ' + esc(w.student) +
         (w.item ? ' · ' + esc(w.item) : '') + '</span><div class="sub">' + esc(w.reason || '') +
-        (w.editedSince ? ' <i>(edited since grading; regraded next week)</i>' : '') + '</div></div>';
+        (w.editedSince ? ' <i>(rewritten; waiting for its new grade)</i>' : '') + '</div>' + (w.until ? rwBox(w) : '') + '</div>';
     }).join('');
     return '<div class="items" style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px">' +
       '<div class="item"><span>Lesson comments graded (' + c.count + ')</span><span class="n' + (c.pctGood < 50 ? ' miss' : '') + '">' + c.pctGood + '% good</span></div>' +
       '<div class="item"><span>Average comment score</span><span class="n">' + c.avg + '/8</span></div>' +
-      (weak ? '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">Comments to improve (' + (c.okay + c.bad) + ')</summary>' + weak + '</details>' : '') +
-      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded on Saturday and Sunday evenings. For classes from 4 January 2027, only a good comment earns the session point.</div>';
+      (weak ? '<details class="rwList"' + (RW_OPEN ? ' open' : '') + ' style="margin-top:4px"><summary class="sub" style="cursor:pointer">Comments to improve (' + (c.okay + c.bad) + ')</summary>' + weak + '</details>' : '') +
+      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded on Saturday and Sunday evenings. For classes from 19 December 2026, only a good comment earns the class point.</div>';
   }
 
   /* ---- Students per trainer per class (Kian, 20 Dec 2026). Target 6. Shown, never scored. ---- */
@@ -962,6 +991,7 @@
     if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
     wireCare();
     wireCr();
+    wireRw();
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
@@ -985,6 +1015,7 @@
   }
 
   function receive(d) {
+    if (d && d.source === 'comment-rewritten') return rewritten(d);
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
@@ -1017,5 +1048,6 @@
   if (/[?&]demo=1/.test(location.search) && window.DEMO) receive(window.DEMO);
 })();
 </script>
+<script src="comment-coach.js?v=20261219b"></script>
 </body>
 </html>
