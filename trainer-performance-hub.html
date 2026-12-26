@@ -171,7 +171,7 @@
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
       <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). <b>Scored from 21 Dec 2026:</b> each one is a 2-point task in Tasks on time, done only when BOTH the interview and the parent meeting are saved within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, to finish by 31 Jan 2027 (not scored). The parent meeting can be at pickup (talk to the parent when they collect the child, inside class time), in person, online or by phone. If the parent cannot be reached, choose "parent not reachable" and record two tries on two different days within the 14 days: that counts as done. Kian spot-checks a few each month. <b>Starter rule:</b> Kian sets the Home Coach before the child's first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. This is Kian's job to roster: if he gives you fewer, you do not lose points or commission. Other trainers who teach a Starter class are paid for that class as usual and it counts on their page, but the commission's mentor half goes only to the Home Coach, however the classes were split (Kian may share a truly unavoidable split by hand). <b>Commission</b> (full-plan sign-ups paid from 1 April 2027): the mentor half (RM50 Beginner, RM75 Intermediate) is paid to the Home Coach once the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded, in the month the last one is done. <b>Parent meeting script:</b> 1) what the child did and built (show the build or progress screen), 2) where they are stuck, 3) the next step; about 5 minutes; then within 24 hours send the parent a short WhatsApp summary of the same three points.</li>
     </ul>
-    <p><b>Think a result is wrong?</b> Tell Kian by Monday with proof (screenshot or link). If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
+    <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> under the ranking, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. Only you and Kian see it. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> only Tasks on time decides your rank: the points of your required tasks done on time ÷ the points possible (each task is 1 or 2 points, listed above). Same %? More students per class ranks higher; still equal, the trainer who is Home Coach for more students ranks higher; then alphabetical. The official rank uses the last 4 weeks (the first tab), so one bad week cannot sink you; the week tabs are for your own tracking and the fix-by-Wednesday list. Fewer than 10 points of tasks in the period = not ranked yet. Students per class, Comments, Improvements and Readiness are shown to help you, and do not change your rank.</p>
@@ -180,7 +180,7 @@
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. Content points are shown on your card and in the monthly list, and are not part of your rank or %.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
-    <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 20 Dec 2026.</p>
+    <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 26 Dec 2026.</p>
   </details>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
@@ -366,7 +366,8 @@
         '<label class="sub" style="display:block;margin-top:8px">Screenshot link (optional: Google Drive or Lark link)<input data-r="link" maxlength="500" style="width:100%;' + SEL + '"></label>' +
         '<button class="btn" id="crSend">Send suggestion</button> <button class="btn ghost" id="crCancel">Cancel</button></div>';
     }
-    if (C.mine && C.mine.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer"><b>My suggestions (' + C.mine.length + ')</b></summary>' + C.mine.map(function (r) {
+    var mineC = (C.mine || []).filter(function (r) { return r.type !== 'measure'; });
+    if (mineC.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer"><b>My suggestions (' + mineC.length + ')</b></summary>' + mineC.map(function (r) {
       return '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><div class="item"><span>' + esc(r.page) + ' <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n">' + (r.points ? r.points + ' pts' : '') + '</span></div>' +
         '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + '</div></div>';
     }).join('') + '</details>';
@@ -378,13 +379,14 @@
       html += '<div class="card" style="margin-top:12px"><b>Review (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted this month · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
       var opts = function (sel) { return (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === sel ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ')</option>'; }).join(''); };
       (C.queue || []).forEach(function (r) {
+        var ch = r.type === 'measure';
         html += '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
-          '<div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(r.reporter) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n' + (r.overdue ? ' miss' : '') + '">' + r.daysWaiting + ' d</span></div>' +
+          '<div class="item"><span>' + (ch ? '<span class="chip c-Needs">Challenge</span> ' : '') + '<b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(r.reporter) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n' + (r.overdue ? ' miss' : '') + '">' + r.daysWaiting + ' d</span></div>' +
           '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.fix ? '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Fix: ' + esc(r.fix) + '</div>' : '') +
           (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
-          '<label class="sub" style="display:block;margin-top:6px">Type<select data-k="type" style="width:100%;' + SEL + '">' + opts(r.type) + '</select></label>' +
-          '<label class="sub" style="display:block;margin-top:6px">Note to the trainer (optional)<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab" data-st="accepted">Accept</button><button class="tab" data-st="fixed">Accept and fixed</button><button class="tab" data-st="duplicate">Duplicate</button><button class="tab" data-st="not_issue">Not an issue</button></div></div>';
+          (ch ? '' : '<label class="sub" style="display:block;margin-top:6px">Type<select data-k="type" style="width:100%;' + SEL + '">' + opts(r.type) + '</select></label>') +
+          '<label class="sub" style="display:block;margin-top:6px">' + (ch ? 'Your reason, the trainer sees it (needed)' : 'Note to the trainer (optional)') + '<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab" data-st="accepted">' + (ch ? 'Agree, will change' : 'Accept') + '</button><button class="tab" data-st="fixed">' + (ch ? 'Changed' : 'Accept and fixed') + '</button><button class="tab" data-st="duplicate">Duplicate</button><button class="tab" data-st="not_issue">' + (ch ? 'Keep as it is' : 'Not an issue') + '</button></div></div>';
       });
       if (!(C.queue || []).length) html += '<div class="sub" style="margin-top:6px">Nothing waiting.</div>';
       if (C.toFix && C.toFix.length) html += '<div style="margin-top:10px"><b>Accepted, still to fix (' + C.toFix.length + ')</b>' + C.toFix.map(function (r) {
@@ -394,7 +396,43 @@
     }
     return html + '</details>';
   }
+  /* ---- Challenge a measure (Kian, 26 Dec 2026): sits right under the ranking, so it is easy to find.
+     Needs C.measures from the backend; without it (older Wix code) nothing is shown. ---- */
+  var CH_FORM = false, CH_MSG = '', CH_LAST = false;
+  var CH_STATUS = { 'new': 'Sent. Kian replies within 7 days.', accepted: 'Accepted: it will change', fixed: 'Changed', not_issue: 'Stays as it is', duplicate: 'Already raised by someone' };
+  function chSection() {
+    if (!CR || CR.error || !CR.measures) return '';
+    var F = 'style="width:100%;' + SEL + '"', L = '<label class="sub" style="display:block;margin-top:8px">';
+    var mine = (CR.mine || []).filter(function (r) { return r.type === 'measure'; });
+    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. Only you and Kian see it, and it never lowers your score.</div>';
+    if (CH_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CH_MSG) + '</div>';
+    if (!CH_FORM) html += '<button class="btn ghost" id="chNew">Challenge a measure</button>';
+    else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+      L + '2. What is wrong with it?<textarea data-h="what" rows="3" maxlength="1500" ' + F + '></textarea></label>' +
+      L + '3. Your proof: a screenshot or link (Google Drive or Lark)<input data-h="link" maxlength="500" placeholder="https://" ' + F + '></label>' +
+      L + '4. What would be better? (optional)<textarea data-h="fix" rows="2" maxlength="1500" ' + F + '></textarea></label>' +
+      '<button class="btn" id="chSend">Send to Kian</button> <button class="btn ghost" id="chCancel">Cancel</button></div>';
+    if (mine.length) html += '<details style="margin-top:10px"' + (CH_LAST ? ' open' : '') + '><summary style="cursor:pointer"><b>My challenges (' + mine.length + ')</b></summary>' + mine.map(function (r) {
+      return '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><b>' + esc(r.page) + '</b> <span class="sub">· ' + crDate(r.createdAt) + '</span><div class="sub" style="white-space:pre-wrap">' + esc(r.what) + '</div>' +
+        '<div class="sub" style="color:var(--teal)">' + esc(CH_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + '</div></div>';
+    }).join('') + '</details>';
+    return html + '</div>';
+  }
+  function wireCh() {
+    if ($('chNew')) $('chNew').onclick = function () { CH_FORM = true; CH_MSG = ''; render(); };
+    if ($('chCancel')) $('chCancel').onclick = function () { CH_FORM = false; CH_MSG = ''; render(); };
+    if ($('chSend')) $('chSend').onclick = function () {
+      var v = { type: 'measure' }, miss = '';
+      Array.prototype.forEach.call(document.querySelectorAll('#chForm [data-h]'), function (x) { v[x.getAttribute('data-h')] = x.value.trim(); });
+      if (!v.page) miss = 'Choose which measure.'; else if (v.what.length < 10) miss = 'Say what is wrong with it, in at least a few words.';
+      else if (v.link && !/^https?:\/\//i.test(v.link)) miss = 'The proof link must start with http.';
+      if (miss) { var e = $('chErr') || document.createElement('div'); e.id = 'chErr'; e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = miss; this.parentNode.insertBefore(e, this); return; }
+      CH_LAST = true; this.disabled = true; this.textContent = 'Sending…';
+      try { parent.postMessage({ source: 'cr-submit', payload: v }, '*'); } catch (x) {}
+    };
+  }
   function wireCr() {
+    wireCh();
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
       b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -417,6 +455,11 @@
     });
   }
   function crSaved(d) {
+    if (CH_FORM && CH_LAST) {   // the answer is for the challenge form
+      if (d.ok) { CH_FORM = false; CH_MSG = 'Sent to Kian. His reply will show here within 7 days.'; render(); }
+      else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
+      return;
+    }
     if (d.ok) { CR_FORM = false; CR_MSG = 'Saved. Refreshing…'; }
     else CR_MSG = d.error || 'Could not save.';
     CR_OPEN = true; render();
@@ -869,7 +912,7 @@
     }
     var un = rows.filter(function (r) { return r.unassigned; })[0];
     if (un && un.possible) lines.push('', '⚠️ ' + un.possible + ' tasks are Unassigned because no session was logged. Log every session.');
-    lines.push('', 'ℹ️ How to read this: open Trainer Performance in the teacher console and tap "How to read this page". Think a result is wrong? Tell Kian by Monday with proof.');
+    lines.push('', 'ℹ️ How to read this: open Trainer Performance in the teacher console and tap "How to read this page". Think a result is wrong? Tap "Challenge a measure" on that page, by Monday, with proof.');
     return lines.join('\n');
   }
 
@@ -891,6 +934,7 @@
     var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
     html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
       '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = Tasks on time over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same % = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
+    html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
     html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
