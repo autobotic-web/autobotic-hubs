@@ -404,7 +404,7 @@
     if (!CR || CR.error || !CR.measures) return '';
     var F = 'style="width:100%;' + SEL + '"', L = '<label class="sub" style="display:block;margin-top:8px">';
     var mine = (CR.mine || []).filter(function (r) { return r.type === 'measure'; });
-    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. Only you and Kian see it, and it never lowers your score.</div>';
+    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. This page shows it only to you and Kian, and it never lowers your score.</div>';
     if (CH_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CH_MSG) + '</div>';
     if (!CH_FORM) html += '<button class="btn ghost" id="chNew">Challenge a measure</button>';
     else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
