@@ -63,6 +63,8 @@
   .t-bad { background: rgba(255,92,108,.12); border-color: rgba(255,92,108,.5); color: #f7c1c1; } .t-bad .v { color: var(--ap); }
   .t-na { background: var(--panel2); border-color: var(--line); color: var(--muted); } .t-na .v { color: var(--muted); font-size: 16px; }
   .tile.wide { grid-column: 1 / -1; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
+  .t-out { background: transparent; border: 1px dashed var(--line); color: var(--muted); } .t-out .v { color: var(--text); }
   .rk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 14px; margin-top: 6px; }
   .rk-hd { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
   .rk-hd small { font-weight: 400; color: var(--muted); }
@@ -175,10 +177,10 @@
     <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> under the ranking, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
-    <p><b>How the ranking works:</b> only Tasks on time decides your rank: the points of your required tasks done on time ÷ the points possible (each task is 1 or 2 points, listed above). Same %? More students per class ranks higher; still equal, the trainer who is Home Coach for more students ranks higher; then alphabetical. The official rank uses the last 4 weeks (the first tab), so one bad week cannot sink you; the week tabs are for your own tracking and the fix-by-Wednesday list. Fewer than 10 points of tasks in the period = not ranked yet. Students per class, Comments, Improvements and Readiness are shown to help you, and do not change your rank.</p>
+    <p><b>How the ranking works:</b> only your Score decides your rank: the points of your required tasks done on time ÷ the points possible (each task is 1 or 2 points, listed above). Same %? More students per class ranks higher; still equal, the trainer who is Home Coach for more students ranks higher; then alphabetical. The official rank uses the last 4 weeks (the first tab), so one bad week cannot sink you; the week tabs are for your own tracking and the fix-by-Wednesday list. Fewer than 10 points of tasks in the period = not ranked yet. <b>In your score:</b> good lesson comments (each class with a good comment earns its point) and a small bonus for accepted improvements. <b>Not in your score:</b> students per class and Readiness. They are shown to help you.</p>
     <p><b>Your card:</b> five tiles (Tasks on time, Students per class, Comment quality, Improvements, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
-    <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. Content points are shown on your card and in the monthly list, and are not part of your rank or %.</p>
+    <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 bonus points to your score: at most 4 a month, and never more than 5%. No suggestions = nothing lost.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 26 Dec 2026.</p>
@@ -384,7 +386,7 @@
   }
 
   /* Content fixes (Kian, 21 Dec 2026): trainers report mistakes or improvements in lesson,
-     BDIY and IMCC pages; Kian accepts them; points by type, shown here, never in rank or %. */
+     BDIY and IMCC pages; Kian accepts them; points by type, shown here, a small bonus in the score (26 Dec 2026). */
   var CR_STATUS = { 'new': 'Waiting for Kian', accepted: 'Accepted', fixed: 'Fixed', duplicate: 'Duplicate (0 pts)', not_issue: 'Not an issue (0 pts)' };
   function crType(k) { return ((CR && CR.types) || []).filter(function (t) { return t.key === k; })[0] || { label: k, points: 0 }; }
   function crDate(t) { return t ? new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''; }
@@ -774,7 +776,7 @@
       return '<div><div class="rk-hd">' + cap(c.course) + ' <small>· ' + c.levelsOk + ' of ' + c.levelsTotal + ' ready · by ' + esc(String(c.readyBy || '').replace(/ 20\d\d$/, '')) + '</small></div><ul class="rk">' + rows + '</ul></div>';
     }).join('');
     var all = RD.ok >= RD.tot;
-    return '<div class="tile wide ' + (all ? 't-ok' : 't-na') + '"><div class="l"><span>Readiness</span><span class="q" role="button" tabindex="0" aria-label="What is this?" onclick="this.closest(\'.tile\').classList.toggle(\'showh\')">?</span></div>' +
+    return '<div class="tile wide ' + (all ? 't-ok' : 't-na') + '"><div class="l"><span>Readiness <span class="tag" style="margin:0 0 0 6px">Not in score</span></span><span class="q" role="button" tabindex="0" aria-label="What is this?" onclick="this.closest(\'.tile\').classList.toggle(\'showh\')">?</span></div>' +
       '<div class="rk-cols">' + cols + '</div><div class="h">' + help + '</div></div>';
   }
   function actionsFor(r) {
@@ -842,16 +844,18 @@
       if (Math.abs(d) < Math.pow(10, -digits) / 2) return '<br>= ' + was;
       return '<br>' + (d > 0 ? '↑' : '↓') + ' from ' + before.toFixed(digits);
     };
+    var TAG = { 'Score': 'Makes your rank', 'Students / class': 'Not in score', 'Comments': 'In score', 'Improvements': 'Bonus' };
     var tile = function (cls, label, value, sub, help) {
       return '<div class="tile ' + cls + '"><div class="l"><span>' + label + '</span><span class="q" role="button" tabindex="0" aria-label="What is this?" onclick="this.closest(\'.tile\').classList.toggle(\'showh\')">?</span></div>' +
+        (TAG[label] ? '<div class="tag">' + TAG[label] + '</div>' : '') +
         '<div class="v">' + value + '</div><div class="s">' + sub + '</div><div class="h">' + help + '</div></div>';
     };
-    // tile 1: tasks on time (ranked)
+    // tile 1: the score = tasks on time + improvement bonus (ranked)
     var t1;
-    if (r.tooFew || r.score == null) t1 = tile('t-na', 'Tasks on time', noLog ? 'No logs' : 'Too few', noLog ? 'Log every session' : 'Not rated yet', 'The % of your required tasks done on time. Fewer than ' + (DATA.minRatedPoints || 10) + ' points of tasks = not rated yet.');
-    else t1 = tile(r.score >= .95 ? 't-ok' : r.score >= .85 ? 't-low' : 't-bad', 'Tasks on time', Math.round(r.score * 100) + '%',
+    if (r.tooFew || r.score == null) t1 = tile('t-na', 'Score', noLog ? 'No logs' : 'Too few', noLog ? 'Log every session' : 'Not rated yet', 'The % of your required tasks done on time. Fewer than ' + (DATA.minRatedPoints || 10) + ' points of tasks = not rated yet.');
+    else t1 = tile(r.score >= .95 ? 't-ok' : r.score >= .85 ? 't-low' : 't-bad', 'Score', Math.round(r.score * 100) + '%',
       (r.score >= .95 ? '✓ ' : '') + esc(r.rating || '') + (prevRow && prevRow.score != null && !prevRow.tooFew ? arrow(r.score * 100, prevRow.score * 100, 0).replace(/(\d+)$/, '$1%') : ''),
-      'The % of your required tasks done on time. Target 95%. This number makes your rank.');
+      'Required tasks done on time' + (r.bonus ? ': ' + Math.round(r.base * 100) + '%, plus ' + Math.round(r.bonus * 100) + '% bonus for accepted improvements' : '') + '. Good lesson comments are one of these tasks. Target 95%. This number makes your rank.');
     // tile 2: students per class
     var R = ratioOf(), T = DATA.ratioTarget || 6, mine = null, prevMine = null;
     if (R) mine = (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
@@ -859,7 +863,7 @@
     var help2 = 'Students you logged ÷ classes on the days you were on duty (Saturday 3, Sunday 4, empty classes included). Target ' + T + '. It depends mostly on the roster.';
     var t2 = !R ? tile('t-na', 'Students / class', 'See month tabs', 'Not on the year view', help2)
       : !mine ? tile('t-na', 'Students / class', '–', 'No class days yet', help2)
-      : tile(mine.avg >= T ? 't-ok' : 't-low', 'Students / class', Number(mine.avg).toFixed(1) + ' <small>/ ' + T + '</small>',
+      : tile('t-out', 'Students / class', Number(mine.avg).toFixed(1) + ' <small>/ ' + T + '</small>',
           (mine.avg >= T ? '✓ ' : '') + mine.pct + '% of target' + (prevMine ? arrow(mine.avg, prevMine.avg, 1) : ''), help2);
     // tile 3: comment quality
     var per = DATA.courses[COURSE][PERIOD], c = per && per.cq && per.cq[nm], goodAt = DATA.commentGoodAt || 6;
@@ -876,9 +880,9 @@
       var bd = CR.board || [], bi = -1;
       bd.forEach(function (x, i) { if (String(x.name).toLowerCase() === String(nm).toLowerCase()) bi = i; });
       var mb = bi >= 0 ? bd[bi] : null;
-      var help5 = 'Points for your suggestions to lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. Tap Suggest an improvement to send one. Not part of your rank or %.';
+      var help5 = 'Points for your suggestions to lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. These points are for the monthly list. In your score, each accepted suggestion adds 2 points, at most 4 a month and never more than 5% (typo fixes do not count here). No suggestions = nothing lost. Tap Suggest an improvement to send one.';
       t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
-        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Suggest an improvement to earn', help5);
+        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Suggest one to raise your score', help5);
       // a real button in the tile, so trainers can find where to report (21 Dec 2026)
       t5 = t5.replace(/<\/div>\s*$/, '<button class="tab crGo" style="margin-top:8px;width:100%">Suggest an improvement ↓</button></div>');
     }
@@ -916,7 +920,7 @@
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</div>' +
       '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
-    var body = '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    var body = '<div class="sub" style="margin-top:10px"><b>Your score = required tasks done on time, including good lesson comments, plus a small bonus for accepted improvements.</b> Students per class and Readiness are not in it.</div><div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
     if (me) return '<div class="card me" id="myCard">' + head + body + '</div>';
     return '<details class="fold"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
       '<span style="text-align:right"><span class="mono" style="color:' + color(r.tooFew ? null : r.score) + ';font-weight:700">' + pct(r.tooFew ? null : r.score) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
@@ -979,7 +983,7 @@
     var canObs = DATA.observation && DATA.observation.canObserve;
     var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
     html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
-      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = Tasks on time over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same % = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
+      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = Score over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same % = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
