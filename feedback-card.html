@@ -55,7 +55,7 @@
     $('card').innerHTML =
       '<button class="x" id="later" aria-label="Not now">Not now ✕</button>' +
       '<h1>How was ' + when + '?</h1>' +
-      '<div class="sub">' + esc(C.item || '') + (C.trainer ? ' · with ' + esc(C.trainer) : '') + '</div>' +
+      '<div class="sub">' + [esc(C.item || ''), C.trainer ? 'With ' + esc(C.trainer) : ''].filter(Boolean).join(' · ') + '</div>' +
       (C.demo ? '<div class="demo">Sample card for staff. Nothing is saved.</div>' : '') +
       '<div class="q">1. How fun was ' + (C.today ? "today's class" : 'that class') + '?</div><div class="row" id="funRow">' + funOpts + '</div>' +
       '<div class="q">2. Did you build or solve something with a friend?</div><div class="row" id="frRow">' +
