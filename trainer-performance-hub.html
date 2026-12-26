@@ -194,7 +194,7 @@
   var CR = null, CR_MSG = '', CR_FORM = false, CR_OPEN = false;
   var ACTIONS = {
     /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
-    sessionNote: 'Log every session with a lesson comment, the same day.',
+    sessionNote: 'Log every session with a lesson comment, by 8pm the same day. For classes from 4 January 2027 the point is earned only by a good comment (6/8 or more on Did, Stuck, Next, Help). Below 6? Rewrite it by Wednesday and it is graded again. A comment waiting for its grade is not counted yet.',
     lessonComment: 'Write the teacher comment on each finished lesson by Wednesday.',
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
     notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
@@ -301,7 +301,7 @@
       '<div class="item"><span>Lesson comments graded (' + c.count + ')</span><span class="n' + (c.pctGood < 50 ? ' miss' : '') + '">' + c.pctGood + '% good</span></div>' +
       '<div class="item"><span>Average comment score</span><span class="n">' + c.avg + '/8</span></div>' +
       (weak ? '<details style="margin-top:4px"><summary class="sub" style="cursor:pointer">Comments to improve (' + (c.okay + c.bad) + ')</summary>' + weak + '</details>' : '') +
-      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded on Saturday and Sunday evenings. Not part of your % yet.</div>';
+      '</div><div class="sub" style="margin-top:4px">Good = ' + goodAt + '/8 or more on Did, Stuck, Next, Help (Handbook 5.1). Graded on Saturday and Sunday evenings. For classes from 4 January 2027, only a good comment earns the session point.</div>';
   }
 
   /* ---- Students per trainer per class (Kian, 20 Dec 2026). Target 6. Shown, never scored. ---- */
