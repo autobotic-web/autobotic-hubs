@@ -159,6 +159,7 @@
       <div class="band"><span><span class="chip c-None">No sessions logged</span></span><span>You taught but didn't log. Log every session in the teacher console.</span></div>
       <div class="band"><span><span class="chip c-None">Too few tasks to rate</span></span><span>Fewer than <span id="minPts">10</span> points of tasks in this period, so no rating or rank yet. Still fix anything listed as missed.</span></div>
     </div>
+    <p><b>How points work:</b> every task you should do is worth 1 or 2 points. Done = you earn them. Missed = you lose them. Score = points earned ÷ points possible. Example: 96 of 104 points = 92%. The box at the top of this page shows the points you lost and how to fix each one.</p>
     <p><b>What we check, and what to do if you miss one:</b></p>
     <ul id="itemGuide"></ul>
     <p><b>Unassigned</b> = student work with no logged session, so no trainer gets credit. Log every session to fix this.</p>
@@ -815,6 +816,47 @@
     }).join('\n\n----------\n\n');
   }
 
+  /* ---- Points you lost, and how to fix them (Kian, 26 Dec 2026). For the trainer reading the page it
+     sits at the very top, above the ranking; for every other trainer it is the first thing in the card. ---- */
+  var LOST = {
+    sessionNote: ['Class logged with a good comment', 'Rewrite each comment below 6/8, or write the missing one.'],
+    lessonComment: ['Teacher comment on a finished lesson', 'Write it in the teacher console by Wednesday.'],
+    quizDone: ['Lesson and quiz finished in time', 'Start their next class with this lesson and its quiz.'],
+    notStuck: ['Student not stuck on one item', 'Change how you teach it next class, and tell the parent.'],
+    videoReviewed: ['Build video reviewed in 7 days', 'Review it now. Next time, within 7 days.'],
+    starterReport: ['End-of-Starter report in 48 hours', 'Write it now. Next time, within 48 hours of class 4.'],
+    coachFollowUp: ['Home Coach interview and parent meeting', 'Record both below, in Home Coach and interviews.']
+  };
+  function pointsBox(r, mine) {
+    if (r.unassigned || !r.possible) return '';
+    var W = DATA.weights || {}, lost = Object.keys(LOST).map(function (k) { var it = r.items[k] || {}; return { k: k, n: ((it.total || 0) - (it.done || 0)), p: ((it.total || 0) - (it.done || 0)) * (W[k] || 1) }; })
+      .filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.p - a.p; });
+    var total = r.possible - r.earned, id = esc(String(r.name || ''));
+    var html = '<div class="' + (mine ? 'card me' : 'todo') + '" style="' + (mine ? '' : 'margin-top:12px;') + (total ? 'border:1px solid var(--ap);border-radius:12px;padding:12px' : '') + '">' +
+      '<div style="font-weight:700;font-size:' + (mine ? 17 : 15) + 'px">' + (mine ? 'Your points' : 'Points') + ': ' + r.earned + ' of ' + r.possible + (r.tooFew ? '' : ' = ' + Math.round(100 * r.earned / r.possible) + '%') +
+      (r.bonus ? ' <span style="color:var(--teal)">+ ' + (r.bonus * 100).toFixed(1).replace('.0', '') + '% bonus</span>' : '') + '</div>';
+    if (r.tooFew) html += '<div class="sub">Not rated yet: a rating needs ' + (DATA.minRatedPoints || 10) + ' points of tasks.</div>';
+    if (!total) return html + '<div class="sub">✓ No points lost. Well done.</div></div>';
+    html += '<div style="color:var(--ap);font-weight:700;margin:6px 0 4px">' + total + ' point' + (total === 1 ? '' : 's') + ' lost. How to fix ' + (total === 1 ? 'it' : 'them') + ':</div>' +
+      lost.map(function (x) {
+        return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--ap);min-width:34px">−' + x.p + '</b><span><b>' + esc(LOST[x.k][0]) + '</b>: ' + x.n + ' missed<br><span class="sub">' + esc(LOST[x.k][1]) + '</span></span></div>';
+      }).join('');
+    var c = (((DATA.courses[COURSE] || {})[PERIOD] || {}).cq || {})[String(r.name || '').toLowerCase()];
+    var canRw = c && (c.weak || []).some(function (w) { return w.until && !w.editedSince; });
+    return html + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="tab ptGo" data-n="' + id + '" data-to="miss">See each missed task</button>' +
+      (canRw ? '<button class="tab on ptGo" data-n="' + id + '" data-to="rwList">Rewrite weak comments</button>' : '') + '</div></div>';
+  }
+  function wirePts() {
+    Array.prototype.forEach.call(document.querySelectorAll('.ptGo'), function (b) {
+      b.onclick = function () {
+        var box = Array.prototype.filter.call(document.querySelectorAll('[data-trainer]'), function (x) { return x.getAttribute('data-trainer') === b.getAttribute('data-n'); })[0];
+        var t = box && box.querySelector('details.' + b.getAttribute('data-to')); if (!t) return;
+        for (var n = t; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
+        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+  }
+
   function card(r, labels) {
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
@@ -920,9 +962,9 @@
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</div>' +
       '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
-    var body = '<div class="sub" style="margin-top:10px"><b>Your score = required tasks done on time, including good lesson comments, plus a small bonus for accepted improvements.</b> Students per class and Readiness are not in it.</div><div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    if (me) return '<div class="card me" id="myCard">' + head + body + '</div>';
-    return '<details class="fold"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
+    var body = '<div class="sub" style="margin-top:10px"><b>Your score = required tasks done on time, including good lesson comments, plus a small bonus for accepted improvements.</b> Students per class and Readiness are not in it.</div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    if (me) return '<div class="card me" id="myCard" data-trainer="' + esc(r.name) + '">' + head + body + '</div>';
+    return '<details class="fold" data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
       '<span style="text-align:right"><span class="mono" style="color:' + color(r.tooFew ? null : r.score) + ';font-weight:700">' + pct(r.tooFew ? null : r.score) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
@@ -982,6 +1024,7 @@
       '<div class="sub">' + atTarget + ' of ' + rated.length + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
     var canObs = DATA.observation && DATA.observation.canObserve;
     var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
+    if (hasMe) html = pointsBox(rows.filter(function (r) { return r.email === DATA.me; })[0], true) + html;
     html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
       '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = Score over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same % = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
     html += chSection();
@@ -996,6 +1039,7 @@
     wireCare();
     wireCr();
     wireRw();
+    wirePts();
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
