@@ -142,6 +142,8 @@
   .c-Growing { color: var(--good); background: rgba(245,197,66,.15); } .c-Good { color: var(--ex); background: rgba(0,201,167,.15); } .c-Excellent { color: var(--navy); background: var(--ex); }
   .aim .marks { position: relative; height: 18px; font-size: 13px; color: var(--muted); } .aim .marks span { position: absolute; transform: translateX(-50%); }
   .hero .n small { font: 700 26px 'JetBrains Mono', monospace; margin-left: 2px; }
+  table.ct { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; } table.ct th, table.ct td { padding: 8px 3px; border-top: 1px dashed var(--line); text-align: right; vertical-align: top; } table.ct th { font-size: 13px; color: var(--muted); border-top: 0; min-width: 62px; width: 23%; overflow-wrap: anywhere; }
+  table.ct td:first-child { text-align: left; } table.ct small { color: var(--muted); font-size: 13px; } table.ct tr.tot td { font: 700 18px 'JetBrains Mono', monospace; color: var(--teal); } table.ct tr.tot td:first-child { font: 700 15px 'DM Sans', sans-serif; color: var(--text); }
   .checks { margin-top: 10px; font-size: 14px; color: var(--muted); } .checks div { padding: 3px 0 3px 22px; position: relative; } .checks i { position: absolute; left: 0; font-style: normal; font-weight: 700; color: var(--good); } .checks i.y { color: var(--teal); }
   .rkpt { text-align: right; font: 700 22px/1.1 'JetBrains Mono', monospace; color: var(--teal); } .rkpt small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
   .focus { border: 1px solid var(--good); border-radius: 12px; padding: 12px; margin-top: 12px; } .focus > .sub:first-child { color: var(--good); font-weight: 700; }
@@ -426,6 +428,17 @@
   }
 
   /* ---- Students per trainer per class (Kian, 20 Dec 2026). Target 6. Shown, never scored. ---- */
+  // Average for each criterion, per centre (Kian, 27 Dec 2026). Kian and the head facilitator only.
+  var CROWS = [['sessionNote', 'Classes logged'], ['goodComment', 'Good comments'], ['notStuck', 'Not stuck'], ['videoReviewed', 'Videos reviewed'], ['starterReport', 'Starter reports'], ['coachFollowUp', 'Home Coach']];
+  function centreBox() {
+    var C = DATA.centres || []; if (!C.length) return '';
+    var cell = function (x) { return '<td' + (x && x.total && x.done / x.total < .8 ? ' style="color:var(--good)"' : '') + '>' + (x && x.total ? Math.round(100 * x.done / x.total) + '%<br><small>' + x.done + ' of ' + x.total + '</small>' : '–') + '</td>'; };
+    return '<div class="card" id="centreBox" style="margin-top:12px"><b>Average by centre</b><div class="sub">Last 4 weeks. Only Kian and the head facilitator see this.</div><div style="overflow-x:auto"><table class="ct"><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c.centre) + '</th>'; }).join('') + '</tr>' +
+      '<tr class="tot"><td>Score</td>' + C.map(function (c) { return '<td>' + (c.pct == null ? '–' : c.pct + '%') + '</td>'; }).join('') + '</tr>' +
+      CROWS.map(function (r) { return '<tr><td>' + r[1] + '</td>' + C.map(function (c) { return cell(c.items[r[0]]); }).join('') + '</tr>'; }).join('') +
+      '<tr><td>Trainers</td>' + C.map(function (c) { return '<td>' + c.trainers + '</td>'; }).join('') + '</tr><tr><td>Classes</td>' + C.map(function (c) { return '<td>' + c.classes + '</td>'; }).join('') + '</tr></table></div>' +
+      '<div class="sub" style="margin-top:6px">A student counts in the centre of their latest Wix booking. A new centre appears here by itself after its first booked and logged class. Yellow = below 80%.</div></div>';
+  }
   function ratioOf() { return DATA && DATA.ratio && !DATA.ratio.error ? DATA.ratio[PERIOD] : null; }
   function ratioBox() {
     if (!DATA || !DATA.ratio) return '';
@@ -1216,7 +1229,7 @@
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
     var html = !canObs ? '' : '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
-      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>';
+      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
     ((DATA.courses.all.last4 || {}).rows || []).forEach(norm);
