@@ -1190,7 +1190,7 @@
     var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
     $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
     PERIOD = keepP; COURSE = keepC;
-    html += '<h2>Ranking</h2><div class="sub">' + (PERIOD === 'last4' ? 'Most points first, after trainers who passed the check. Each target comes from that trainer\'s own classes.' : 'For your own tracking. The rank is on the Last 4 weeks tab.') + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
+    html += '<h2>Ranking</h2><div class="sub">' + (PERIOD === 'last4' ? 'Trainers who passed the check come first, then the most points. Each target comes from that trainer\'s own classes.' : 'For your own tracking. The rank is on the Last 4 weeks tab.') + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
