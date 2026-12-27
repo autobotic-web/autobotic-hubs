@@ -221,7 +221,7 @@
     <!-- trainers -->
     <div class="card" data-pane="result">
       <h2>By trainer / sales agent</h2>
-      <p class="sub" style="margin:-6px 0 10px">Until 31 Mar 2027 the old rate (Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>) is paid to the sales agent when one is named, otherwise to the trial trainer. From 1 Apr 2027: Beginner <span data-rate="nb">…</span> + <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span> + <span data-rate="ni">…</span> — the trial half goes to the sales agent or trial trainer, the mentor half to the Starter mentor once the end-of-Starter report is recorded. "New rule" shows what this period would pay on the new rule. Trials always stay with the trainer who ran them.</p>
+      <details class="how"><summary>How this works</summary><p class="sub"><b>Paid from 1 January 2027:</b> each child has two halves. The <b>trial half</b> (Beginner <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span>) goes to the trial trainer, or the sales agent if one is named. The <b>Home Coach half</b> (the same amount) goes to the child's Home Coach once the end-of-Starter report, the student interview and the parent meeting are all recorded. <b>Paid up to 31 December 2026:</b> the old rate, Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>, all to the trial trainer or sales agent. <b>Conv.</b> is sign-ups paid in this period ÷ trials held in this period, so a trainer with many new trials looks low until parents decide. Trials always stay with the trainer who ran them.</p></details>
       <table><thead><tr><th>Trainer / Sales</th><th class="right">Trials</th><th class="right">Beg</th><th class="right">Int</th><th class="right">Starter</th><th class="right">Signed up</th><th class="right">Conv.</th><th class="right">Commission (period)</th><th class="right" id="thPreview">New rule (period)</th><th class="right">Commission (all-time)</th></tr></thead><tbody id="trainers"></tbody></table>
     </div>
 
@@ -247,7 +247,7 @@
     <!-- enrolment management -->
     <div class="card" data-pane="signup">
       <h2>Mark sign-ups (drives conversion & commission)</h2>
-      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: until 31 Mar 2027 Beginner <span data-rate="ob">…</span> / Intermediate <span data-rate="oi">…</span> to the sales agent or trial trainer; from 1 Apr 2027 a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a mentor half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the <b>Starter mentor</b> once their <b>end-of-Starter report date</b> is recorded. Skipped Starter (straight to a full plan) = the mentor half goes to the trial trainer. Did Starter but no mentor named = mentor half not paid. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p></details>
+      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: paid up to 31 December 2026, the old rate; paid from 1 January 2027, a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a Home Coach half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the child's <b>Home Coach</b>, once the <b>end-of-Starter report</b> date, the student interview and the parent meeting are recorded. The Home Coach is filled in for you; pick another name only if Kian decided so. Skipped Starter (straight to a full plan) = both halves go to the trial side: the Home Coach half goes to the trial trainer. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p></details>
       <div id="enrolNote" class="muted" style="font-size:12px;margin-bottom:8px"></div>
       <div class="filters">
         <input id="enrolFilter" type="text" placeholder="Filter by student or trainer name…" oninput="filterEnrol()" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/>
@@ -265,7 +265,7 @@
         <input id="enrolDateFrom" type="date" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px" title="From date"/>
         <input id="enrolDateTo" type="date" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px" title="To date"/>
       </div>
-      <div class="tblwrap"><table><thead><tr><th>Student</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Plan · course</th><th>Date paid · refund</th><th>Starter mentor · report</th><th class="right">Action</th></tr></thead><tbody id="enrol"></tbody></table></div>
+      <div class="tblwrap"><table><thead><tr><th>Student</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Plan · course</th><th>Date paid · refund</th><th>Home Coach · report</th><th class="right">Action</th></tr></thead><tbody id="enrol"></tbody></table></div>
       <button type="button" class="btn sec more hide" id="enrolMore" onclick="ENROL_ALL=true;drawEnrol()"></button>
     </div>
 
@@ -376,7 +376,7 @@ function render(d){
     <div class="kpi"><div class="v">${cv.overall}%</div><div class="l">Conversion rate</div></div>
     <div class="kpi money"><div class="v">${rm(t.commissionInRange)}</div><div class="l">Commission this period</div></div>
     <div class="kpi money"><div class="v">${rm(t.commissionAllTime)}</div><div class="l">Commission all-time</div></div>
-    ${t.newRuleActive?'':`<div class="kpi"><div class="v">${rm(t.previewInRange)}</div><div class="l">New rule preview (period, incl. mentor half) — pays from 1 Apr 2027</div></div>`}`;
+    ${t.newRuleActive?'':`<div class="kpi"><div class="v">${rm(t.previewInRange)}</div><div class="l">New rule preview (period, incl. Home Coach half) — starts 1 Jan 2027</div></div>`}`;
 
   document.getElementById('convLine').innerHTML=
     `<b>${cv.enrolledCount}</b> of <b>${c.total}</b> trial students signed up &nbsp;·&nbsp; `+
@@ -397,7 +397,7 @@ function render(d){
       <td class="right num" data-l="Starter">${tr.starter||0}</td>
       <td class="right num" data-l="Signed up">${tr.enrolled}</td><td class="right num" data-l="Conversion">${tr.conversion}%</td>
       <td class="right num" data-l="Commission (period)">${rm(tr.commissionInRange)}</td>
-      <td class="right num muted" data-l="New rule (period)">${t.newRuleActive?'—':rm(tr.previewInRange)}${tr.pendingMentor?`<span class="since">${tr.pendingMentor} mentor half on hold</span>`:''}</td>
+      <td class="right num muted" data-l="New rule (period)">${t.newRuleActive?'—':rm(tr.previewInRange)}${tr.pendingMentor?`<span class="since">${tr.pendingMentor} Home Coach half on hold</span>`:''}</td>
       <td class="right num" data-l="Commission (all-time)">${rm(tr.commissionAllTime)}</td></tr>`).join('')
     : '<tr><td colspan="10" class="muted">No trials in this period.</td></tr>';
 
@@ -508,7 +508,7 @@ function drawEnrol(){
       <td data-l="Trial trainer">${trainerCol}</td><td data-l="Sales">${salesCol}</td><td data-l="Trial date">${fmtDate(r.trialDate)}</td>
       <td data-l="Plan · course"><span class="stack">${planCol}${courseCol}</span></td>
       <td data-l="Date paid · refund"><span class="stack">${paidLabel}${dateCol}${refundCol(r, head)}</span></td>
-      <td data-l="Starter mentor"><span class="stack">${mentorCol(r, head)}</span></td>
+      <td data-l="Home Coach · report"><span class="stack">${mentorCol(r, head)}</span></td>
       <td class="right act">${action}</td></tr>`;
   }).join('') : `<tr><td colspan="8" class="muted">${ENROL.length?'No students match the filter.':'No trial students yet.'}</td></tr>`;
   const rest=list.length-ENROL_FIRST, more=document.getElementById('enrolMore');
@@ -516,8 +516,8 @@ function drawEnrol(){
 }
 // Set / clear the sales agent. Confirms when the student is already signed up, because
 // this moves the whole commission between people.
-// ---- commission rule helpers (final rule 10 Dec 2026; new rule from 1 Apr 2027 MYT) ----
-const NEW_RULE_FROM = new Date('2027-04-01T00:00:00+08:00').getTime();
+// ---- commission rule helpers (final rule 10 Dec 2026; new rule from 1 Jan 2027 MYT) ----
+const NEW_RULE_FROM = new Date('2027-01-01T00:00:00+08:00').getTime();
 function onNewRule(r){ return r && r.enrolmentDate && new Date(r.enrolmentDate).getTime() >= NEW_RULE_FROM; }
 // The amounts come from the website (commissionRules.js), never typed here: this file is public on GitHub.
 function rate(k){
@@ -531,14 +531,14 @@ function trialSideLabel(r){
   return onNewRule(r) ? rate(i?'ni':'nb')+' trial half' : rate(i?'oi':'ob');
 }
 function mentorCol(r, head){
-  const m = r.starterMentor || '';
+  const m = r.starterMentor || r.homeCoach || '';
   const rep = r.mentorReportDate ? isoDate(r.mentorReportDate) : '';
   if(!head){
     if(!m) return '—';
     return esc(m)+'<span class="since">'+(rep?'report '+fmtDate(r.mentorReportDate):'report not recorded')+'</span>';
   }
-  const opts = TRAINERS.map(n=>`<option value="${esc(n)}"${n===m?' selected':''}>${esc(n)}</option>`).join('');
-  return `<select class="enrolDate" id="em_${r._id}" style="width:120px"><option value=""${m?'':' selected'}>— none —</option>${opts}</select>
+  const opts = TRAINERS.map(n=>`<option value="${esc(n)}"${n===(r.starterMentor||'')?' selected':''}>${esc(n)}</option>`).join('');
+  return `<select class="enrolDate" id="em_${r._id}" style="width:120px"><option value=""${r.starterMentor?'':' selected'}>${r.homeCoach?'Home Coach: '+esc(r.homeCoach):'— none —'}</option>${opts}</select>
     <input class="enrolDate" id="emr_${r._id}" type="date" value="${rep}" title="End-of-Starter report date"/>
     <button class="btn sm sec" onclick="saveMentor('${r._id}')">Save</button>`;
 }
@@ -551,16 +551,17 @@ function refundCol(r, head){
 }
 function saveMentor(id){
   const row=ENROL.find(r=>r._id===id);
-  const mentor=(document.getElementById('em_'+id).value||'').trim();
-  const reportDate=document.getElementById('emr_'+id).value||null;
-  if(reportDate && !mentor){ alert('Pick the mentor first, then the report date.'); return; }
-  if(row && row.enrolled && onNewRule(row) && (row.starterMentor||'')!==mentor){
+  const reportDate=document.getElementById('emr_'+id).value||null, coach=(row&&row.homeCoach)||'';
+  let mentor=(document.getElementById('em_'+id).value||'').trim();
+  if(reportDate && !mentor) mentor=coach;          // nobody picked: the Home Coach did the report
+  if(reportDate && !mentor){ alert('No Home Coach is set for this child. Pick the trainer first, then the report date.'); return; }
+  const was=(row&&row.starterMentor)||coach, will=mentor||coach;
+  if(row && row.enrolled && onNewRule(row) && was!==will){
     const half=rate(row.enrolledCourse==='intermediate'?'ni':'nb');
-    // No mentor: a child who skipped Starter (no Starter date) pays the mentor half to the trial
-    // trainer; a child who did Starter pays it to nobody. Say which, so the question matches the money.
+    // Nobody named: a child who skipped Starter pays this half to the trial trainer; a child who did Starter pays it to nobody.
     const tt=(row.trainer && row.trainer!=='(pending feedback)') ? row.trainer : 'the trial trainer';
-    const gone=row.starterDate ? `The ${half} mentor half will not be paid.` : `This child skipped Starter, so the ${half} mentor half goes to ${tt}.`;
-    if(!confirm(mentor?`Pay the ${half} mentor half to ${mentor}${reportDate?'':' once the report date is recorded'}?`:`Remove the mentor? ${gone}`)) return;
+    const gone=row.starterDate ? `The ${half} Home Coach half will not be paid.` : `This child skipped Starter, so the ${half} Home Coach half goes to ${tt}.`;
+    if(!confirm(will?`Pay the ${half} Home Coach half to ${will}, once the report, interview and parent meeting are recorded?`:`Remove the name? ${gone}`)) return;
   }
   post({type:'DASH_SET_MENTOR', payload:{ id, mentorName:mentor, reportDate: reportDate?new Date(reportDate+'T12:00:00').toISOString():null }});
 }
