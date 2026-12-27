@@ -11,7 +11,7 @@
   :root {
     --navy: #0B1120; --panel: #121A2E; --panel2: #18223A; --line: #24304D;
     --teal: #00C9A7; --text: #E8EDF7; --muted: #8C99B5;
-    --ex: #00C9A7; --good: #F5C542; --ni: #FF9F43; --ap: #FF5C6C; --grey: #56627E;
+    --ex: #00C9A7; --good: #F5C542; --ni: #FF9F43; --ap: #F5A97F; --grey: #56627E;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--navy); color: var(--text); font: 15px/1.5 'DM Sans', system-ui, sans-serif; }
@@ -39,8 +39,8 @@
   .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font: 700 12px 'DM Sans', sans-serif; white-space: nowrap; }
   .c-Excellent { background: rgba(0,201,167,.15); color: var(--ex); }
   .c-Good { background: rgba(245,197,66,.15); color: var(--good); }
-  .c-Needs { background: rgba(255,159,67,.15); color: var(--ni); }
-  .c-Action { background: rgba(255,92,108,.15); color: var(--ap); }
+  .c-Growing { background: rgba(255,159,67,.15); color: var(--ni); }
+  .c-Needs { background: rgba(245,169,127,.15); color: var(--ap); }
   .c-None { background: rgba(140,153,181,.15); color: var(--muted); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
   .card.me { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
@@ -60,7 +60,7 @@
   .tile.showh .h { display: block; }
   .t-ok { background: rgba(0,201,167,.12); border-color: rgba(0,201,167,.5); color: #9fe1cb; } .t-ok .v { color: var(--teal); }
   .t-low { background: rgba(239,159,39,.12); border-color: rgba(239,159,39,.55); color: #FAC775; } .t-low .v { color: #EF9F27; }
-  .t-bad { background: rgba(255,92,108,.12); border-color: rgba(255,92,108,.5); color: #f7c1c1; } .t-bad .v { color: var(--ap); }
+  .t-bad { background: rgba(245,169,127,.12); border-color: rgba(245,169,127,.5); color: #F5D9C8; } .t-bad .v { color: var(--ap); }
   .t-na { background: var(--panel2); border-color: var(--line); color: var(--muted); } .t-na .v { color: var(--muted); font-size: 16px; }
   .tile.wide { grid-column: 1 / -1; }
   .tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
@@ -149,8 +149,10 @@
   </div>
 
   <details class="guide" id="expect">
-    <summary>What we expect from you (we are still testing this page)</summary>
-    <p><b>Why we do this:</b> parents can choose many robotics and AI centres. Good trainers are why they choose us and stay. This page shows what good teaching looks like, so each of us can keep improving.</p>
+    <summary>How this page helps you get better (still testing)</summary>
+    <p><b>Why we do this:</b> parents can choose many robotics and AI centres. Good trainers are why they choose us and stay. This page is here to help you get better, not to blame anyone. It shows what you do well, one thing to work on, and how to do it.</p>
+    <p><b>Private:</b> other trainers see only your name, rank and points. Only you, Kian and the head facilitator see what you are working on.</p>
+    <p><b>Until 31 January 2027 is our learning month.</b> The points work as normal, so you can see how to improve. Results count from 1 February 2027.</p>
     <p><b>We are still testing.</b> Some numbers may be wrong or unfair. If you see one, tap <b>Challenge a measure</b>. We fix it when you are right.</p>
     <p><b>What we expect after every class:</b></p>
     <ul>
@@ -180,10 +182,10 @@
       <li><b>Build video reviewed in 7 days:</b> 1 point. <b>Starter report in 48 hours:</b> 2 points. <b>Home Coach interview and parent meeting:</b> 2 points.</li>
       <li><b>Accepted improvement:</b> 2 points, at most 4 a month. Typo fixes do not count here.</li>
     </ul>
-    <p><b>How you lose points:</b></p>
+    <p><b>What takes a point away:</b></p>
     <ul>
-      <li><b>Comment still weak after its last grading:</b> it loses its 1 point, so that class gives 0.</li>
-      <li><b>Student checked in on Wix, but no class log:</b> 1 point lost, from 16 January 2027. Before that it is only a warning. A student who was not checked in counts as absent and costs you nothing.</li>
+      <li><b>Comment still weak after its last grading:</b> that class gives 0 points.</li>
+      <li><b>Student checked in on Wix, but no class log:</b> 1 point less, from 16 January 2027. Before that it is only a reminder. A student who was not checked in counts as absent and costs you nothing.</li>
     </ul>
     <p><b>Lesson comments, step by step:</b> 1) Write your comment by 8pm on the class day. 2) It is graded that evening, and you see the reason. 3) If it is weak, rewrite it here before the end of Wednesday. 4) It is graded once more after Wednesday, and that grade is final.</p>
     <p><b>Until the end of 3 January 2027 you can practise:</b> rewrite any weak comment from 19 December on. You can also improve your older comments, back to 16 June 2026. Those are optional: leaving them costs nothing. A good rewrite of a class from the last 4 weeks earns 1 extra point. Write only what you remember or can check.</p>
@@ -191,13 +193,13 @@
     <p><b>Tasks on time</b> is the % of your required tasks done on time. Example: 38 of 40 = 95%.</p>
     <div class="bands">
       <div class="band"><span><span class="chip c-Excellent">Excellent 95%+</span></span><span>Well done. Keep it up.</span></div>
-      <div class="band"><span><span class="chip c-Good">Good 85–94%</span></span><span>Fix your missed items by Wednesday.</span></div>
-      <div class="band"><span><span class="chip c-Needs">Needs improvement 70–84%</span></span><span>Fix by Wednesday + 10-min check-in with Kian.</span></div>
-      <div class="band"><span><span class="chip c-Action">Action plan below 70%</span></span><span>Private meeting and written improvement plan.</span></div>
+      <div class="band"><span><span class="chip c-Good">Good 85–94%</span></span><span>Finish the open items by Wednesday.</span></div>
+      <div class="band"><span><span class="chip c-Growing">Growing 70–84%</span></span><span>Pick one thing to improve. Kian spends 10 minutes with you to help.</span></div>
+      <div class="band"><span><span class="chip c-Needs">Needs support below 70%</span></span><span>Kian sits with you privately, and you make a plan together.</span></div>
       <div class="band"><span><span class="chip c-None">No sessions logged</span></span><span>You taught but didn't log. Log every session in the teacher console.</span></div>
       <div class="band"><span><span class="chip c-None">Too few tasks to rate</span></span><span>Fewer than <span id="minPts">10</span> points of tasks in this period, so no rating or rank yet. Still fix anything listed as missed.</span></div>
     </div>
-    <p><b>What we check, and what to do if you miss one:</b></p>
+    <p><b>What we check, and how to do each one:</b></p>
     <ul id="itemGuide"></ul>
     <p><b>Unassigned</b> = student work with no logged session, so no trainer gets credit. Log every session to fix this.</p>
     <p><b>Also on this page — shown, not part of your % yet:</b></p>
@@ -234,7 +236,7 @@
   var CR = null, CR_MSG = '', CR_FORM = false, CR_OPEN = false;
   var ACTIONS = {
     /* notStuck limits differ by track since 19 Dec 2026: lesson 3, BDIY and IMCC 6, project 10 */
-    sessionNote: 'Log every session with a lesson comment, by 8pm the same day. A good comment (6/8 or more on Did, Stuck, Next, Help) earns 1 more point. Below 6? Tap Rewrite weak comments, by the end of Wednesday after the class.',
+    sessionNote: 'Log every session with a lesson comment, by 8pm the same day. A good comment (6/8 or more on Did, Stuck, Next, Help) earns 1 more point. Below 6? Tap Improve my comments, by the end of Wednesday after the class.',
     lessonComment: 'Write the teacher comment on each finished lesson by Wednesday.',
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
     notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
@@ -493,7 +495,7 @@
       (C.queue || []).forEach(function (r) {
         var ch = r.type === 'measure';
         html += '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
-          '<div class="item"><span>' + (ch ? '<span class="chip c-Needs">Challenge</span> ' : '') + '<b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(r.reporter) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n' + (r.overdue ? ' miss' : '') + '">' + r.daysWaiting + ' d</span></div>' +
+          '<div class="item"><span>' + (ch ? '<span class="chip c-Growing">Challenge</span> ' : '') + '<b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(r.reporter) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n' + (r.overdue ? ' miss' : '') + '">' + r.daysWaiting + ' d</span></div>' +
           '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.fix ? '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Fix: ' + esc(r.fix) + '</div>' : '') +
           (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
           (ch ? '' : '<label class="sub" style="display:block;margin-top:6px">Type<select data-k="type" style="width:100%;' + SEL + '">' + opts(r.type) + '</select></label>') +
@@ -848,11 +850,11 @@
   function actionsFor(r) {
     var nm = String(r.name || '').toLowerCase(), per = DATA.courses[COURSE][PERIOD];
     var c = per && per.cq && per.cq[nm], w = r.watch || {}, cr = CARE && CARE.byTrainer && CARE.byTrainer[nm], a = [];
-    if (r.missedCount) a.push({ red: 1, missed: 1, text: 'Fix ' + r.missedCount + ' missed task' + (r.missedCount > 1 ? 's' : '') });
+    if (r.missedCount) a.push({ red: 1, missed: 1, text: 'Finish ' + r.missedCount + ' open task' + (r.missedCount > 1 ? 's' : '') });
     var RR = ratioOf(), mineOf = function (k) { return ((RR && RR[k]) || []).filter(function (x) { return String(x.trainer).toLowerCase() === nm; }); };
     var nci = mineOf('noCheckIn').length, wc = mineOf('wrongCourse').reduce(function (t, x) { return t + x.count; }, 0), lt = mineOf('lateLogs').reduce(function (t, x) { return t + x.count; }, 0);
     if (nci) a.push({ red: 1, text: 'Check in and out on Lark every class day (' + nci + ' day' + (nci > 1 ? 's' : '') + ' with no check-in)' });
-    if (wc) a.push({ red: 1, text: 'Fix ' + wc + ' session' + (wc > 1 ? 's' : '') + ' logged in the wrong course console' });
+    if (wc) a.push({ red: 1, text: 'Correct ' + wc + ' session' + (wc > 1 ? 's' : '') + ' logged in the wrong course console' });
     if (lt) a.push({ text: 'Log on the class day (' + lt + ' session' + (lt > 1 ? 's' : '') + ' logged late)' });
     if (r.rating === 'No sessions logged') a.push({ red: 1, text: 'Log every session you teach, with a comment' });
     if (w.stopped) a.push({ text: 'Tell Kian about ' + w.stopped + ' stopped student' + (w.stopped > 1 ? 's' : '') + ' (no class 45+ days)' });
@@ -884,42 +886,71 @@
 
   /* ---- Points you lost, and how to fix them (Kian, 26 Dec 2026). For the trainer reading the page it
      sits at the very top, above the ranking; for every other trainer it is the first thing in the card. ---- */
-  var LOST = {
-    sessionNote: ['Class logged with a comment', 'Write the missing comment today.'],
-    lessonComment: ['Teacher comment on a finished lesson', 'Write it in the teacher console by Wednesday.'],
-    quizDone: ['Lesson and quiz finished in time', 'Start their next class with this lesson and its quiz.'],
-    notStuck: ['Student not stuck on one item', 'Change how you teach it next class, and tell the parent.'],
-    videoReviewed: ['Build video reviewed in 7 days', 'Review it now. Next time, within 7 days.'],
-    starterReport: ['End-of-Starter report in 48 hours', 'Write it now. Next time, within 48 hours of class 4.'],
-    coachFollowUp: ['Home Coach interview and parent meeting', 'Record both below, in Home Coach and interviews.']
+  var COACH = {
+    did: { t: 'Say exactly what the child did', why: 'Parents want to see their own child, not a general class report.', how: ['Name the project and the part the child finished.', 'Write one thing only this child did.'], ex: 'Did: Aiden wired the ultrasonic sensor and made his robot stop at 15 cm.' },
+    stuck: { t: 'Write where the child got stuck, and how they got past it', why: 'It shows parents real learning, and helps the next trainer.', how: ['Before class ends, ask: "What was the hardest part?"', 'Write the exact mistake, then what fixed it.', 'Nothing hard? Write a stretch task instead.'], ex: 'Stuck: the robot turned left only. She found the two motor plugs were swapped and changed them.' },
+    next: { t: 'Give one next step that can be checked', why: 'The next trainer can start straight away, and parents see a plan.', how: ['Write one action, not "practise more".', 'Add a number or a result someone can check.'], ex: 'Next: make the robot follow the line for one full lap without touching it.' },
+    help: { t: 'Write how much help the child needed', why: 'It shows the child growing from "with help" to "alone".', how: ['Choose one: alone, with hints, or with trainer help.', 'Say which part you helped with.', 'In class, try a question before you give the answer.'], ex: 'Help: with hints. I asked "what does the sensor see?" and he fixed the number himself.' },
+    sessionNote: { t: 'Write a comment for every class', why: 'A class without a comment gives parents nothing to read.', how: ['Write it in the last 5 minutes, while you remember.', 'Four short lines are enough: Did, Stuck, Next, Help.'], ex: '' },
+    missingLog: { t: 'Log every student who came', why: 'Without a log, your work is not credited to you.', how: ['At the end of class, compare your students with the Wix check-in list.', 'Someone missing? Ask Kian or the head facilitator to log it for that date.'], ex: '' },
+    lessonComment: { t: 'Comment when a student finishes a lesson', why: 'Finishing a lesson is a proud moment. Say so.', how: ['Open the finished lesson in the teacher console.', 'Write one thing the child can do now that they could not do before.'], ex: 'You can now explain why the servo needs its own power. Well done.' },
+    quizDone: { t: 'Help the student finish the lesson and quiz', why: 'The quiz shows whether they really understood.', how: ['Start their next class with this lesson.', 'Ask them to explain it to you first, then do the quiz.'], ex: '"Tell me how the sensor knows the wall is near." Then start the quiz.' },
+    notStuck: { t: 'Try a new way with a stuck student', why: 'A child who moves forward stays happy and keeps coming.', how: ['Cut the task into one small win for today.', 'Ask them to show you where it stops working.', 'Pair them with a friend who has finished it.'], ex: '"Let us make only the left wheel work first."' },
+    videoReviewed: { t: 'Review build videos within 7 days', why: 'Children wait for your reply to their video.', how: ['Check for new videos at the end of each class day.', 'Say one thing you liked and one thing to try.'], ex: 'I like how you showed the wiring. Next time, tell us why it works.' },
+    starterReport: { t: 'Send the Starter report within 48 hours', why: 'This is when parents decide whether to continue.', how: ['Write it on the day of class 4.', 'Use your own comments from the four classes.'], ex: '' },
+    coachFollowUp: { t: 'Talk to your Home Coach students and their parents', why: 'Families who feel looked after stay longer.', how: ['Ask the child: what did you learn, what do you like, what do you want to improve?', 'Talk to the parent at pickup for 5 minutes.', 'Record both below, in Home Coach and interviews.'], ex: '' },
+    keep: { t: 'Ask "why does it work?" once with every student', why: 'A child who can explain it has really learned it.', how: ['Ask before you help: "What do you think is happening?"', 'Let the child explain it to a friend.'], ex: '"If I cover this sensor, what will the robot do? Why?"' }
   };
+  var OPEN = { sessionNote: 'class', lessonComment: 'finished lesson', quizDone: 'quiz', notStuck: 'student', videoReviewed: 'video', starterReport: 'report', coachFollowUp: 'follow-up' };
   function pointsBox(r, mine) {
-    if (r.unassigned || !r.possible) return '';
-    var W = DATA.weights || {}, lost = Object.keys(LOST).map(function (k) { var it = r.items[k] || {}; return { k: k, n: ((it.total || 0) - (it.done || 0)), p: ((it.total || 0) - (it.done || 0)) * (W[k] || 1) }; })
-      .filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.p - a.p; });
-    var C = r.comments || {}, id = esc(String(r.name || '')), tail = Math.round(100 * r.score) + '%', S = function (n) { return n === 1 ? '' : 's'; };
-    var minus = [];
-    if (C.weakFinal) minus.push([C.weakFinal, 'Comment still weak after its last grading', C.weakFinal + ' class' + (C.weakFinal === 1 ? '' : 'es') + '. This is final.']);
-    if (r.missingLogs) minus.push([r.missingLogs, 'Student checked in, but not logged', 'Ask Kian or the head facilitator to log it for that date. Then the point comes back.']);
-    var mineLogs = ((DATA.notLogged || {}).missing || []).filter(function (x) { return x.trainer === r.name; }), warn = PERIOD === 'last4' ? mineLogs.length - (r.missingLogs || 0) : 0;
-    var alert = lost.length || minus.length || C.weakOpen || warn > 0;
-    var html = '<div class="' + (mine ? 'card me' : 'todo') + '" style="' + (mine ? '' : 'margin-top:12px;') + (alert ? 'border:1px solid var(--ap);border-radius:12px;padding:12px' : '') + '">' +
-      '<div style="font-weight:700;font-size:' + (mine ? 17 : 15) + 'px">' + (mine ? 'Your points' : 'Points') + ': <span class="mono" style="color:var(--teal)">' + r.points + '</span>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + '</div>' +
-      '<div class="sub">' + r.taskPoints + ' from classes and tasks' + (C.good ? ' + ' + C.good + ' for good comments' : '') + (r.ideaPoints ? ' + ' + r.ideaPoints + ' for improvements' : '') + minus.map(function (m) { return ' − ' + m[0]; }).join('') + '</div>';
-    if (r.tooFew) html += '<div class="sub">Not rated yet: a rating needs ' + (DATA.minRatedPoints || 10) + ' points of tasks.</div>';
-    else html += '<div class="sub" style="color:' + (r.passes ? 'var(--teal)' : 'var(--ap)') + '">' + (r.passes ? '✓ Pass: ' : '✗ Not a pass yet: ') + tail + ' tasks on time' + (r.failWhy === 'comments' ? ', but only ' + Math.round(100 * r.goodPct) + '% good comments (needs 50%)' : r.failWhy ? ' (needs 85%)' : '') + '.</div>';
-    if (r.partTime) html += '<div class="sub">Part-time in this period (' + r.classDays + ' class day' + S(r.classDays) + '), so not ranked.</div>';
-    if (!alert) return html + '<div class="sub">✓ Nothing to fix. Well done.</div></div>';
-    html += '<div style="color:var(--ap);font-weight:700;margin:8px 0 4px">What to fix:</div>';
-    var line = function (n, a, b) { return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--ap);min-width:34px">' + n + '</b><span><b>' + esc(a) + '</b><br><span class="sub">' + esc(b) + '</span></span></div>'; };
-    if (C.weakOpen) html += line(C.weakOpen, 'Weak comment' + S(C.weakOpen) + ' you can still fix', 'Rewrite well: +1 point each. Leave it: −1 point each after the deadline.');
-    html += minus.map(function (m) { return line('−' + m[0], m[1], m[2]); }).join('');
-    if (warn > 0) html += line(warn, 'Student' + S(warn) + ' checked in, but not logged', 'Only a warning until 15 January 2027. Ask Kian or the head facilitator to log: ' + mineLogs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', '));
-    html += lost.map(function (x) { return line(x.n, LOST[x.k][0] + ': missed', LOST[x.k][1]); }).join('');
-    var c = (((DATA.courses[COURSE] || {})[PERIOD] || {}).cq || {})[String(r.name || '').toLowerCase()];
-    var canRw = c && (c.weak || []).some(function (w) { return w.until && !w.editedSince; });
-    return html + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">' + (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss">See each missed task</button>' : '') +
-      (canRw ? '<button class="tab on ptGo" data-n="' + id + '" data-to="rwList">Rewrite weak comments</button>' : '') + '</div></div>';
+    if (r.unassigned || r.other || !r.possible) return '';
+    var S = function (n) { return n === 1 ? '' : 's'; }, C = r.comments || {}, id = esc(String(r.name || '')), q = (((DATA.courses[COURSE] || {})[PERIOD] || {}).cq || {})[String(r.name || '').toLowerCase()];
+    var it = function (k) { return r.items[k] || { done: 0, total: 0 }; }, W = DATA.weights || {};
+    var logs = ((DATA.notLogged || {}).missing || []).filter(function (x) { return x.trainer === r.name; }), noLog = PERIOD === 'last4' ? logs.length : 0;
+    // 1. what you do well (always at least one)
+    var well = [], full = function (k, t) { var x = it(k); if (x.total >= 3 && x.done === x.total) well.push(t); };
+    if (C.good) well.push(C.good + ' good comment' + S(C.good) + ' that parents can really use');
+    full('sessionNote', 'Every class logged with a comment'); full('notStuck', 'All your students are moving forward'); full('lessonComment', 'A comment on every finished lesson'); full('videoReviewed', 'Every build video reviewed on time'); full('coachFollowUp', 'All Home Coach follow-ups done');
+    if (r.ideaPoints) well.push('Your idea made our lessons better');
+    if (q && q.count && !C.good) well.push('Your "' + q.best.charAt(0).toUpperCase() + q.best.slice(1) + '" line is your strongest');
+    if (r.sessions) well.push('You taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
+    // you against yourself, before any ranking
+    var qm = function (k) { var x = (((DATA.courses[COURSE] || {})[k] || {}).cq || {})[String(r.name || '').toLowerCase()]; return x && x.count >= 3 ? x.pctGood : null; }, m0 = qm('lastMonth'), m1 = qm('month');
+    var vs = m0 == null || m1 == null ? '' : '<div class="sub" style="margin-top:4px">' + (m1 > m0 ? '📈 ' : '') + 'Good comments: ' + m0 + '% last month, <b' + (m1 > m0 ? ' style="color:var(--teal)"' : '') + '>' + m1 + '% this month</b>' + (m1 > m0 ? '. You are getting better!' : m1 === m0 ? '. Same as last month.' : '. The steps below will help.') + '</div>';
+    // 2. one thing to work on
+    var list = Object.keys(OPEN).map(function (k) { var x = it(k), n = x.total - x.done; return { k: k, n: n, p: n * (W[k] || 1) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.p - a.p; });
+    var f = it('sessionNote').total > it('sessionNote').done ? 'sessionNote' : noLog ? 'missingLog' : q && (C.weakOpen || q.pctGood < 80) ? q.next : list.length ? list[0].k : 'keep', K = COACH[f];
+    var canRw = q && (q.weak || []).some(function (w) { return w.until && !w.editedSince; });
+    var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
+      (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your coaching card</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 Until 31 January 2027 we are all learning. Try things, ask, and improve. Results count from 1 February.</div>' : '') : '') + vs +
+      '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('') +
+      '<div style="border:1px solid var(--teal);border-radius:12px;padding:12px;margin-top:12px"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'One thing to work on') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
+      '<div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
+      (K.ex ? '<div class="sub" style="margin-top:8px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(K.ex) + '</div>' : '') +
+      (canRw ? '<button class="tab on ptGo" data-n="' + id + '" data-to="rwList" style="margin-top:10px;width:100%">Improve my comments (' + C.weakOpen + ')</button>' : '') + '</div>';
+    // 3. awards, being tested. No amounts here.
+    if (PERIOD === 'last4' && !r.tooFew) {
+      var P0 = DATA.pass || { good: .5, goodMin: 8, basics: .85, top: { good: .8, basics: .95 } }, lvl = r.award || 0, bar = lvl ? P0.top : { good: P0.good, basics: P0.basics }, name = lvl ? 'Super Star Trainer' : 'Star Trainer';
+      var g = Math.max(0, Math.ceil(bar.good * Math.max(C.graded, P0.goodMin)) - C.gradedGood), left = [];
+      if (C.graded < P0.goodMin) left.push((P0.goodMin - C.graded) + ' more graded comment' + S(P0.goodMin - C.graded));
+      if (g) left.push(g + ' more good comment' + S(g));
+      if (r.score < bar.basics) left.push('tasks on time from ' + Math.round(100 * r.score) + '% to ' + Math.round(100 * bar.basics) + '%');
+      if (lvl && r.missingLogs) left.push('every student logged');
+      html += '<div style="margin-top:12px"><b>🏆 Awards</b> <span class="tag" style="margin-left:4px">Testing</span>' + (lvl ? '<div style="color:var(--teal);font-weight:700;margin-top:4px">You reached ' + (lvl === 2 ? 'Super Star Trainer' : 'Star Trainer') + '. Well done!</div>' : '') +
+        (lvl < 2 ? '<div class="sub" style="margin-top:4px">To reach <b>' + name + '</b>: ' + esc(left.join(', ') || 'keep going') + '.</div>' : '') + '</div>';
+    }
+    // 4. points and the rest, folded
+    var more = [];
+    if (C.weakOpen) more.push([C.weakOpen, 'comment' + S(C.weakOpen) + ' to improve', 'A good rewrite adds 1 point. Left as it is, it takes 1 point away after its last grading.']);
+    if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
+    if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 15 January 2027.']);
+    list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
+    html += '<div style="margin-top:12px"><b>Points: <span class="mono" style="color:var(--teal)">' + r.points + '</span></b>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + (r.partTime ? ' · part-time, not ranked' : '') + (r.tooFew ? ' · too few tasks to rate yet' : ' · ' + Math.round(100 * r.score) + '% on time') +
+      '<div class="sub">' + r.taskPoints + ' from classes and tasks' + (C.good ? ' + ' + C.good + ' for good comments' : '') + (r.ideaPoints ? ' + ' + r.ideaPoints + ' for improvements' : '') + (C.weakFinal ? ' − ' + C.weakFinal : '') + (r.missingLogs ? ' − ' + r.missingLogs : '') + '</div></div>';
+    if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Everything still open (' + more.length + ')</summary>' + more.map(function (m) {
+      return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
+      (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss" style="margin-top:8px">See each one by name</button>' : '') + '</details>';
+    return html + '</div>';
   }
   function wirePts() {
     Array.prototype.forEach.call(document.querySelectorAll('.ptGo'), function (b) {
@@ -933,6 +964,7 @@
   }
 
   function card(r, labels) {
+    if (r.other) return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="nm" style="flex:1">' + esc(r.name) + '</span><span class="mono" style="color:var(--teal);font-weight:700">' + (r.tooFew ? '–' : r.points + ' pts') + '</span>' + (r.partTime ? ' <span class="sub">part-time</span>' : '') + '</div>';
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
       var it = r.items[k]; if (!it || !it.total) return '';
@@ -942,7 +974,7 @@
     var missedKinds = {};
     (r.missed || []).forEach(function (m) { missedKinds[m.item] = 1; });
     var acts = Object.keys(missedKinds).map(function (k) { return '<li>' + esc(ACTIONS[k] || '') + '</li>'; }).join('');
-    var missed = r.missedCount ? '<details class="miss"><summary>Missed: ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' (fix by Wednesday)') + '</summary><ul>' +
+    var missed = r.missedCount ? '<details class="miss"><summary>Still to do: ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' (by Wednesday)') + '</summary><ul>' +
       (r.missed || []).map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') +
       (r.missedCount > (r.missed || []).length ? '<li>…and ' + (r.missedCount - r.missed.length) + ' more</li>' : '') + '</ul>' +
       (acts ? '<div class="action"><b>What to do:</b><ul>' + acts + '</ul></div>' : '') + '</details>' : '';
@@ -971,7 +1003,7 @@
     var t1;
     if (r.tooFew || r.score == null) t1 = tile('t-na', 'Points', noLog ? 'No logs' : 'Too few', noLog ? 'Log every session' : 'Not rated yet', 'The % of your required tasks done on time. Fewer than ' + (DATA.minRatedPoints || 10) + ' points of tasks = not rated yet.');
     else t1 = tile(!r.passes ? 't-bad' : r.score >= .95 ? 't-ok' : 't-low', 'Points', r.points,
-      (r.passes ? '✓ ' : '✗ ') + Math.round(r.score * 100) + '% on time' + (prevRow && prevRow.points != null && !prevRow.tooFew ? arrow(r.points, prevRow.points, 0) : ''),
+      (r.passes ? '✓ ' : '') + Math.round(r.score * 100) + '% on time' + (prevRow && prevRow.points != null && !prevRow.tooFew ? arrow(r.points, prevRow.points, 0) : ''),
       'Points from your classes, good comments, students not stuck, videos, reports, Home Coach work and accepted improvements. More work = more points. The % is your tasks done on time: 85% is the pass mark, 95% is the target.');
     // tile 2: students per class
     var R = ratioOf(), T = DATA.ratioTarget || 6, mine = null, prevMine = null;
@@ -1021,10 +1053,10 @@
     var carry = '';
     if (PERIOD === 'week' && prevRow) {
       var bits = [];
-      if (prevRow.missedCount) bits.push('<span class="red">' + prevRow.missedCount + ' missed task' + (prevRow.missedCount > 1 ? 's' : '') + ' still not fixed</span>');
+      if (prevRow.missedCount) bits.push('<span class="red">' + prevRow.missedCount + ' open task' + (prevRow.missedCount > 1 ? 's' : '') + ' still to finish</span>');
       if (prevC && (prevC.okay + prevC.bad)) {
         var done = (prevC.weak || []).filter(function (x) { return x.editedSince; }).length;
-        bits.push((prevC.okay + prevC.bad) + ' weak comment' + ((prevC.okay + prevC.bad) > 1 ? 's' : '') + ', ' + done + ' rewritten');
+        bits.push((prevC.okay + prevC.bad) + ' comment' + ((prevC.okay + prevC.bad) > 1 ? 's' : '') + ', ' + done + ' of them rewritten');
       }
       carry = '<div class="sub" style="margin-top:6px"><b>From last week:</b> ' + (bits.length ? bits.join(' · ') : '✓ nothing left open') + '</div>';
     }
@@ -1033,7 +1065,7 @@
       (COURSE !== 'intermediate' ? link('Open Beginner console', CONSOLE.beginner) : '') + (COURSE !== 'beginner' ? link('Open Intermediate console', CONSOLE.intermediate) : '') + '</div>' : '';
     var todoHtml = '<div class="todo"><div class="hd">Do this week' + (todo.length && weekly ? ' · by Wednesday' : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
       (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
-    var detail = '<details class="more"' + (r.missedCount ? ' open' : '') + '><summary>Details</summary>' +
+    var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var head = '<div class="top"><div class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</div>' +
       '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
@@ -1072,11 +1104,7 @@
     if (R && R.overDays) lines.push('⚠️ Over-staffed on ' + R.overDays + ' of ' + R.classDays + ' class days (' + R.extraTrainerDays + ' extra trainer-days). Action: reduce staff.');
     var U = DATA && DATA.ratio && DATA.ratio.upcoming || [];
     if (U.length) lines.push('📅 Next class days: ' + U.map(function (u) { return u.day + ' – ' + u.needed + ' trainer' + (u.needed > 1 ? 's' : '') + ' needed (biggest class ' + u.peakBooked + ')'; }).join('; '));
-    var missers = rows.filter(function (r) { return !r.unassigned && r.missedCount; });
-    if (missers.length) {
-      lines.push('', PERIOD === 'year' ? 'Missed this year:' : PERIOD === 'lastMonth' ? 'Missed last month:' : PERIOD === 'lastWeek' ? 'Missed last week (please fix by Wednesday):' : 'Missed (please fix by Wednesday):');
-      missers.forEach(function (r) { lines.push('• ' + r.name + ' – ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '')); });
-    }
+    lines.push('', 'Your own next step is on your page. It is private to you.');
     var un = rows.filter(function (r) { return r.unassigned; })[0];
     if (un && un.possible) lines.push('', '⚠️ ' + un.possible + ' tasks are Unassigned because no session was logged. Log every session.');
     lines.push('', 'ℹ️ How to read this: open Trainer Performance in the teacher console and tap "How to read this page". Think a result is wrong? Tap "Challenge a measure" on that page, by Monday, with proof.');
@@ -1091,17 +1119,17 @@
     if (!p) { $('out').innerHTML = '<div class="card sub">This period is not available yet. Tap another period, or try again in a few minutes.</div>'; return; }
     var rows = p.rows || [];
     var scored = rows.filter(function (r) { return !r.unassigned && r.score != null; });
-    var team = scored.length ? scored.reduce(function (a, r) { return a + r.earned; }, 0) / scored.reduce(function (a, r) { return a + r.possible; }, 0) : null;
+    var TT = p.team, team = TT ? (TT.possible ? TT.earned / TT.possible : null) : scored.length ? scored.reduce(function (a, r) { return a + r.earned; }, 0) / scored.reduce(function (a, r) { return a + r.possible; }, 0) : null;
     var rated = scored.filter(function (r) { return !r.tooFew; });
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var html = '<div class="step"><b>3</b> Result</div><div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:' + color(team) + '">' + pct(team) + '</span></div>' +
-      '<div class="sub">' + atTarget + ' of ' + rated.length + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
+      '<div class="sub">' + (TT ? TT.atTarget : atTarget) + ' of ' + (TT ? TT.rated : rated.length) + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
     var canObs = DATA.observation && DATA.observation.canObserve;
     var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
     if (hasMe) html = pointsBox(rows.filter(function (r) { return r.email === DATA.me; })[0], true) + olderBox() + html;
     html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
-      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = points over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same points = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it. Tap a name to open.</div>';
+      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = points over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same points = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it.' + (canObs ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
