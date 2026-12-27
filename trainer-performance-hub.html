@@ -124,6 +124,17 @@
             border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
   .result .big { font: 800 20px 'Sora', sans-serif; }
   .btn { background: var(--teal); color: var(--navy); border: 0; border-radius: 10px; padding: 10px 14px; font: 700 14px 'Sora', sans-serif; cursor: pointer; width: 100%; margin-top: 14px; }
+  /* Page tabs (Kian, 27 Dec 2026): no scrolling to the bottom. A part shows only when its tab is on. */
+  [data-pane] { display: none; }
+  body[data-tab="score"] [data-pane="score"] { display: block; }
+  body[data-tab="meet"] [data-pane="meet"] { display: block; }
+  body[data-tab="team"] [data-pane="team"] { display: block; }
+  body[data-tab="help"] [data-pane="help"] { display: block; }
+  body[data-tab="manage"] [data-pane="manage"] { display: block; }
+  .pageTabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; background: var(--navy); padding: 8px 0; margin-top: 10px; border-bottom: 1px solid var(--line); }
+  .pageTabs button { flex: 1 1 auto; min-height: 48px; padding: 4px 6px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 14px 'Sora', sans-serif; cursor: pointer; }
+  .pageTabs button[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal); } .pageTabs button:focus-visible { outline: 2px solid var(--teal); }
+  .pageTabs .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: var(--ni); color: var(--navy); font: 700 12px/20px 'JetBrains Mono', monospace; }
   .mbBox { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
   .mbH { font: 700 18px 'Sora', sans-serif; margin-bottom: 6px; } .mbT { font: 700 15px 'Sora', sans-serif; color: var(--teal); margin: 18px 0 4px; }
   .mbWarn { border-left: 4px solid var(--ni); background: #2A2130; border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .mbGap { color: var(--ni); font-weight: 700; }
@@ -182,7 +193,9 @@
   <h1>Trainer Performance</h1>
   <div class="sub" id="gen">Loading…</div>
 
-  <div id="mine"></div>
+  <div class="pageTabs" id="pageTabs" role="tablist" hidden></div>
+  <div id="mine" data-pane="score"></div>
+  <div data-pane="help">
 
   <details class="guide" id="guide">
     <summary>How is my score worked out?</summary>
@@ -235,11 +248,12 @@
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
       <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). <b>Scored from 21 Dec 2026:</b> each one is a 2-point task in Tasks on time, done only when BOTH the interview and the parent meeting are saved within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, to finish by 31 Jan 2027 (not scored). The parent meeting can be at pickup (talk to the parent when they collect the child, inside class time), in person, online or by phone. If the parent cannot be reached, choose "parent not reachable" and record two tries on two different days within the 14 days: that counts as done. Kian spot-checks a few each month. <b>Starter rule:</b> Kian sets the Home Coach before the child's first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. This is Kian's job to roster: if he gives you fewer, you do not lose points or commission. Other trainers who teach a Starter class are paid for that class as usual and it counts on their page, but the commission's mentor half goes only to the Home Coach, however the classes were split (Kian may share a truly unavoidable split by hand). <b>Commission</b> (full-plan sign-ups paid from 1 April 2027): the mentor half (RM50 Beginner, RM75 Intermediate) is paid to the Home Coach once the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded, in the month the last one is done. <b>Parent meeting script:</b> 1) what the child did and built (show the build or progress screen), 2) where they are stuck, 3) the next step; about 5 minutes; then within 24 hours send the parent a short WhatsApp summary of the same three points.</li>
     </ul>
-    <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> under the ranking, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
+    <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> in the Help tab, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. A trainer on class for fewer than half of the class days is not in the ranking, and gets a score from 15 classes, so one class cannot swing it.</p>
-    <p><b>Your coaching card</b> is at the top and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
+    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do. <b>Ranking</b> = the team ranking. <b>Help</b> = the rules, Challenge a measure, and content improvements.</p>
+    <p><b>Your coaching card</b> is in the My score tab and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 points to your rank, at most 4 a month. No suggestions = nothing lost.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
@@ -271,7 +285,9 @@
     <div id="msGuideBody" class="sub">Loading…</div>
   </details>
 
-  <h2 style="margin-top:32px">Team ranking</h2>
+  </div>
+
+  <div data-pane="team"><h2>Team ranking</h2>
   <details class="guide" id="filters"><summary>See another week, month, course or centre</summary>
   <div class="step"><b>1</b> Choose a period</div>
   <div class="tabs" id="periodTabs">
@@ -290,7 +306,7 @@
   </div>
   <div class="step"><b>3</b> Choose a centre</div>
   <div class="tabs" id="centreTabs"><button class="tab on" data-v="all">All centres</button></div>
-  </details>
+  </details></div>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
 </div>
@@ -308,7 +324,7 @@
     notStuck: 'Stuck = 3 classes with you on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. Never rush the student on.',
     videoReviewed: 'Review and score build videos within 7 days.',
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
-    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in Home Coach and interviews on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
+    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in the Meetings tab on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
   };
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   function $(id) { return document.getElementById(id); }
@@ -698,7 +714,7 @@
       b.onclick = function () {
         var m = (CR.measures || []).filter(function (x) { return /^Lesson comment grade/.test(x); })[0] || '';
         CH_PRE = { page: m, what: 'Comment for ' + b.getAttribute('data-s') + ', class on ' + b.getAttribute('data-d') + ', graded ' + b.getAttribute('data-g') + ' of 8. I disagree because: ' };
-        CH_FORM = true; CH_MSG = ''; render(); var x = $('chBox'); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+        CH_FORM = true; CH_MSG = ''; render(); var x = tabOf($('chBox')); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
       };
     });
     if ($('chCancel')) $('chCancel').onclick = function () { CH_FORM = false; CH_MSG = ''; render(); };
@@ -716,7 +732,7 @@
     wireCh(); wireSv();
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
-      b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = tabOf($('crBox')); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     if ($('crNew')) $('crNew').onclick = function () { CR_FORM = true; CR_MSG = ''; render(); };
     if ($('crCancel')) $('crCancel').onclick = function () { CR_FORM = false; render(); };
@@ -749,8 +765,8 @@
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
   function careSection() {
     if (!CARE || CARE.error) return '';
-    var C = CARE, html = '<h2 id="careTop">Home Coach and interviews</h2>';
-    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</div>';
+    var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
+    html += '<div class="sub" style="margin:6px 0">After Starter, and after every 12 sessions: do the student interview, then the parent meeting. You have 14 days.</div><details class="sub" style="margin-bottom:10px"><summary style="cursor:pointer">Read the rules</summary>Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</details>';
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
@@ -1446,7 +1462,7 @@
         var box = Array.prototype.filter.call(document.querySelectorAll('[data-trainer]'), function (x) { return x.getAttribute('data-trainer') === b.getAttribute('data-n'); })[0];
         var t = box && box.querySelector('details.' + b.getAttribute('data-to')); if (!t) return;
         for (var n = t; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
-        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        tabOf(t).scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });
   }
@@ -1616,7 +1632,23 @@
       '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
-  var ME_OPEN = false;
+  var ME_OPEN = false, TAB = '';
+  /* Page tabs. The number is what is still waiting, so work in a closed tab is not forgotten. */
+  function pageTabs(hasMine, isMgr) {
+    var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
+    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr); });
+    if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
+    document.body.setAttribute('data-tab', TAB);
+    var e = $('pageTabs'); e.hidden = false;
+    e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '">' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
+    [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); window.scrollTo(0, 0); }; });
+  }
+  function showTab(t) {
+    TAB = t; document.body.setAttribute('data-tab', t);
+    [].forEach.call($('pageTabs').children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === t); });
+  }
+  /** Before jumping to something: open the tab it is in. */
+  function tabOf(el) { var p = el && el.closest('[data-pane]'); if (p && p.getAttribute('data-pane') !== TAB) showTab(p.getAttribute('data-pane')); return el; }
   function render() {
     if (!DATA) return;
     if (DATA.error) { $('out').innerHTML = '<div class="card err">Could not load scores: ' + esc(DATA.error) + '</div>'; return; }
@@ -1631,8 +1663,8 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + mindsetAllBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
-      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
+    var html = '<div data-pane="team">' + (!canObs ? '' : CENTRE !== 'all' ? centreBox() : '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox());
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
     ((DATA.courses.all.last4 || {}).rows || []).forEach(norm);
@@ -1642,9 +1674,13 @@
     html += '<div class="sub" style="margin:10px 0">' + (CENTRE === 'all' ? '' : '<b>' + esc(CENTRE) + '.</b> ') + (PERIOD === 'last4' ? 'Last 4 weeks. Highest score first.' : esc(p.label) + '. The rank is on Last 4 weeks.') + (CENTRE !== 'all' ? '' : canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += CENTRE !== 'all' ? centreRows() : (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
-    html += chSection() + (canObs ? '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button>' : '') +
-      (canObs ? '<button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' : '') + '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + crSection() + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details>' : '');
+    html += '<button class="btn ghost" id="reloadBtn">Refresh scores</button></div>' +
+      '<div data-pane="meet">' + (careSection() || '<div class="card sub">Loading the meetings…</div>') + '</div>' +
+      '<div data-pane="help">' + chSection() + crSection() + '</div>' +
+      (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
+        '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
+    pageTabs(!!my, !!canObs);
     if ($('myCard')) $('myCard').ontoggle = function () { ME_OPEN = this.open; };
     wireObsForm();
     wireLeave();
@@ -1690,7 +1726,7 @@
       : 'This child is not in your list. Only the child\'s Home Coach records the interview and parent meeting. Ask Kian or the head facilitator who the Home Coach is.';
     render();
     var f = document.querySelector('.careForm[data-k="' + id + '|starter"]') || $('careTop');
-    if (f) f.scrollIntoView({ block: 'center' });
+    if (f) tabOf(f).scrollIntoView({ block: 'center' });
   }
   function receive(d) {
     if (d && d.source === 'comment-rewritten') return rewritten(d);
