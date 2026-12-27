@@ -31,7 +31,13 @@
   details.guide { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; margin-top: 16px; }
   details.guide summary { cursor: pointer; font: 700 15px 'Sora', sans-serif; padding: 12px 0; list-style: none; }
   details.guide summary::after { content: '＋'; float: right; color: var(--teal); }
-  details.guide[open] summary::after { content: '－'; }
+  details.guide details[open] > summary::after { content: '－'; }
+  details.guide[open] > summary::after { content: '－'; }
+  .ptH { font-weight: 700; margin: 14px 0 4px; font-size: 14px; }
+  .ptRow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
+  .ptRow b { font-family: 'JetBrains Mono', monospace; color: var(--teal); white-space: nowrap; }
+  .ptRow.zero { opacity: .5; } .ptRow.tot { border-top: 2px solid var(--teal); font-weight: 700; font-size: 16px; }
+  .ptSteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; } .ptSteps div { background: var(--panel2); border-radius: 10px; padding: 8px; font-size: 12.5px; text-align: center; } .ptSteps b { color: var(--teal); }
   .guide p, .guide li { color: #C9D2E6; font-size: 14px; }
   .guide ul { padding-left: 18px; margin: 6px 0 12px; }
   .bands { display: grid; gap: 6px; margin: 8px 0 14px; }
@@ -148,32 +154,17 @@
     <button class="tab" data-v="intermediate">Intermediate</button>
   </div>
 
-  <details class="guide" id="expect">
-    <summary>How this page helps you get better (still testing)</summary>
-    <p><b>Why we do this:</b> parents can choose many robotics and AI centres. Good trainers are why they choose us and stay. This page is here to help you get better, not to blame anyone. It shows what you do well, one thing to work on, and how to do it.</p>
-    <p><b>Learn from each other:</b> until 31 January 2027 every trainer can open every card. Look at what others do well, and help each other. Please be kind: a card is for learning, never for teasing or blaming. From 1 February, others see only your name, rank and points.</p>
-    <p><b>Until 31 January 2027 is our learning month.</b> The points work as normal, so you can see how to improve. Results count from 1 February 2027.</p>
-    <p><b>We are still testing.</b> Some numbers may be wrong or unfair. If you see one, tap <b>Challenge a measure</b>. We fix it when you are right.</p>
-    <p><b>What we expect after every class:</b></p>
-    <ul>
-      <li>Every student checked in on Wix and logged in the teacher console.</li>
-      <li>A good comment for each student by 8pm: Did, Stuck, Next, Help.</li>
-      <li>Weak comments rewritten before the end of Wednesday.</li>
-    </ul>
-    <p><b>What we expect in class:</b></p>
-    <ul>
-      <li>Students know the topic, what they are making and why it works.</li>
-      <li>You guide them. Ask a question or give a hint before you tell the answer. Do not only say "follow the steps". For safety, tell them straight away.</li>
-      <li>Students build or solve something with a friend.</li>
-      <li>Students feel proud of what they made.</li>
-    </ul>
-    <p><b>Counts now:</b> the points in "How to read this page". <b>Coming later, not in your points yet:</b> how many finished lessons have a real Mission Log, and a short student card (was it fun, did you build with a friend, how did your trainer help). We will tell you before anything new counts.</p>
-    <p><b>Your record:</b> the ranking uses the last 4 weeks, so you can always recover from a bad week. The This year tab keeps every month.</p>
-  </details>
-
   <details class="guide" id="guide">
-    <summary>How to read this page</summary>
-    <p><b>Your points make your rank.</b> The more you teach and the better your comments, the more points you have. Doing more never lowers your rank.</p>
+    <summary>How do I get points?</summary>
+    <div id="ptTable"></div>
+    <div class="ptH">One student, one class</div>
+    <div class="ptRow"><span>⭐ Logged + good comment</span><b>2</b></div>
+    <div class="ptRow"><span>📝 Logged + weak comment, not improved in time</span><b>0</b></div>
+    <div class="ptRow"><span>❓ Came to class, but not logged</span><b>−1</b></div>
+    <div class="ptH">When?</div>
+    <div class="ptSteps"><div><b>8pm</b><br>Write your comment</div><div><b>That night</b><br>See your grade and why</div><div><b>By Wednesday</b><br>Improve it once</div></div>
+    <p class="sub">🌱 January is for learning: improve any comment until 31 January. Results and the minus point start on 1 February.</p>
+    <details style="margin:10px 0"><summary style="font-size:14px">I still have a question: full rules</summary>
     <p><b>How you earn points</b> (last 4 weeks):</p>
     <ul>
       <li><b>Class logged with a comment:</b> 1 point for each student.</li>
@@ -224,6 +215,17 @@
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
     <p><b>Why these measures, and how to suggest a new one:</b> every measure must help a company goal: more trial students sign up, students stay longer, every class has 6 students per trainer, and parents see progress. You can suggest a new measure to Kian. Sales come first: a measure that brings trial sign-ups or keeps students longer is looked at before any other. It is added only if it passes five tests: 1) it helps one of the goals, 2) you can change it by your own actions, 3) the system can count it, 4) it cannot be raised without real work, 5) each year we check it against results, and if everyone scores high but the goal is not met, we change or remove it. Example: "all tables clean" is a standard we keep, but it is not a performance measure, because it does not help any of the four goals. Full guide: Trainer Handbook, "How measures are chosen".</p>
     <p class="sub">The weekly Lark report also shows each trainer&#39;s students per class. Last updated 26 Dec 2026.</p>
+    </details>
+  </details>
+
+  <details class="guide" id="expect">
+    <summary>What we expect in every class</summary>
+    <div class="ptRow"><span>📝 Check in and log every student. Good comment by 8pm.</span></div>
+    <div class="ptRow"><span>💡 Every student can say what they made and why it works.</span></div>
+    <div class="ptRow"><span>🙋 Guide first: ask a question or give a hint. Not only "follow the steps". For safety, tell them at once.</span></div>
+    <div class="ptRow"><span>🤝 Students build or solve something with a friend.</span></div>
+    <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and points.</p>
+    <p class="sub"><b>Still testing:</b> a number looks wrong or unfair? Tap Challenge a measure. We tell you before anything new counts.</p>
   </details>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
@@ -1107,10 +1109,26 @@
     lines.push('', 'Your own next step is on your page. It is private to you.');
     var un = rows.filter(function (r) { return r.unassigned; })[0];
     if (un && un.possible) lines.push('', '⚠️ ' + un.possible + ' tasks are Unassigned because no session was logged. Log every session.');
-    lines.push('', 'ℹ️ How to read this: open Trainer Performance in the teacher console and tap "How to read this page". Think a result is wrong? Tap "Challenge a measure" on that page, by Monday, with proof.');
+    lines.push('', 'ℹ️ How to read this: open Trainer Performance in the teacher console and tap "How do I get points?". Think a result is wrong? Tap "Challenge a measure" on that page, by Monday, with proof.');
     return lines.join('\n');
   }
 
+  // The guide as a sum with the reader's own numbers, instead of a page of rules (Kian, 27 Dec 2026)
+  function pointsTable() {
+    var box = $('ptTable'), per = DATA.courses && DATA.courses[COURSE] && DATA.courses[COURSE].last4; if (!box || !per) return;
+    var r = (per.rows || []).filter(function (x) { return DATA.me && x.email === DATA.me && !x.unassigned && x.items; })[0], own = !!r;
+    if (!r) r = { points: 47, ideaPoints: 2, missingLogs: 0, extraLogs: 0, comments: { good: 9, weakFinal: 0 }, items: { sessionNote: { done: 16 }, notStuck: { done: 8 }, videoReviewed: { done: 2 }, starterReport: { done: 0 }, coachFollowUp: { done: 1 } } };
+    var n = function (k) { return (r.items[k] || {}).done || 0; }, C = r.comments || {};
+    var rows = [['📝 Class logged with a comment', n('sessionNote'), 1], ['⭐ Good comment', C.good || 0, 1], ['🚀 Student moving forward, not stuck', n('notStuck'), 2], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1],
+      ['📄 Starter report in 48 hours', n('starterReport'), 2], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2], ['💡 Idea accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2]];
+    if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1]);
+    if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1]);
+    if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1]);
+    box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks' : 'Example trainer, last 4 weeks') + '</div>' + rows.map(function (x) {
+      return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b>' + x[1] + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
+      '<div class="ptRow tot"><span>' + (own ? 'Your points' : 'Total') + '</span><b>' + r.points + '</b></div><p class="sub">Most points = rank 1. More classes and better comments always add points.' + (own && r.score != null ? ' Tasks on time: ' + Math.round(100 * r.score) + '%. The pass mark is 85%.' : ' Pass mark: 85% of tasks on time.') + '</p>';
+    box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
+  }
   function render() {
     if (!DATA) return;
     if (DATA.error) { $('out').innerHTML = '<div class="card err">Could not load scores: ' + esc(DATA.error) + '</div>'; return; }
@@ -1186,6 +1204,7 @@
       try { if (!localStorage.getItem('tpGuideSeen')) { $('guide').open = true; localStorage.setItem('tpGuideSeen', '1'); } } catch (e) { $('guide').open = true; }
     }
     render();
+    if (!d.error) pointsTable();
   }
   window.addEventListener('message', function (e) { receive(e.data); });
 
