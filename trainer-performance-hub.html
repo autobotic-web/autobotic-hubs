@@ -910,10 +910,10 @@
     // 1. what you do well (always at least one)
     var well = [], full = function (k, t) { var x = it(k); if (x.total >= 3 && x.done === x.total) well.push(t); };
     if (C.good) well.push(C.good + ' good comment' + S(C.good) + ' that parents can really use');
-    full('sessionNote', 'Every class logged with a comment'); full('notStuck', 'All your students are moving forward'); full('lessonComment', 'A comment on every finished lesson'); full('videoReviewed', 'Every build video reviewed on time'); full('coachFollowUp', 'All Home Coach follow-ups done');
-    if (r.ideaPoints) well.push('Your idea made our lessons better');
-    if (q && q.count && !C.good) well.push('Your "' + q.best.charAt(0).toUpperCase() + q.best.slice(1) + '" line is your strongest');
-    if (r.sessions) well.push('You taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
+    full('sessionNote', 'Every class logged with a comment'); full('notStuck', (mine ? 'All your students are moving forward' : 'All their students are moving forward')); full('lessonComment', 'A comment on every finished lesson'); full('videoReviewed', 'Every build video reviewed on time'); full('coachFollowUp', 'All Home Coach follow-ups done');
+    if (r.ideaPoints) well.push((mine ? 'Your' : 'Their') + ' idea made our lessons better');
+    if (q && q.count && !C.good) well.push((mine ? 'Your' : 'Their') + ' "' + q.best.charAt(0).toUpperCase() + q.best.slice(1) + '" line is your strongest');
+    if (r.sessions) well.push((mine ? 'You' : 'They') + ' taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
     // you against yourself, before any ranking
     var qm = function (k) { var x = (((DATA.courses[COURSE] || {})[k] || {}).cq || {})[String(r.name || '').toLowerCase()]; return x && x.count >= 3 ? x.pctGood : null; }, m0 = qm('lastMonth'), m1 = qm('month');
     var vs = m0 == null || m1 == null ? '' : '<div class="sub" style="margin-top:4px">' + (m1 > m0 ? '📈 ' : '') + 'Good comments: ' + m0 + '% last month, <b' + (m1 > m0 ? ' style="color:var(--teal)"' : '') + '>' + m1 + '% this month</b>' + (m1 > m0 ? '. You are getting better!' : m1 === m0 ? '. Same as last month.' : '. The steps below will help.') + '</div>';
@@ -936,7 +936,7 @@
       if (g) left.push(g + ' more good comment' + S(g));
       if (r.score < bar.basics) left.push('tasks on time from ' + Math.round(100 * r.score) + '% to ' + Math.round(100 * bar.basics) + '%');
       if (lvl && r.missingLogs) left.push('every student logged');
-      html += '<div style="margin-top:12px"><b>🏆 Awards</b> <span class="tag" style="margin-left:4px">Testing</span>' + (lvl ? '<div style="color:var(--teal);font-weight:700;margin-top:4px">You reached ' + (lvl === 2 ? 'Super Star Trainer' : 'Star Trainer') + '. Well done!</div>' : '') +
+      html += '<div style="margin-top:12px"><b>🏆 Awards</b> <span class="tag" style="margin-left:4px">Testing</span>' + (lvl ? '<div style="color:var(--teal);font-weight:700;margin-top:4px">' + (mine ? 'You' : 'They') + ' reached ' + (lvl === 2 ? 'Super Star Trainer' : 'Star Trainer') + '. Well done!</div>' : '') +
         (lvl < 2 ? '<div class="sub" style="margin-top:4px">To reach <b>' + name + '</b>: ' + esc(left.join(', ') || 'keep going') + '.</div>' : '') + '</div>';
     }
     // 4. points and the rest, folded
