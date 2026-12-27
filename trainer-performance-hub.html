@@ -142,7 +142,7 @@
   .c-Growing { color: var(--good); background: rgba(245,197,66,.15); } .c-Good { color: var(--ex); background: rgba(0,201,167,.15); } .c-Excellent { color: var(--navy); background: var(--ex); }
   .aim .marks { position: relative; height: 18px; font-size: 13px; color: var(--muted); } .aim .marks span { position: absolute; transform: translateX(-50%); }
   .hero .n small { font: 700 26px 'JetBrains Mono', monospace; margin-left: 2px; }
-  table.ct { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; } table.ct th, table.ct td { padding: 8px 3px; border-top: 1px dashed var(--line); text-align: right; vertical-align: top; } table.ct th { font-size: 13px; color: var(--muted); border-top: 0; min-width: 62px; width: 23%; overflow-wrap: anywhere; }
+  table.ct { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; } table.ct th, table.ct td { padding: 8px 3px; border-top: 1px dashed var(--line); text-align: right; vertical-align: top; } table.ct th { font-size: 13px; color: var(--muted); border-top: 0; min-width: 56px; }
   table.ct td:first-child { text-align: left; } table.ct small { color: var(--muted); font-size: 13px; } table.ct tr.tot td { font: 700 18px 'JetBrains Mono', monospace; color: var(--teal); } table.ct tr.tot td:first-child { font: 700 15px 'DM Sans', sans-serif; color: var(--text); }
   .checks { margin-top: 10px; font-size: 14px; color: var(--muted); } .checks div { padding: 3px 0 3px 22px; position: relative; } .checks i { position: absolute; left: 0; font-style: normal; font-weight: 700; color: var(--good); } .checks i.y { color: var(--teal); }
   .rkpt { text-align: right; font: 700 22px/1.1 'JetBrains Mono', monospace; color: var(--teal); } .rkpt small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
@@ -433,7 +433,7 @@
   function centreBox() {
     var C = DATA.centres || []; if (!C.length) return '';
     var cell = function (x) { return '<td' + (x && x.total && x.done / x.total < .8 ? ' style="color:var(--good)"' : '') + '>' + (x && x.total ? Math.round(100 * x.done / x.total) + '%<br><small>' + x.done + ' of ' + x.total + '</small>' : '–') + '</td>'; };
-    return '<div class="card" id="centreBox" style="margin-top:12px"><b>Average by centre</b><div class="sub">Last 4 weeks. Only Kian and the head facilitator see this.</div><div style="overflow-x:auto"><table class="ct"><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c.centre) + '</th>'; }).join('') + '</tr>' +
+    return '<div class="card" id="centreBox" style="margin-top:12px"><b>Average by centre</b><div class="sub">Last 4 weeks. Only Kian and the head facilitator see this.</div><div style="overflow-x:auto"><table class="ct"><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c.centre).replace('@', '<wbr>@') + '</th>'; }).join('') + '</tr>' +
       '<tr class="tot"><td>Score</td>' + C.map(function (c) { return '<td>' + (c.pct == null ? '–' : c.pct + '%') + '</td>'; }).join('') + '</tr>' +
       CROWS.map(function (r) { return '<tr><td>' + r[1] + '</td>' + C.map(function (c) { return cell(c.items[r[0]]); }).join('') + '</tr>'; }).join('') +
       '<tr><td>Trainers</td>' + C.map(function (c) { return '<td>' + c.trainers + '</td>'; }).join('') + '</tr><tr><td>Classes</td>' + C.map(function (c) { return '<td>' + c.classes + '</td>'; }).join('') + '</tr></table></div>' +
