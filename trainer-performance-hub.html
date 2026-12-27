@@ -744,7 +744,7 @@
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
   function careSection() {
     if (!CARE || CARE.error) return '';
-    var C = CARE, html = '<h2>Home Coach and interviews</h2>';
+    var C = CARE, html = '<h2 id="careTop">Home Coach and interviews</h2>';
     html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</div>';
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
@@ -1530,12 +1530,27 @@
     if (REFRESHED) { $('reloadBtn').textContent = '✓ Refreshed at ' + REFRESHED; var rb = $('reloadBtn'); setTimeout(function () { if (rb.isConnected) rb.textContent = 'Refresh scores'; }, 4000); REFRESHED = ''; }
   }
 
+  // A link from the Trial Dashboard opens one child's after-Starter form here (27 Dec 2026).
+  var CARE_WENT = false;
+  function careGo(id) {
+    if (CARE_WENT || !CARE || CARE.error || !DATA) return;
+    CARE_WENT = true;
+    var s = (CARE.students || []).filter(function (x) { return x.memberId === id; })[0];
+    var x = s && (s.due || []).filter(function (i) { return i.key === 'starter' && i.status !== 'done'; })[0];
+    if (x) { CARE_OPEN = {}; CARE_OPEN[id + '|starter'] = x.interviewDone ? 'meeting' : 'interview'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; }
+    else CARE_MSG = s ? 'The interview and parent meeting after Starter are already recorded for ' + s.name + '.'
+      : 'This child is not in your list. Only the child\'s Home Coach records the interview and parent meeting. Ask Kian or the head facilitator who the Home Coach is.';
+    render();
+    var f = document.querySelector('.careForm[data-k="' + id + '|starter"]') || $('careTop');
+    if (f) f.scrollIntoView({ block: 'center' });
+  }
   function receive(d) {
     if (d && d.source === 'comment-rewritten') return rewritten(d);
     if (d && d.source === 'stuck-plan-saved') return spSaved(d);
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
+    if (d && d.source === 'care-open') return careGo(d.memberId);
     if (d && d.source === 'care-saved') return careSaved(d);
     if (d && d.source === 'content-reports') { CR = d; if (CR_MSG && /Refreshing/.test(CR_MSG)) CR_MSG = 'Saved.'; if (DATA) render(); return; }
     if (d && d.source === 'cr-saved') return crSaved(d);
