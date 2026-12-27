@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex"/>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@14,400;14,500;14,600&family=Sora:wght@700;800&display=swap"/>
 <style>
-  :root{--brand:#1b9aaa;--brand2:#0b6e7c;--ink:#15323a;--bg:#f4fafb;--card:#fff;--line:#dbe7ea;--muted:#7a949a;
+  :root{--brand:#1b9aaa;--brand2:#0b6e7c;--ink:#15323a;--bg:#f4fafb;--card:#fff;--line:#dbe7ea;--muted:#557078;
     --beg:#5b5bd6;--int:#8a6d56;--good:#1f8a4c;--warn:#d6492f;}
   *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
   body{margin:0;background:var(--bg);color:var(--ink);padding:18px}
@@ -47,7 +47,7 @@
   .dot.good{background:var(--good)} .dot.warn{background:var(--warn)} .dot.info{background:var(--brand)}
   .btn{background:var(--brand);color:#fff;border:none;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap} .btn:hover{background:var(--brand2)}
   .btn.sm{padding:5px 9px;font-size:12px} .btn.sec{background:#eef5f6;color:var(--brand2)} .btn.gray{background:#f1f1f1;color:#777}
-  .hide{display:none} .muted{color:var(--muted)} .lock{text-align:center;padding:40px;color:var(--muted)}
+  .hide{display:none !important} .muted{color:var(--muted)} .lock{text-align:center;padding:40px;color:var(--muted)}
   details summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:14px}
   .enrolDate{padding:5px;border:1px solid var(--line);border-radius:7px;font-size:12px}
   /* Mark sign-ups (11 Dec 2026): with the Starter mentor + Refund columns the table was 1241px
@@ -70,7 +70,7 @@
   #helpPanel:not(:empty){border:2px solid var(--brand);border-radius:14px;padding:16px;margin-top:14px;max-width:680px}
   .hq{border-top:1px solid var(--line);padding:12px 0} .hq b{font-size:14px} .hq p{margin:4px 0 8px;font-size:13px}
   .hq pre{margin:0 0 8px;padding:10px;background:#0f2a30;color:#e9f7f9;border-radius:9px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
-  .hopt{display:block;width:100%;text-align:left;min-height:42px;padding:9px 11px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
+  .hopt{display:block;width:100%;text-align:left;min-height:44px;padding:9px 11px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
   .hopt.on{border-color:var(--brand);background:#e7f5f7;font-weight:700}
   .hin{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
   .hwarn{border-left:4px solid #e0a030;background:#fff6e2;border-radius:7px;padding:8px 11px;margin:6px 0;font-size:13px}
@@ -95,6 +95,17 @@
   a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .btn.wa{background:#0b6e7c} .btn.wa:hover{background:#095a66} .btn[disabled],.btn.off{background:#dfe8ea;color:#4d6a71;pointer-events:none;cursor:default}
 
+  /* Page tabs (Kian, 27 Dec 2026), same as the Trainer Performance page: a part shows only when its tab is on. */
+  [data-pane]{display:none}
+  body[data-tab="level"] [data-pane="level"],body[data-tab="starter"] [data-pane="starter"],body[data-tab="signup"] [data-pane="signup"],body[data-tab="result"] [data-pane="result"]{display:block}
+  .pageTabs{position:sticky;top:0;z-index:5;display:flex;gap:4px;background:var(--bg);padding:6px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+  .pageTabs button{flex:1 1 auto;white-space:nowrap;min-height:48px;padding:4px 6px;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--muted);font-size:15px;font-weight:700;cursor:pointer}
+  .pageTabs button[aria-selected="true"]{color:var(--brand2);border-bottom-color:var(--brand)} .pageTabs button:focus-visible{outline:2px solid var(--brand)}
+  .pageTabs .n[hidden]{display:none} .pageTabs .n:not([hidden]){display:inline-block;min-width:20px;padding:0 5px;margin-left:4px;border-radius:99px;background:var(--warn);color:#fff;font-size:12px;line-height:20px;text-align:center}
+  .card,#cardPanel,#helpPanel,#hOut{scroll-margin-top:72px}   /* the tab bar must not cover what we jump to */
+  .how{margin:0 0 10px} .how summary{font-size:13px;padding:6px 0} .how p{line-height:1.5}
+  .more{width:100%;margin-top:8px;min-height:44px}
+
   /* ---------- phones: every table becomes a stack of cards, controls get finger-sized */
   @media (max-width:700px){
     body{padding:10px}
@@ -104,12 +115,15 @@
     .kpi{padding:11px} .kpi .v{font-size:20px}
     .seg{display:flex;width:100%} .seg button{flex:1;padding:11px 6px}
     #customWrap{flex-wrap:wrap;width:100%} #customWrap>div{flex:1 1 130px} #customWrap input{width:100%}
-    input,select,.enrolDate{font-size:16px !important;min-height:42px}   /* 16px stops iPhone zoom-on-focus */
-    .btn,.btn.sm{min-height:42px;padding:10px 14px;font-size:14px}
+    input,select,.enrolDate{font-size:16px !important;min-height:44px}   /* 16px stops iPhone zoom-on-focus */
+    .btn,.btn.sm{min-height:44px;padding:10px 14px;font-size:14px}
     .filters>*{flex:1 1 100% !important;min-width:0 !important}
     .filters input[type=date]{flex:1 1 calc(50% - 4px) !important}
     .fgrid{grid-template-columns:1fr}
     .bars{gap:4px;height:130px} .bar .bv{font-size:9px} .bar .bl{font-size:9px}
+
+    .pageTabs{gap:0} .pageTabs button{font-size:13px;padding:4px 2px} .pageTabs .n{margin-left:2px;padding:0 4px}
+    .tag,.since,.mini,.lnk,.scNote{font-size:13px} details summary{min-height:44px;padding:11px 0}
 
     table,tbody,tr,td{display:block;width:100%}
     thead{display:none}
@@ -122,11 +136,14 @@
     td.name{font-size:15px;font-weight:700;justify-content:flex-start;text-align:left;flex-wrap:wrap}
     td.name::before{display:none}
     td select,td input{flex:1;width:auto !important;max-width:62%}
-    td.act{justify-content:flex-end;gap:8px} td.act::before{display:none}
+    input[type=checkbox]{min-height:0;width:22px;height:22px} #starterFilters label{min-height:44px} #starterFilters{gap:4px !important}
+    #levels td[data-l="Level"]{flex-wrap:wrap} #levels td[data-l="Level"] .since{flex:1 1 100%}
+    #levels td[data-l="Why"]{flex-wrap:wrap} #levels td[data-l="Why"]::before{flex:1 1 100%} #levels td[data-l="Why"] input{flex:1 1 100%;max-width:none}   /* room to read what you type */
+    td.act{justify-content:flex-end;gap:8px;flex-wrap:wrap} td.act::before{display:none}
     td.act .btn{flex:1}
-    #checks td.act{flex-wrap:wrap} #checks td.act select{flex:1 1 100%;max-width:none!important;min-height:42px}   /* three buttons: the picker gets its own line */
+    #checks td.act{flex-wrap:wrap} #checks td.act select{flex:1 1 100%;min-width:0;width:100% !important;margin:0;max-width:100% !important;min-height:44px}   /* three buttons: the picker gets its own line */
     #starters .tag{white-space:normal}   /* the long "1 left" tag was 5px too wide on phones */
-    .lnk{min-height:42px}
+    .lnk{min-height:44px}
     .scGrid{grid-template-columns:minmax(0,1fr)} .scPanel{padding:12px} .scRow .btn{flex:1}
     .stack{flex:1;max-width:62%;align-items:stretch}
     .stack select,.stack input{width:100% !important;max-width:100% !important}
@@ -138,9 +155,10 @@
   <div id="locked" class="card hide"><div class="lock"><h1>🔒 Staff only</h1><p>Sign in with a facilitator or head-facilitator account to view the dashboard.</p></div></div>
 
   <div id="app" class="hide">
-    <div class="card">
-      <span class="pill">Trial Class Dashboard</span>
-      <h1>Trial → Sign-up & Commission</h1>
+    <h1 style="margin-bottom:6px">Trial Dashboard</h1>
+    <div class="pageTabs" id="pageTabs" role="tablist"></div>
+
+    <div class="card" data-pane="result">
       <p class="sub" id="rangeLabel">Loading…</p>
       <div class="ctrls" style="margin-top:14px">
         <div class="seg" id="seg">
@@ -158,14 +176,14 @@
     </div>
 
     <!-- KPIs -->
-    <div class="card">
+    <div class="card" data-pane="result">
       <div class="kpis" id="kpis"></div>
     </div>
 
     <!-- Starter sessions left (8 Dec 2026) -->
-    <div class="card" id="startersCard">
+    <div class="card" data-pane="starter" id="startersCard">
       <h2>⏳ Starter students — sessions left <span id="startersBadge"></span></h2>
-      <p class="sub" style="margin-bottom:10px">Starter Month = 4 sessions. <b>🟠 1 left:</b> talk to the parent now and book the progress meeting (Zoom) for after class 4. <b>🔴 0 left:</b> follow up today. Counted from confirmed Wix bookings since the Starter date. When the parent buys the next plan, the student moves to <b>Signed up</b> automatically. <b>Starter trainer</b> = who logged the child's classes in the teacher console. <b>After class 4:</b> the child's Home Coach interviews the child and meets the parent within 14 days. <b>Record both on the Trainer Performance page</b>, not here: this table shows if they are done, and <b>Record it</b> opens the form. <b>Card</b> = make the student card and send it to the parent on WhatsApp.</p>
+      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px">Starter Month = 4 sessions. <b>🟠 1 left:</b> talk to the parent now and book the progress meeting (Zoom) for after class 4. <b>🔴 0 left:</b> follow up today. Counted from confirmed Wix bookings since the Starter date. When the parent buys the next plan, the student moves to <b>Signed up</b> automatically. <b>Starter trainer</b> = who logged the child's classes in the teacher console. <b>After class 4:</b> the child's Home Coach interviews the child and meets the parent within 14 days. <b>Record both on the Trainer Performance page</b>, not here: this table shows if they are done, and <b>Record it</b> opens the form. <b>Card</b> = make the student card and send it to the parent on WhatsApp.</p></details>
       <div class="filters" id="starterFilters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
         <label for="stMonth" class="muted" style="font-size:12px;font-weight:700">Started</label>
         <select id="stMonth" onchange="drawStarters()" style="min-width:150px"><option value="all">All months</option></select>
@@ -179,7 +197,7 @@
     </div>
 
     <!-- Recommended level for every trial student (8 Dec 2026) -->
-    <div class="card" id="levelsCard">
+    <div class="card" data-pane="level" id="levelsCard">
       <h2>🎯 Recommended level — every trial student <span id="levelsBadge"></span></h2>
       <p class="sub" style="margin-bottom:10px">Trial trainer: give <b>every</b> child a level and one line on why, <b>by 8pm on the trial day</b> — including children who did not take the placement assessment. Tell the PIC before the parents leave. Not sure? Tap <b>Help me choose</b>: six quick checks, then a suggested level and a reason for the parent.</p>
       <div class="filters">
@@ -193,7 +211,7 @@
     </div>
 
     <!-- conversion + monthly commission -->
-    <div class="card">
+    <div class="card" data-pane="result">
       <h2>Conversion & commission trend</h2>
       <div id="convLine" class="sub" style="margin-bottom:12px"></div>
       <div class="bars" id="bars"></div>
@@ -201,14 +219,14 @@
     </div>
 
     <!-- trainers -->
-    <div class="card">
+    <div class="card" data-pane="result">
       <h2>By trainer / sales agent</h2>
       <p class="sub" style="margin:-6px 0 10px">Until 31 Mar 2027 the old rate (Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>) is paid to the sales agent when one is named, otherwise to the trial trainer. From 1 Apr 2027: Beginner <span data-rate="nb">…</span> + <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span> + <span data-rate="ni">…</span> — the trial half goes to the sales agent or trial trainer, the mentor half to the Starter mentor once the end-of-Starter report is recorded. "New rule" shows what this period would pay on the new rule. Trials always stay with the trainer who ran them.</p>
       <table><thead><tr><th>Trainer / Sales</th><th class="right">Trials</th><th class="right">Beg</th><th class="right">Int</th><th class="right">Starter</th><th class="right">Signed up</th><th class="right">Conv.</th><th class="right">Commission (period)</th><th class="right" id="thPreview">New rule (period)</th><th class="right">Commission (all-time)</th></tr></thead><tbody id="trainers"></tbody></table>
     </div>
 
     <!-- students -->
-    <div class="card">
+    <div class="card" data-pane="result">
       <details>
         <summary id="studSummary">Students in this period</summary>
         <table style="margin-top:12px"><thead><tr><th>Student</th><th>Screening</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Status</th><th>Course</th><th>Date</th></tr></thead><tbody id="students"></tbody></table>
@@ -218,32 +236,18 @@
     <!-- "Recent first service bookings" card removed 11 Dec 2026: the Starter card, auto-marking
          and Needs check cover it. The backend listFirstServiceBookings is kept, unused. -->
 
-    <!-- add trial student -->
-    <div class="card">
-      <h2>Add trial student (earlier students without records)</h2>
-      <p class="sub" style="margin-bottom:10px">Teachers can manually add trial students who attended earlier but don't have records yet.</p>
-      <div class="fgrid">
-        <div><span class="lab">Student name</span><input id="newStudentName" type="text" placeholder="e.g. John Doe" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
-        <div><span class="lab">Trainer</span><input id="newTrainer" type="text" placeholder="e.g. Fatemeh" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
-        <div><span class="lab">Plan</span><select id="newPlan" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="">— choose —</option><option value="starter">Starter plan (no commission)</option><option value="signed">Signed up (commission)</option></select></div>
-        <div><span class="lab">Starter start date / date paid</span><input id="newSignUpDate" type="date" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
-        <div><span class="lab">Track</span><select id="newTrack" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></div>
-        <div style="display:flex;align-items:flex-end"><button class="btn" onclick="addTrialStudent()" style="width:100%">Add student</button></div>
-      </div>
-    </div>
-
     <!-- auto-marking: purchases that need a human (15 Nov 2026) -->
-    <div class="card" id="checksCard">
+    <div class="card" data-pane="signup" id="checksCard">
       <h2>🔎 Needs check — plan purchases</h2>
-      <p class="sub" style="margin-bottom:10px">Starter and Signed-up marks are now set <b>automatically</b> when a parent buys a Flexi plan (Group plans are still marked by hand). Purchases the site could not match to exactly one trial student appear here. Pick the right student and press <b>Mark</b>. Press <b>Already a student</b> for an older student who has already signed up: the site remembers the child, so later payments stop appearing here. Press <b>Not a trial</b> to dismiss this one payment only.</p>
+      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px">Starter and Signed-up marks are now set <b>automatically</b> when a parent buys a Flexi plan (Group plans are still marked by hand). Purchases the site could not match to exactly one trial student appear here. Pick the right student and press <b>Mark</b>. Press <b>Already a student</b> for an older student who has already signed up: the site remembers the child, so later payments stop appearing here. Press <b>Not a trial</b> to dismiss this one payment only.</p></details>
       <div id="checks"><div class="muted" style="font-size:13px">Loading…</div></div>
       <div id="handled"></div>
     </div>
 
     <!-- enrolment management -->
-    <div class="card">
+    <div class="card" data-pane="signup">
       <h2>Mark sign-ups (drives conversion & commission)</h2>
-      <p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: until 31 Mar 2027 Beginner <span data-rate="ob">…</span> / Intermediate <span data-rate="oi">…</span> to the sales agent or trial trainer; from 1 Apr 2027 a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a mentor half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the <b>Starter mentor</b> once their <b>end-of-Starter report date</b> is recorded. Skipped Starter (straight to a full plan) = the mentor half goes to the trial trainer. Did Starter but no mentor named = mentor half not paid. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p>
+      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: until 31 Mar 2027 Beginner <span data-rate="ob">…</span> / Intermediate <span data-rate="oi">…</span> to the sales agent or trial trainer; from 1 Apr 2027 a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a mentor half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the <b>Starter mentor</b> once their <b>end-of-Starter report date</b> is recorded. Skipped Starter (straight to a full plan) = the mentor half goes to the trial trainer. Did Starter but no mentor named = mentor half not paid. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p></details>
       <div id="enrolNote" class="muted" style="font-size:12px;margin-bottom:8px"></div>
       <div class="filters">
         <input id="enrolFilter" type="text" placeholder="Filter by student or trainer name…" oninput="filterEnrol()" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/>
@@ -262,10 +266,25 @@
         <input id="enrolDateTo" type="date" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px" title="To date"/>
       </div>
       <div class="tblwrap"><table><thead><tr><th>Student</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Plan · course</th><th>Date paid · refund</th><th>Starter mentor · report</th><th class="right">Action</th></tr></thead><tbody id="enrol"></tbody></table></div>
+      <button type="button" class="btn sec more hide" id="enrolMore" onclick="ENROL_ALL=true;drawEnrol()"></button>
+    </div>
+
+    <!-- add trial student -->
+    <div class="card" data-pane="signup">
+      <h2>Add trial student (earlier students without records)</h2>
+      <p class="sub" style="margin-bottom:10px">Teachers can manually add trial students who attended earlier but don't have records yet.</p>
+      <div class="fgrid">
+        <div><span class="lab">Student name</span><input id="newStudentName" type="text" placeholder="e.g. John Doe" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Trainer</span><input id="newTrainer" type="text" placeholder="e.g. Fatemeh" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Plan</span><select id="newPlan" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="">— choose —</option><option value="starter">Starter plan (no commission)</option><option value="signed">Signed up (commission)</option></select></div>
+        <div><span class="lab">Starter start date / date paid</span><input id="newSignUpDate" type="date" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Track</span><select id="newTrack" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" onclick="addTrialStudent()" style="width:100%">Add student</button></div>
+      </div>
     </div>
 
     <!-- insights -->
-    <div class="card">
+    <div class="card" data-pane="result">
       <h2>📌 What you should know</h2>
       <div id="insights"></div>
     </div>
@@ -279,6 +298,22 @@ function rm(n){ return 'RM'+(Math.round((Number(n)||0)*100)/100).toFixed(2); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function fmtDate(d){ if(!d) return '—'; const x=new Date(d); return isNaN(x)?'—':x.toLocaleDateString(); }
 function isoDate(d){ const x=new Date(d); const p=n=>String(n).padStart(2,'0'); return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate()); }
+
+/* ---- page tabs (27 Dec 2026) ---- The number is what still waits, so work in a closed tab is not forgotten. */
+const TABS=[['level','Levels'],['starter','Starters'],['signup','Sign-ups'],['result','Results']], TAB_N={};
+let TAB='level'; try{ const t=localStorage.getItem('tdTab'); if(TABS.some(x=>x[0]===t)) TAB=t; }catch(e){}
+function showTab(t){
+  TAB=t; document.body.dataset.tab=t; try{ localStorage.setItem('tdTab',t); }catch(e){}
+  document.querySelectorAll('#pageTabs button').forEach(b=>{ const on=b.dataset.t===t; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1; });
+}
+function tabCount(t,n){ TAB_N[t]=n; const e=document.querySelector('#pageTabs [data-t="'+t+'"] .n'); e.hidden=!n; e.textContent=n||''; e.title=n?n+' still to do':''; }
+(function(){
+  const bar=document.getElementById('pageTabs');
+  bar.innerHTML=TABS.map(t=>'<button type="button" role="tab" data-t="'+t[0]+'">'+t[1]+'<span class="n" hidden></span></button>').join('');
+  bar.onclick=e=>{ const b=e.target.closest('button'); if(b){ showTab(b.dataset.t); window.scrollTo(0,0); } };
+  bar.onkeydown=k=>{ const d=k.key==='ArrowRight'?1:k.key==='ArrowLeft'?-1:0; if(!d) return; const c=[...bar.children], n=c[(c.indexOf(document.activeElement)+d+c.length)%c.length]; n.click(); n.focus(); };
+  showTab(TAB);
+})();
 
 /* ---- range ---- */
 let mode='month';
@@ -352,7 +387,7 @@ function render(d){
   document.getElementById('bars').innerHTML = series.length ? series.slice(-12).map(s=>{
     const h=Math.round((s.amount/max)*120);
     return `<div class="bar" title="${s.month}: ${rm(s.amount)} paid${s.preview?' · new rule would be '+rm(s.preview):''} · ${s.students} sign-up(s)"><div class="bv">${rm(s.amount).replace('RM','')}</div><div class="col" style="height:${h}px"></div><div class="bl">${s.month.slice(2)}</div></div>`;
-  }).join('') : '<div class="muted" style="font-size:13px">No commission recorded yet — mark sign-ups below.</div>';
+  }).join('') : '<div class="muted" style="font-size:13px">No commission recorded yet — use the Sign-ups tab.</div>';
 
   // trainers
   document.getElementById('trainers').innerHTML = d.trainers.length ? d.trainers.map(tr=>`
@@ -395,6 +430,7 @@ function renderEnrol(rows, role, trainers, salesAgents){
   if(salesAgents) SALES=salesAgents;
   drawEnrol();
 }
+let ENROL_ALL=false; const ENROL_FIRST=innerWidth<=700?6:15;   // on a phone each child is a tall box
 function filterEnrol(){ drawEnrol(); }
 function drawEnrol(){
   const head = ENROL_ROLE==='head';
@@ -422,7 +458,7 @@ function drawEnrol(){
     return true;
   });
   document.getElementById('enrolNote').textContent = head ? 'Tip: find the student, choose the plan and course, set the date, then press Save.' : 'Only the head facilitator can change sign-ups. You can view the current status.';
-  document.getElementById('enrol').innerHTML = list.length ? list.map(r=>{
+  document.getElementById('enrol').innerHTML = list.length ? (ENROL_ALL?list:list.slice(0,ENROL_FIRST)).map(r=>{
     // A Starter row is waiting to be converted: its date box starts EMPTY on purpose, so the
     // head must type the day the student actually paid for a level / full stage. That date
     // decides the commission month — it must never silently reuse the Starter start date.
@@ -474,6 +510,8 @@ function drawEnrol(){
       <td data-l="Starter mentor"><span class="stack">${mentorCol(r, head)}</span></td>
       <td class="right act">${action}</td></tr>`;
   }).join('') : `<tr><td colspan="8" class="muted">${ENROL.length?'No students match the filter.':'No trial students yet.'}</td></tr>`;
+  const rest=list.length-ENROL_FIRST, more=document.getElementById('enrolMore');
+  more.classList.toggle('hide', ENROL_ALL||rest<=0); more.textContent='Show '+rest+' more. Or type a name above';
 }
 // Set / clear the sales agent. Confirms when the student is already signed up, because
 // this moves the whole commission between people.
@@ -646,7 +684,7 @@ function markEnrol(id, enrolled){
    11 Dec 2026: weekend check = "Only 1 or 0 left"; "Started" month filter;
    Starter trainer = who logged the child's classes in the teacher console; Next class shows
    "class N of 4 (last)" so trainers know it is the last Starter class. */
-let STARTERS=null;
+let STARTERS=null, OLDER_ALL=false;
 function monthKey(d){ const x=d?new Date(d):null; return x&&!isNaN(x)?x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'):''; }
 function fmtNext(d){ const x=new Date(d); if(isNaN(x)) return '—'; return x.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+', '+x.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
 function renderStarters(d){
@@ -657,6 +695,7 @@ function renderStarters(d){
   const rows=d.rows||[];
   const soon=rows.filter(r=>r.state==='soon').length, done=rows.filter(r=>r.state==='done').length;
   const todo=rows.concat(d.olderRows||[]).filter(fuTodo).length;
+  tabCount('starter', rows.filter(r=>r.state==='soon'||r.state==='done'||fuTodo(r)).length+(d.olderRows||[]).concat(d.finished||[]).filter(fuTodo).length);
   badge.innerHTML=(todo?'<span class="tag done">'+todo+' to interview or meet</span> ':'')+(done?'<span class="tag done">'+done+' used up</span> ':'')+(soon?'<span class="tag soon">'+soon+' with 1 left</span>':'');
   // month list from the data, newest first; keep the current choice if it still exists
   const sel=document.getElementById('stMonth'), cur=sel.value;
@@ -678,6 +717,8 @@ function drawStarters(){
   const olderAll=(d.olderRows||[]).filter(inMonth);
   const older=low?[]:olderAll.filter(r=>!todo||fuTodo(r)).map(r=>Object.assign({},r,{state:'older'}));
   const total=(d.rows||[]).length+(d.olderRows||[]).length, all=rows.concat(older);
+  /* Older Starters fold away; one with an interview or meeting to do always stays in view (27 Dec 2026). */
+  const fold=OLDER_ALL||todo?[]:older.filter(r=>!fuTodo(r)), view=all.filter(r=>!fold.includes(r));
   document.getElementById('stCount').textContent=(month==='all'&&!low&&!todo)?'':all.length+' of '+total+' shown';
   const notes=[];
   if(todo){
@@ -718,7 +759,7 @@ function drawStarters(){
   };
   box.innerHTML=notesHtml+
     '<table><thead><tr><th>Student</th><th>Trial trainer</th><th>Starter trainer</th><th>Starter since</th><th class="right">Booked</th><th class="right">Left</th><th>Next class</th><th>Interview</th><th>Parent meeting</th><th>Card</th><th>Action</th></tr></thead><tbody>'+
-    all.map(r=>r.state==='older'?
+    view.map(r=>r.state==='older'?
       '<tr><td class="name">'+esc(r.name)+courseTag(r)+'</td>'+
       '<td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td>'+
       '<td data-l="Starter trainer"><span class="muted">—</span></td>'+
@@ -742,7 +783,7 @@ function drawStarters(){
       '<td data-l="Card"><span>'+cardCell(r)+'</span></td>'+
       '<td data-l="Action"><span><span class="tag '+cls[r.state]+'">'+label[r.state]+'</span>'+
         (r.state==='unlinked'?'<span class="since">No Student Card with this exact name — fix the card or the trial name</span>':r.state==='unsure'?'<span class="since">Some bookings could not be read. Reload to try again</span>':'')+'</span></td></tr>').join('')+
-    '</tbody></table>';
+    '</tbody></table>'+(fold.length?'<button type="button" class="btn sec more" onclick="OLDER_ALL=true;drawStarters()">Show '+fold.length+' older than '+win+' days</button>':'');
 }
 
 /* ---- Interview + parent meeting after the 4 Starter classes ----
@@ -791,12 +832,17 @@ function renderLevels(d){
   if(d.ok===false){ box.innerHTML='<div class="muted" style="font-size:13px">Could not load levels ('+esc(d.error||'')+').</div>'; badge.innerHTML=''; return; }
   LEVELS=d;
   const k=d.kpi||{};
+  tabCount('level', k.missing||0);
   badge.innerHTML=k.counted?(k.missing?'<span class="tag late">'+k.missing+' missing</span> ':'<span class="tag ok">all done</span> ')+
     '<span class="muted" style="font-size:12px;font-weight:600">on time '+k.onTime+' / '+k.counted+'</span>':'';
   drawLevels();
 }
+let LEVEL_SAVED='';
 function drawLevels(){
   const d=LEVELS, box=document.getElementById('levels'); if(!d) return;
+  /* Saving one child redraws the list: keep what is typed for the others (27 Dec 2026). */
+  const typed={}; box.querySelectorAll('.lvlSel,.lvlNote').forEach(e=>{ const was=e.tagName==='SELECT'?([...e.options].find(o=>o.defaultSelected)||e.options[0]).value:e.defaultValue; if(e.value!==was&&e.id.slice(3)!==LEVEL_SAVED) typed[e.id]=e.value; });
+  LEVEL_SAVED='';
   const show=document.getElementById('levelShow').value;
   const rows=(d.rows||[]).filter(r=>show==='all'||(!r.given&&r.counted));
   if(!rows.length){ box.innerHTML='<div class="muted" style="font-size:13px">'+(show==='all'?'No trials in the last 60 days.':'✅ Every trial student since '+fmtDate(d.ruleStart)+' has a level.')+'</div>'; return; }
@@ -815,6 +861,7 @@ function drawLevels(){
         '<td data-l="Why"><input class="lvlNote" id="ln_'+esc(r._id)+'" maxlength="300" placeholder="e.g. coded in Scratch, got the sensor logic quickly" value="'+esc(r.note)+'"/></td>'+
         '<td class="right act"><button class="btn sm" onclick="saveLevel(\''+esc(r._id)+'\')">'+(r.given?'Update':'Save')+'</button> <button class="btn sm sec" onclick="openHelp(\''+esc(r._id)+'\')">Help me choose</button></td></tr>';
     }).join('')+'</tbody></table>';
+  Object.keys(typed).forEach(k=>{ const e=document.getElementById(k); if(e) e.value=typed[k]; });
 }
 function saveLevel(id){
   const code=document.getElementById('lv_'+id).value, note=document.getElementById('ln_'+id).value.trim();
@@ -909,6 +956,7 @@ function renderChecks(d){
   if(!d||d.forbidden){ box.innerHTML=''; renderHandled([],false); return; }
   CHECKS=d.rows||[]; CHECKS_ROLE=d.role;
   renderHandled(d.handled||[], d.role==='head');
+  tabCount('signup', d.role==='head'&&d.ok!==false?CHECKS.length:0);   // only the head can clear these
   if(d.ok===false){ box.innerHTML='<div class="muted" style="font-size:13px">Auto-marking is not set up yet ('+esc(d.error||'')+').</div>'; return; }
   if(!CHECKS.length){ box.innerHTML='<div class="muted" style="font-size:13px">✅ Nothing to check — every purchase was matched automatically.</div>'; return; }
   const head=CHECKS_ROLE==='head';
@@ -1402,7 +1450,7 @@ window.onmessage=(e)=>{
     if(r.forbidden){ alert('Only staff can set the level.'); return; }
     if(r.error){ if(HELP&&HELP.busy){ HELP.busy=false; hel('hSave').disabled=false; helpMsg('Could not save: '+r.error); } else alert('Could not save: '+r.error); return; }
     if(HELP&&HELP.id===r.id){ closeHelp(); BACK_TO_LEVELS=true; hel('levelsCard').scrollIntoView({block:'start'}); }   // the page got shorter: stay at the list
-    post({type:'DASH_LOAD_LEVELS'});
+    LEVEL_SAVED=r.id||''; post({type:'DASH_LOAD_LEVELS'});
   }
   if(m.type==='DASH_DATA'){
     if(m.data&&m.data.forbidden){document.getElementById('locked').classList.remove('hide');return;}
@@ -1449,8 +1497,8 @@ window.onmessage=(e)=>{
   if(m.type==='DASH_ADD_TRIAL_RESULT'){
     const r=m.result||{};
     if(r.error){ alert('Error: '+r.error); return; }
-    alert(r.plan==='starter' ? 'Student added on the Starter plan (no commission yet). Find them in "Mark sign-ups" below.'
-      : 'Student added as signed up! Check "Mark sign-ups" below to see them.');
+    alert(r.plan==='starter' ? 'Student added on the Starter plan (no commission yet). Find them in "Mark sign-ups" in this tab.'
+      : 'Student added as signed up! Check "Mark sign-ups" in this tab to see them.');
     document.getElementById('newPlan').value='';
     document.getElementById('newStudentName').value='';
     document.getElementById('newTrainer').value='';
