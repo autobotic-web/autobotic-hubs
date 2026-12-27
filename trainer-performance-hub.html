@@ -1190,12 +1190,19 @@
     var areas = m.areas.map(function (a) {
       var n = a.level, md = n == null ? '' : msMode(n).mode;
       return '<div class="msA"><div class="lv B' + (n == null ? 0 : n) + '">' + (n == null ? '–' : n) + '</div><div><b>' + esc(a.label) + '</b>' + (md ? ' <span class="sub">· ' + esc(md) + '</span>' : '') + (a.key === m.focus ? ' <span class="chip c-Growing">Start here</span>' : '') + (a.soft ? ' <span class="sub">· not counted in your level</span>' : '') +
-        '<div class="sub" style="margin-top:2px">' + esc(a.why) + '</div>' + (a.next && (n == null || n < (M.aim || 5)) ? '<div style="margin-top:2px;font-size:14px"><b style="font:700 14px \'DM Sans\',sans-serif">To move up:</b> ' + esc(a.next) + '</div>' : '') + '</div></div>';
+        '<div class="sub" style="margin-top:2px">' + esc(a.why) + '</div>' + msCoach(a, a.key === m.focus) + '</div></div>';
     }).join('');
     return '<div class="ms"' + (mine ? ' id="msMine"' : '') + '>' + head + '<div class="msN L' + lv + '">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div>' +
       '<div class="msT">Our target: <b>Level ' + fl + ' or higher</b>, in every area. ' + tgt + '</div>' + bar +
-      '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level.</div>' + areas +
+      '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level. Your score shows how much you did. Your level shows how you deal with problems.</div>' + areas +
       '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score. ' + (DATA.openUntil ? 'Until 31 January every trainer can see every level, so we learn together. From 1 February only you, Kian and Max see yours.' : 'Only you, Kian and Max see this.') + '</div></div>';
+  }
+  // How to level up: the next level's goal, what to do, and one example (coaching, not only a label)
+  function msCoach(a, open) {
+    var c = a.coach; if (!c || !c.steps) return '';
+    return '<details class="more msUp"' + (open ? ' open' : '') + ' style="margin-top:6px"><summary><span class="lvChip B' + c.to + '" style="margin-right:6px">L' + c.to + '</span>How to reach Level ' + c.to + '</summary>' +
+      '<div style="font-weight:700;margin-top:6px">' + esc(c.goal) + '</div><ul style="margin:6px 0 0;padding-left:20px">' + c.steps.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<div class="sub" style="margin-top:8px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(c.ex) + '</div></details>';
   }
   function msGuide() {
     var M = DATA.mindset, b = $('msGuideBody'); if (!b) return; if (!M || !M.levels) { $('msGuide').style.display = 'none'; return; }
@@ -1206,7 +1213,11 @@
       '<p><b>We expect:</b> if you are below Level ' + M.floor + ' in any area, you need a plan to move. Not eventually. Now.</p>' +
       '<p><b>Ask yourself before any fix:</b> am I solving this, or just postponing it?</p>' +
       '<p><b>The colours:</b></p><div class="msKey">' + M.levels.map(function (l) { return '<span class="lvChip B' + l.n + '">L' + l.n + ' ' + esc(l.mode.split(',')[0]) + '</span>'; }).join('') + '</div>' +
-      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons. The big number is your lowest area. Reporting a problem never lowers it.</p>';
+      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons. The big number is your lowest area. Reporting a problem never lowers it.</p>' +
+      '<p><b>Score and level are two different things.</b> Your score shows how much of the work you did. Your level shows how you deal with problems. A trainer can have a high score and still be fixing the same problem every week.</p>' +
+      '<div class="ptH">How to level up, in each area</div>' + (M.areas || []).map(function (ar) { var U = (M.levelUp || {})[ar[0]] || {};
+        return '<details class="more" style="margin-top:6px"><summary>' + esc(ar[1]) + '</summary>' + [2, 3, 4, 5, 6].filter(function (n) { return U[n]; }).map(function (n) { var c = U[n];
+          return '<div style="margin-top:10px"><span class="lvChip B' + n + '">L' + n + '</span><b>' + esc(c.goal) + '</b><ul style="margin:4px 0 0;padding-left:20px">' + c.steps.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>'; }).join('') + '</ul><div class="sub" style="margin-top:4px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(c.ex) + '</div></div>'; }).join('') + '</details>'; }).join('');
   }
   // Managers: every trainer's level in each area, lowest first
   function mindsetAllBox() {
