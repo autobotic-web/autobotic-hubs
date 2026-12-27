@@ -185,7 +185,7 @@
       <li><b>Good comment</b> (6/8 or more): 1 more point, so 2 in total.</li>
       <li><b>Student not stuck:</b> 2 points for each student you teach. A student is stuck after 3 classes with you on the same lesson, 6 on the same BDIY or IMCC build, or 10 on the same project. <b>A student who needs more time is fine:</b> write a short stuck plan (what you will try next) and tell the parent within 7 days, and you keep the 2 points. Never rush a student to the next lesson. Only the classes you taught count, so taking over a student who was already stuck costs you nothing.</li>
       <li><b>Build video reviewed in 7 days:</b> 1 point. <b>Starter report in 48 hours:</b> 2 points. <b>Home Coach interview and parent meeting:</b> 2 points.</li>
-      <li><b>Accepted improvement:</b> 2 points, at most 4 a month. Typo fixes do not count here.</li>
+      <li><b>Problem solved</b> (your fix to a lesson page was accepted): 2 points, at most 4 a month. Reporting alone and typo fixes do not count here.</li>
     </ul>
     <p><b>What takes a point away:</b></p>
     <ul>
@@ -530,15 +530,63 @@
   var CR_STATUS = { 'new': 'Waiting for Kian', accepted: 'Accepted', fixed: 'Fixed', duplicate: 'Duplicate (0 pts)', not_issue: 'Not an issue (0 pts)' };
   function crType(k) { return ((CR && CR.types) || []).filter(function (t) { return t.key === k; })[0] || { label: k, points: 0 }; }
   function crDate(t) { return t ? new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''; }
+  /* Open reports that anyone can solve (Kian, 27 Dec 2026): the solver gets the points. */
+  var SV_ID = '', SV_TEXT = '', SV_LINK = '';
+  function crOpenList() {
+    var L = (CR && CR.openList) || []; if (!CR || !CR.openList) return '';
+    var head = '<div style="margin-top:12px"><b>Waiting for a solver (' + L.length + ')</b><div class="sub">Oldest first. Everyone can see who took what.</div>';
+    if (!L.length) return head + '<div class="sub" style="margin-top:6px">✓ Nothing is waiting. Every reported problem has a solver.</div></div>';
+    return head + L.map(function (r) {
+      var t = crType(r.finalType || r.type), st, act = '';
+      if (r.pending) st = '⏳ Fix sent by ' + esc(r.heldByMe ? 'you' : r.heldBy) + ', waiting for Kian';
+      else if (r.held) st = (r.heldByMe ? '✋ You took this' : '✋ Taken by ' + esc(r.heldBy)) + (r.heldUntil ? ', until ' + crDate(r.heldUntil) : '');
+      else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : 'Open for ' + (r.daysOpen || 0) + ' day' + (r.daysOpen === 1 ? '' : 's');
+      if (SV_ID === r.id) act = '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step that can be pasted in<textarea id="svText" rows="4" maxlength="1500" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SV_TEXT) + '</textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Link to a photo or file (optional)<input id="svLink" maxlength="500" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Later</button></div><div class="sub" id="svMsg" style="margin-top:6px">It is yours for ' + (CR.claimDays || 7) + ' days. Not sent by then? It opens for others again.</div>';
+      else if (!r.pending && (!r.held || r.heldByMe)) act = '<button class="tab on svGo" data-id="' + esc(r.id) + '" data-held="' + (r.heldByMe ? 1 : 0) + '" style="margin-top:8px;width:100%">' + (r.heldByMe ? 'Write my fix' : 'I\'ll solve this (' + t.points + ' pts)') + '</button>';
+      return '<div class="svRow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(t.label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>' +
+        '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
+        (r.solutionStatus === 'back' || r.solutionStatus === 'reopened' ? '<div class="sub" style="margin-top:4px">' + (r.solutionStatus === 'back' ? 'An earlier fix was not good enough' : 'The problem came back after an earlier fix') + (r.fixNote ? ': ' + esc(r.fixNote) : '') + '.</div>' : '') +
+        '<div class="sub" style="margin-top:4px">' + st + '</div>' + act + '</div>';
+    }).join('') + '</div>';
+  }
+  function wireSv() {
+    Array.prototype.forEach.call(document.querySelectorAll('.svGo'), function (b) {
+      b.onclick = function () {
+        SV_ID = b.getAttribute('data-id'); SV_TEXT = ''; SV_LINK = ''; CR_OPEN = true;
+        if (b.getAttribute('data-held') !== '1') { try { parent.postMessage({ source: 'cr-claim', payload: { id: SV_ID } }, '*'); } catch (e) {} }
+        render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.crFix [data-d]'), function (b) {
+      b.onclick = function () {
+        var box = b.closest('.crFix'), n = box.querySelector('[data-k="note"]'), d = b.getAttribute('data-d');
+        if (d !== 'accept' && !(n && n.value.trim())) { if (n) { n.focus(); n.placeholder = 'Write a short reason first'; } return; }
+        b.disabled = true; b.textContent = 'Saving…';
+        try { parent.postMessage({ source: 'cr-fix-review', payload: { id: box.getAttribute('data-id'), decision: d, note: n ? n.value : '' } }, '*'); } catch (e) {}
+      };
+    });
+    var t = $('svText'); if (!t) return;
+    t.oninput = function () { SV_TEXT = t.value; }; $('svLink').oninput = function () { SV_LINK = this.value; };
+    $('svCancel').onclick = function () { SV_ID = ''; render(); };
+    $('svSend').onclick = function () {
+      if (t.value.trim().length < (CR.solutionMin || 30)) { $('svMsg').textContent = 'Write the exact fix: the new text, code or step that can be pasted in.'; return; }
+      this.disabled = true; this.textContent = 'Sending…';
+      try { parent.postMessage({ source: 'cr-solve', payload: { id: SV_ID, solution: t.value, link: $('svLink').value } }, '*'); } catch (e) {}
+    };
+  }
   function crSection() {
     if (!CR || CR.error) return '';
+    var FP = CR.findPoints || 1;
     var C = CR, mon = new Date(C.month + '-01T00:00:00+08:00').toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
-    var html = '<details class="card" id="crBox" style="margin-top:14px"' + (CR_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Content improvements: suggest one, earn points</summary>' +
-      '<div class="sub" style="margin-top:6px">Spotted something to improve in a lesson, BDIY or IMCC page, from a typo to a better explanation? Suggest it here. Kian decides within ' + C.replyDays + ' days. Points only when he accepts it. The first suggestion wins; a repeat of one already sent gets 0. Typos count for up to ' + C.typoCap + ' points a month. These points are separate from your rank and %.</div>' +
-      '<div style="margin-top:8px">' + (C.types || []).map(function (t) { return '<div class="item"><span>' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pt' + (t.points > 1 ? 's' : '') + '</span></div>'; }).join('') + '</div>';
+    var html = '<details class="card" id="crBox" style="margin-top:14px"' + (CR_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Content improvements: find it, solve it, earn points</summary>' +
+      '<div class="focus" style="margin-top:8px"><div style="font-weight:700">Seeing a problem is the start. Solving it is the job.</div><div class="sub" style="margin-top:4px">Report a problem: <b>' + FP + ' point</b>. Solve it: <b>the points below</b>. The solving points go to the person who writes the fix, whoever reported it. So you can solve your own report, or take someone else\'s.</div></div>' +
+      '<div class="sub" style="margin-top:8px">A fix = the exact new text, code, step or photo that can be pasted into the page. Kian decides within ' + C.replyDays + ' days. Points only when he accepts. The first report wins; a repeat gets 0. A typo is 1 point in total, up to ' + C.typoCap + ' a month. These points are for the monthly list. In your score, each accepted fix adds 2 points, at most 4 a month.</div>' +
+      '<div style="margin-top:8px">' + (C.types || []).filter(function (t) { return t.key !== 'typo'; }).map(function (t) { return '<div class="item"><span>Solve: ' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>'; }).join('') + '</div>' + crOpenList();
     html += '<div style="margin-top:12px"><b>' + esc(mon) + '</b>' + (C.board && C.board.length ? C.board.map(function (b, i) {
-      return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + b.accepted + ' accepted' + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
-    }).join('') : '<div class="sub">No accepted suggestions yet this month. Be the first.</div>') + '</div>';
+      return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + (b.solved == null ? b.accepted + ' accepted' : b.found + ' found · ' + b.solved + ' solved') + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
+    }).join('') : '<div class="sub">Nothing accepted yet this month. Be the first to solve one.</div>') + '</div>';
     if (C.lastMonth && C.lastMonth.length) html += '<div class="sub" style="margin-top:6px">Last month\'s top: ' + esc(C.lastMonth[0].name) + ' (' + C.lastMonth[0].points + ' pts)</div>';
     if (CR_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CR_MSG) + '</div>';
     if (!CR_FORM) html += '<button class="btn" id="crNew">Suggest an improvement</button>';
@@ -548,21 +596,30 @@
         '<label class="sub" style="display:block;margin-top:8px">Other page, if not in the list<input data-r="other" maxlength="160" style="width:100%;' + SEL + '"></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What kind<select data-r="type" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + ' (' + t.points + ')</option>'; }).join('') + '</select></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What to improve, and where on the page (step, picture, quiz question)<textarea data-r="what" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">Your suggested fix (optional)<textarea data-r="fix" rows="2" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step. Write it and you are the solver. Leave it empty and anyone can solve it.<textarea data-r="fix" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">Screenshot link (optional: Google Drive or Lark link)<input data-r="link" maxlength="500" style="width:100%;' + SEL + '"></label>' +
         '<button class="btn" id="crSend">Send suggestion</button> <button class="btn ghost" id="crCancel">Cancel</button></div>';
     }
     var mineC = (C.mine || []).filter(function (r) { return r.type !== 'measure'; });
     if (mineC.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer"><b>My suggestions (' + mineC.length + ')</b></summary>' + mineC.map(function (r) {
       return '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><div class="item"><span>' + esc(r.page) + ' <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n">' + (r.points ? r.points + ' pts' : '') + '</span></div>' +
-        '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + '</div></div>';
+        '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + (r.solutionStatus === 'accepted' ? ' · Solved by ' + esc(r.solver) : r.pending ? ' · Fix by ' + esc(r.solver) + ', waiting for Kian' : r.open ? ' · Not solved yet' : '') + (r.fixNote ? ' · Kian on the fix: ' + esc(r.fixNote) : '') + '</div></div>';
     }).join('') + '</details>';
     if (C.recentFixes && C.recentFixes.length) html += '<details style="margin-top:8px"><summary style="cursor:pointer"><b>Recently fixed, thanks to you</b></summary>' + C.recentFixes.map(function (r) {
-      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· thanks to ' + esc(r.reporter) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>';
+      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.solver ? 'solved by ' + esc(r.solver) + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
+        (C.isReviewer && r.solutionStatus === 'accepted' ? '<div class="crFix" data-id="' + esc(r.id) + '" style="margin:4px 0 8px"><input data-k="note" maxlength="500" placeholder="Problem came back? Say what happened" style="width:100%;' + SEL + '"><button class="tab" data-d="reopen" style="margin-top:4px">Problem came back: reopen</button></div>' : '');
     }).join('') + '</details>';
     if (C.isReviewer) {
       var k = C.kpis || {};
       html += '<div class="card" style="margin-top:12px"><b>Review (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted this month · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
+      if (C.fixQueue && C.fixQueue.length) html += '<div style="margin-top:10px"><b>Fixes waiting for you (' + C.fixQueue.length + ')</b>' + C.fixQueue.map(function (r) {
+        var pts = crType(r.finalType || r.type).points;
+        return '<div class="crFix" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n">' + pts + ' pts</span></div>' +
+          '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Problem: ' + esc(r.what) + '</div><div style="margin-top:4px;white-space:pre-wrap"><b>Fix by ' + esc(r.solver) + ':</b> ' + esc(r.solution) + '</div>' +
+          (r.solutionLink ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.solutionLink) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the link</a></div>' : '') +
+          '<label class="sub" style="display:block;margin-top:6px">Note to the solver (needed when you send it back)<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab on" data-d="accept">Accept the fix: ' + pts + ' pts to ' + esc(r.solver) + '</button><button class="tab" data-d="back">Not good enough: open again</button></div></div>';
+      }).join('') + '</div>';
       var opts = function (sel) { return (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === sel ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ')</option>'; }).join(''); };
       (C.queue || []).forEach(function (r) {
         var ch = r.type === 'measure';
@@ -618,7 +675,7 @@
     };
   }
   function wireCr() {
-    wireCh();
+    wireCh(); wireSv();
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
       b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -646,8 +703,9 @@
       else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
       return;
     }
-    if (d.ok) { CR_FORM = false; CR_MSG = 'Saved. Refreshing…'; }
-    else CR_MSG = d.error || 'Could not save.';
+    if (d.ok && SV_ID && d.id === SV_ID) return;                 // the claim went through: the fix form stays open
+    if (d.ok) { CR_FORM = false; if (SV_ID) { SV_ID = ''; SV_TEXT = ''; SV_LINK = ''; } CR_MSG = 'Saved. Refreshing…'; }
+    else { if (SV_ID && /taken|no longer open/i.test(d.error || '')) SV_ID = ''; CR_MSG = d.error || 'Could not save.'; }
     CR_OPEN = true; render();
   }
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
@@ -1046,7 +1104,7 @@
     var well = [], full = function (k, t) { var x = it(k); if (x.total >= 3 && x.done === x.total) well.push(t); };
     if (C.good) well.push(C.good + ' good comment' + S(C.good) + ' that parents can really use');
     full('sessionNote', 'Every class logged with a comment'); full('notStuck', (mine ? 'None of your students are stuck' : 'None of their students are stuck')); full('lessonComment', 'A comment on every finished lesson'); full('videoReviewed', 'Every build video reviewed on time'); full('coachFollowUp', 'All Home Coach follow-ups done');
-    if (r.ideaPoints) well.push((mine ? 'Your' : 'Their') + ' idea made our lessons better');
+    if (r.ideaPoints) well.push((mine ? 'Your' : 'Their') + ' fix made our lessons better');
     if (q && q.count && !C.good) well.push((mine ? 'Your' : 'Their') + ' "' + q.best.charAt(0).toUpperCase() + q.best.slice(1) + '" line is your strongest');
     if (r.sessions) well.push((mine ? 'You' : 'They') + ' taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
     // you against yourself, before any ranking
@@ -1223,9 +1281,9 @@
       var bd = CR.board || [], bi = -1;
       bd.forEach(function (x, i) { if (String(x.name).toLowerCase() === String(nm).toLowerCase()) bi = i; });
       var mb = bi >= 0 ? bd[bi] : null;
-      var help5 = 'Points for your suggestions to lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. These points are for the monthly list. In your rank, each accepted suggestion adds 2 points, at most 4 a month (typo fixes do not count here). No suggestions = nothing lost. Tap Suggest an improvement to send one.';
-      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
-        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Suggest one to earn points', help5);
+      var help5 = 'Report a problem in a lesson, BDIY or IMCC page: 1 point. Solve it (write the fix that Kian accepts): wrong content 3, breaks the build 5, safety 10, improvement 3. The solving points go to the solver, whoever reported it. These points are for the monthly list. In your score, each accepted fix adds 2 points, at most 4 a month. Nothing reported or solved = nothing lost.';
+      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + (mb.solved == null ? mb.accepted + ' accepted' : mb.found + ' found · ' + mb.solved + ' solved'), help5)
+        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Solve one to earn points', help5);
       // a real button in the tile, so trainers can find where to report (21 Dec 2026)
       t5 = t5.replace(/<\/div>\s*$/, '<button class="tab crGo" style="margin-top:8px;width:100%">Suggest an improvement ↓</button></div>');
     }
@@ -1309,7 +1367,7 @@
     if (!r) r = { fullPoints: 54, points: 47, ideaPoints: 2, missingLogs: 0, extraLogs: 0, comments: { good: 9, weakFinal: 0 }, items: { sessionNote: { done: 16 }, notStuck: { done: 8 }, videoReviewed: { done: 2 }, starterReport: { done: 0 }, coachFollowUp: { done: 1 } } };
     var n = function (k) { return (r.items[k] || {}).done || 0; }, C = r.comments || {};
     var rows = [['📝 Class logged with a comment', n('sessionNote'), 1, 'class', 'classes'], ['⭐ Good comment', C.good || 0, 1, 'comment'], ['🚀 Student not stuck, or stuck with a plan', n('notStuck'), 2, 'student'], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1, 'video'],
-      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Idea accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2, 'idea']];
+      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Problem solved: your fix accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2, 'fix', 'fixes']];
     if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1, 'log']);
     if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1, 'comment']);
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1, 'student']);
