@@ -313,6 +313,7 @@
   </details></div>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
+  <button type="button" class="btn ghost" id="backTabs">↑ Back to tabs</button>
 </div>
 <div class="toast" id="toast">Copied</div>
 
@@ -1810,5 +1811,16 @@
 })();
 </script>
 <script src="comment-coach.js?v=20261219b"></script>
+<script>
+/* Back to tabs (Kian, 28 Dec 2026). In Wix the whole site page scrolls, not this frame, so the tab bar cannot stick:
+   scrollIntoView also moves the outer page. The button shows only when the open tab is long. */
+(function(){
+  var b=document.getElementById('backTabs'), t=document.getElementById('pageTabs');
+  b.onclick=function(){ t.scrollIntoView({block:'start'}); var on=t.querySelector('[aria-selected="true"]'); if(on) on.focus({preventScroll:true}); };
+  function fit(){ b.style.visibility=t.offsetHeight&&b.offsetTop-t.offsetTop>700?'visible':'hidden'; }   /* hidden keeps its space: no jumping */
+  if(window.ResizeObserver) new ResizeObserver(fit).observe(document.body);
+  fit();
+})();
+</script>
 </body>
 </html>
