@@ -137,6 +137,26 @@
   .hero .k { font-size: 14px; font-weight: 700; } .hero .n { font: 700 46px/1.05 'JetBrains Mono', monospace; color: var(--teal); } .hero .n small { font: 700 18px 'DM Sans', sans-serif; }
   .hero .r { text-align: right; font-size: 14px; } .hero .r b { display: block; font: 700 26px/1.2 'JetBrains Mono', monospace; }
   .hero { flex-wrap: wrap; } .aim { flex-basis: 100%; font-size: 14px; }
+  /* Autobotic Problem-Solving Level (Kian, 27 Dec 2026): hero text, thick font */
+  .ms { border: 2px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; background: var(--panel2); }
+  .ms .msK { font: 800 15px/1.25 'Sora', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+  .ms .msN { font: 800 58px/1 'Sora', sans-serif; letter-spacing: -.02em; margin-top: 8px; }
+  .ms .msM { font: 800 20px/1.25 'Sora', sans-serif; margin-top: 4px; }
+  .ms .msT { font: 700 15px 'DM Sans', sans-serif; margin-top: 10px; }
+  .msBar { display: flex; gap: 4px; margin-top: 12px; } .msBar i { flex: 1; height: 14px; border-radius: 4px; background: var(--line); position: relative; }
+  .msBar i.flr::after { content: 'Target'; position: absolute; left: 0; top: 18px; font: 700 12px 'DM Sans', sans-serif; color: var(--teal); font-style: normal; white-space: nowrap; }
+  .msBar i.flr { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .msBar i.B1 { background: #FF6B7A; } .msBar i.B2 { background: #FF9F43; } .msBar i.B3 { background: #F5C542; } .msBar i.B4 { background: #00C9A7; } .msBar i.B5 { background: #5AA9FF; } .msBar i.B6 { background: #B58CFF; }
+  .msNums { display: flex; gap: 4px; margin-top: 22px; } .msNums span { flex: 1; text-align: center; font: 700 12px 'JetBrains Mono', monospace; color: var(--muted); }
+  .msA { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); } .msA:first-of-type { margin-top: 12px; }
+  .msA .lv { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 800 24px 'Sora', sans-serif; color: var(--navy); }
+  .msA b { font: 800 16px 'Sora', sans-serif; }
+  /* one colour for each level: 1 red, 2 orange, 3 yellow, 4 teal (the floor), 5 blue, 6 purple */
+  .L1 { color: #FF6B7A; } .L2 { color: #FF9F43; } .L3 { color: #F5C542; } .L4 { color: #00C9A7; } .L5 { color: #5AA9FF; } .L6 { color: #B58CFF; }
+  .B1 { background: #FF6B7A; } .B2 { background: #FF9F43; } .B3 { background: #F5C542; } .B4 { background: #00C9A7; } .B5 { background: #5AA9FF; } .B6 { background: #B58CFF; } .B0 { background: var(--grey); color: var(--text) !important; }
+  .lvChip { display: inline-block; padding: 2px 9px; border-radius: 99px; font: 800 13px 'Sora', sans-serif; color: var(--navy); white-space: nowrap; margin-right: 6px; }
+  .msKey { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .msTbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; } .msTbl td, .msTbl th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; } .msTbl td:first-child { font: 800 18px 'Sora', sans-serif; }
   .aim .track { position: relative; height: 12px; border-radius: 99px; background: var(--panel2); margin: 6px 0 4px; } .aim .track i { display: block; height: 100%; border-radius: 99px; background: var(--teal); } .aim.Growing .track i { background: var(--good); }
   .aim .track u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--text); border-radius: 2px; } .aim .ends { display: flex; justify-content: space-between; color: var(--muted); } .aim .say { margin-top: 6px; }
   .c-Growing { color: var(--good); background: rgba(245,197,66,.15); } .c-Good { color: var(--ex); background: rgba(0,201,167,.15); } .c-Excellent { color: var(--navy); background: var(--ex); }
@@ -185,7 +205,7 @@
       <li><b>Good comment</b> (6/8 or more): 1 more point, so 2 in total.</li>
       <li><b>Student not stuck:</b> 2 points for each student you teach. A student is stuck after 3 classes with you on the same lesson, 6 on the same BDIY or IMCC build, or 10 on the same project. <b>A student who needs more time is fine:</b> write a short stuck plan (what you will try next) and tell the parent within 7 days, and you keep the 2 points. Never rush a student to the next lesson. Only the classes you taught count, so taking over a student who was already stuck costs you nothing.</li>
       <li><b>Build video reviewed in 7 days:</b> 1 point. <b>Starter report in 48 hours:</b> 2 points. <b>Home Coach interview and parent meeting:</b> 2 points.</li>
-      <li><b>Accepted improvement:</b> 2 points, at most 4 a month. Typo fixes do not count here.</li>
+      <li><b>Problem solved</b> (your fix to a lesson page was accepted): 2 points, at most 4 a month. Reporting alone and typo fixes do not count here.</li>
     </ul>
     <p><b>What takes a point away:</b></p>
     <ul>
@@ -240,6 +260,10 @@
     <div class="ptRow"><span>✍️ Comment on every finished lesson, and help students finish the quiz, by Wednesday.</span></div>
     <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and score.</p>
     <p class="sub"><b>Still testing:</b> a number looks wrong or unfair? Tap Challenge a measure. We tell you before anything new counts.</p>
+  </details>
+  <details class="guide" id="msGuide">
+    <summary>Autobotic Problem-Solving Level: the 6 levels</summary>
+    <div id="msGuideBody" class="sub">Loading…</div>
   </details>
 
   <h2 style="margin-top:32px">Team ranking</h2>
@@ -322,7 +346,7 @@
     return rows.map(function (r) {
       var me = DATA.me && r.email === DATA.me;
       return '<div class="fold' + (me ? ' me' : '') + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' +
-        (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
+        (r.partTime ? 'part-time · ' : '') + (r.building ? 'building up: ' + r.building.have + ' of ' + r.building.need + ' classes' : r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es') + (r.window ? ' in ' + r.window + ' weeks' : '')) + '</span></span>' + msChip(r) + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
       '<div class="sub" style="margin-top:8px">Scores here count only the students of this centre. To open a trainer\'s full card, choose All centres.</div>';
   }
 
@@ -379,7 +403,8 @@
   var RW_ID = '', RW_TEXT = '', RW_MSG = '', RW_OPEN = false, RW_LAST = '';
   function rwBox(w) {
     var by = new Date(w.until - 1).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short' });
-    if (RW_ID !== w.sessionId) return '<div class="sub" style="margin-top:2px"><button class="tab rwGo" data-id="' + esc(w.sessionId) + '" style="padding:6px 12px">Rewrite</button> until ' + esc(by) + '</div>';
+    if (RW_ID !== w.sessionId) return '<div class="sub" style="margin-top:2px"><button class="tab rwGo" data-id="' + esc(w.sessionId) + '" style="padding:6px 12px">Rewrite</button> until ' + esc(by) + '</div>' +
+      (CR && CR.measures && w.total != null ? '<div style="margin-top:6px"><button class="tab dgGo" data-s="' + esc(w.student) + '" data-d="' + esc(w.date) + '" data-g="' + esc(w.total) + '" style="padding:6px 12px">I disagree with this grade</button></div>' : '');
     return '<textarea id="rwText" data-comment-coach maxlength="1500" rows="7" style="width:100%;margin-top:6px;' + SEL + '">' + esc(RW_TEXT) + '</textarea>' +
       '<div style="display:flex;gap:8px;margin-top:6px"><button class="tab on" id="rwSave" data-id="' + esc(w.sessionId) + '">Save</button><button class="tab" id="rwCancel">Cancel</button></div>' +
       '<div class="sub" id="rwMsg">Write only what you remember or can check. ' + esc(RW_MSG) + '</div>';
@@ -530,15 +555,63 @@
   var CR_STATUS = { 'new': 'Waiting for Kian', accepted: 'Accepted', fixed: 'Fixed', duplicate: 'Duplicate (0 pts)', not_issue: 'Not an issue (0 pts)' };
   function crType(k) { return ((CR && CR.types) || []).filter(function (t) { return t.key === k; })[0] || { label: k, points: 0 }; }
   function crDate(t) { return t ? new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''; }
+  /* Open reports that anyone can solve (Kian, 27 Dec 2026): the solver gets the points. */
+  var SV_ID = '', SV_TEXT = '', SV_LINK = '';
+  function crOpenList() {
+    var L = (CR && CR.openList) || []; if (!CR || !CR.openList) return '';
+    var head = '<div style="margin-top:12px"><b>Waiting for a solver (' + L.length + ')</b><div class="sub">Oldest first. Everyone can see who took what.</div>';
+    if (!L.length) return head + '<div class="sub" style="margin-top:6px">✓ Nothing is waiting. Every reported problem has a solver.</div></div>';
+    return head + L.map(function (r) {
+      var t = crType(r.finalType || r.type), st, act = '';
+      if (r.pending) st = '⏳ Fix sent by ' + esc(r.heldByMe ? 'you' : r.heldBy) + ', waiting for Kian';
+      else if (r.held) st = (r.heldByMe ? '✋ You took this' : '✋ Taken by ' + esc(r.heldBy)) + (r.heldUntil ? ', until ' + crDate(r.heldUntil) : '');
+      else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : 'Open for ' + (r.daysOpen || 0) + ' day' + (r.daysOpen === 1 ? '' : 's');
+      if (SV_ID === r.id) act = '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step that can be pasted in<textarea id="svText" rows="4" maxlength="1500" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SV_TEXT) + '</textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Link to a photo or file (optional)<input id="svLink" maxlength="500" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Later</button></div><div class="sub" id="svMsg" style="margin-top:6px">It is yours for ' + (CR.claimDays || 7) + ' days. Not sent by then? It opens for others again.</div>';
+      else if (!r.pending && (!r.held || r.heldByMe)) act = '<button class="tab on svGo" data-id="' + esc(r.id) + '" data-held="' + (r.heldByMe ? 1 : 0) + '" style="margin-top:8px;width:100%">' + (r.heldByMe ? 'Write my fix' : 'I\'ll solve this (' + t.points + ' pts)') + '</button>';
+      return '<div class="svRow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(t.label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>' +
+        '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
+        (r.solutionStatus === 'back' || r.solutionStatus === 'reopened' ? '<div class="sub" style="margin-top:4px">' + (r.solutionStatus === 'back' ? 'An earlier fix was not good enough' : 'The problem came back after an earlier fix') + (r.fixNote ? ': ' + esc(r.fixNote) : '') + '.</div>' : '') +
+        '<div class="sub" style="margin-top:4px">' + st + '</div>' + act + '</div>';
+    }).join('') + '</div>';
+  }
+  function wireSv() {
+    Array.prototype.forEach.call(document.querySelectorAll('.svGo'), function (b) {
+      b.onclick = function () {
+        SV_ID = b.getAttribute('data-id'); SV_TEXT = ''; SV_LINK = ''; CR_OPEN = true;
+        if (b.getAttribute('data-held') !== '1') { try { parent.postMessage({ source: 'cr-claim', payload: { id: SV_ID } }, '*'); } catch (e) {} }
+        render();
+      };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.crFix [data-d]'), function (b) {
+      b.onclick = function () {
+        var box = b.closest('.crFix'), n = box.querySelector('[data-k="note"]'), d = b.getAttribute('data-d');
+        if (d !== 'accept' && !(n && n.value.trim())) { if (n) { n.focus(); n.placeholder = 'Write a short reason first'; } return; }
+        b.disabled = true; b.textContent = 'Saving…';
+        try { parent.postMessage({ source: 'cr-fix-review', payload: { id: box.getAttribute('data-id'), decision: d, note: n ? n.value : '' } }, '*'); } catch (e) {}
+      };
+    });
+    var t = $('svText'); if (!t) return;
+    t.oninput = function () { SV_TEXT = t.value; }; $('svLink').oninput = function () { SV_LINK = this.value; };
+    $('svCancel').onclick = function () { SV_ID = ''; render(); };
+    $('svSend').onclick = function () {
+      if (t.value.trim().length < (CR.solutionMin || 30)) { $('svMsg').textContent = 'Write the exact fix: the new text, code or step that can be pasted in.'; return; }
+      this.disabled = true; this.textContent = 'Sending…';
+      try { parent.postMessage({ source: 'cr-solve', payload: { id: SV_ID, solution: t.value, link: $('svLink').value } }, '*'); } catch (e) {}
+    };
+  }
   function crSection() {
     if (!CR || CR.error) return '';
+    var FP = CR.findPoints || 1;
     var C = CR, mon = new Date(C.month + '-01T00:00:00+08:00').toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
-    var html = '<details class="card" id="crBox" style="margin-top:14px"' + (CR_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Content improvements: suggest one, earn points</summary>' +
-      '<div class="sub" style="margin-top:6px">Spotted something to improve in a lesson, BDIY or IMCC page, from a typo to a better explanation? Suggest it here. Kian decides within ' + C.replyDays + ' days. Points only when he accepts it. The first suggestion wins; a repeat of one already sent gets 0. Typos count for up to ' + C.typoCap + ' points a month. These points are separate from your rank and %.</div>' +
-      '<div style="margin-top:8px">' + (C.types || []).map(function (t) { return '<div class="item"><span>' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pt' + (t.points > 1 ? 's' : '') + '</span></div>'; }).join('') + '</div>';
+    var html = '<details class="card" id="crBox" style="margin-top:14px"' + (CR_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Content improvements: find it, solve it, earn points</summary>' +
+      '<div class="focus" style="margin-top:8px"><div style="font-weight:700">Seeing a problem is the start. Solving it is the job.</div><div class="sub" style="margin-top:4px">Report a problem: <b>' + FP + ' point</b>. Solve it: <b>the points below</b>. The solving points go to the person who writes the fix, whoever reported it. So you can solve your own report, or take someone else\'s.</div></div>' +
+      '<div class="sub" style="margin-top:8px">A fix = the exact new text, code, step or photo that can be pasted into the page. Kian decides within ' + C.replyDays + ' days. Points only when he accepts. The first report wins; a repeat gets 0. A typo is 1 point in total, up to ' + C.typoCap + ' a month. These points are for the monthly list. In your score, each accepted fix adds 2 points, at most 4 a month.</div>' +
+      '<div style="margin-top:8px">' + (C.types || []).filter(function (t) { return t.key !== 'typo'; }).map(function (t) { return '<div class="item"><span>Solve: ' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>'; }).join('') + '</div>' + crOpenList();
     html += '<div style="margin-top:12px"><b>' + esc(mon) + '</b>' + (C.board && C.board.length ? C.board.map(function (b, i) {
-      return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + b.accepted + ' accepted' + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
-    }).join('') : '<div class="sub">No accepted suggestions yet this month. Be the first.</div>') + '</div>';
+      return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + (b.solved == null ? b.accepted + ' accepted' : b.found + ' found · ' + b.solved + ' solved') + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
+    }).join('') : '<div class="sub">Nothing accepted yet this month. Be the first to solve one.</div>') + '</div>';
     if (C.lastMonth && C.lastMonth.length) html += '<div class="sub" style="margin-top:6px">Last month\'s top: ' + esc(C.lastMonth[0].name) + ' (' + C.lastMonth[0].points + ' pts)</div>';
     if (CR_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CR_MSG) + '</div>';
     if (!CR_FORM) html += '<button class="btn" id="crNew">Suggest an improvement</button>';
@@ -548,21 +621,30 @@
         '<label class="sub" style="display:block;margin-top:8px">Other page, if not in the list<input data-r="other" maxlength="160" style="width:100%;' + SEL + '"></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What kind<select data-r="type" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + ' (' + t.points + ')</option>'; }).join('') + '</select></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What to improve, and where on the page (step, picture, quiz question)<textarea data-r="what" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">Your suggested fix (optional)<textarea data-r="fix" rows="2" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step. Write it and you are the solver. Leave it empty and anyone can solve it.<textarea data-r="fix" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">Screenshot link (optional: Google Drive or Lark link)<input data-r="link" maxlength="500" style="width:100%;' + SEL + '"></label>' +
         '<button class="btn" id="crSend">Send suggestion</button> <button class="btn ghost" id="crCancel">Cancel</button></div>';
     }
     var mineC = (C.mine || []).filter(function (r) { return r.type !== 'measure'; });
     if (mineC.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer"><b>My suggestions (' + mineC.length + ')</b></summary>' + mineC.map(function (r) {
       return '<div style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><div class="item"><span>' + esc(r.page) + ' <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n">' + (r.points ? r.points + ' pts' : '') + '</span></div>' +
-        '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + '</div></div>';
+        '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + (r.solutionStatus === 'accepted' ? ' · Solved by ' + esc(r.solver) : r.pending ? ' · Fix by ' + esc(r.solver) + ', waiting for Kian' : r.open ? ' · Not solved yet' : '') + (r.fixNote ? ' · Kian on the fix: ' + esc(r.fixNote) : '') + '</div></div>';
     }).join('') + '</details>';
     if (C.recentFixes && C.recentFixes.length) html += '<details style="margin-top:8px"><summary style="cursor:pointer"><b>Recently fixed, thanks to you</b></summary>' + C.recentFixes.map(function (r) {
-      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· thanks to ' + esc(r.reporter) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>';
+      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.solver ? 'solved by ' + esc(r.solver) + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
+        (C.isReviewer && r.solutionStatus === 'accepted' ? '<div class="crFix" data-id="' + esc(r.id) + '" style="margin:4px 0 8px"><input data-k="note" maxlength="500" placeholder="Problem came back? Say what happened" style="width:100%;' + SEL + '"><button class="tab" data-d="reopen" style="margin-top:4px">Problem came back: reopen</button></div>' : '');
     }).join('') + '</details>';
     if (C.isReviewer) {
       var k = C.kpis || {};
       html += '<div class="card" style="margin-top:12px"><b>Review (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted this month · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
+      if (C.fixQueue && C.fixQueue.length) html += '<div style="margin-top:10px"><b>Fixes waiting for you (' + C.fixQueue.length + ')</b>' + C.fixQueue.map(function (r) {
+        var pts = crType(r.finalType || r.type).points;
+        return '<div class="crFix" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n">' + pts + ' pts</span></div>' +
+          '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Problem: ' + esc(r.what) + '</div><div style="margin-top:4px;white-space:pre-wrap"><b>Fix by ' + esc(r.solver) + ':</b> ' + esc(r.solution) + '</div>' +
+          (r.solutionLink ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.solutionLink) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the link</a></div>' : '') +
+          '<label class="sub" style="display:block;margin-top:6px">Note to the solver (needed when you send it back)<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab on" data-d="accept">Accept the fix: ' + pts + ' pts to ' + esc(r.solver) + '</button><button class="tab" data-d="back">Not good enough: open again</button></div></div>';
+      }).join('') + '</div>';
       var opts = function (sel) { return (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === sel ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ')</option>'; }).join(''); };
       (C.queue || []).forEach(function (r) {
         var ch = r.type === 'measure';
@@ -584,17 +666,17 @@
   }
   /* ---- Challenge a measure (Kian, 26 Dec 2026): sits right under the ranking, so it is easy to find.
      Needs C.measures from the backend; without it (older Wix code) nothing is shown. ---- */
-  var CH_FORM = false, CH_MSG = '', CH_LAST = false;
+  var CH_FORM = false, CH_MSG = '', CH_LAST = false, CH_PRE = null;
   var CH_STATUS = { 'new': 'Sent. Kian replies within 7 days.', accepted: 'Accepted: it will change', fixed: 'Changed', not_issue: 'Stays as it is', duplicate: 'Already raised by someone' };
   function chSection() {
     if (!CR || CR.error || !CR.measures) return '';
     var F = 'style="width:100%;' + SEL + '"', L = '<label class="sub" style="display:block;margin-top:8px">';
     var mine = (CR.mine || []).filter(function (r) { return r.type === 'measure'; });
-    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. This page shows it only to you and Kian, and it never lowers your score.</div>';
+    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. This page shows it only to you and Kian, and it never lowers your score. Think a comment grade is wrong? Tap "I disagree with this grade" under that comment: the grade is checked again, up to 3 a week.</div>';
     if (CH_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CH_MSG) + '</div>';
     if (!CH_FORM) html += '<button class="btn ghost" id="chNew">Challenge a measure</button>';
-    else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
-      L + '2. What is wrong with it?<textarea data-h="what" rows="3" maxlength="1500" ' + F + '></textarea></label>' +
+    else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option' + (CH_PRE && CH_PRE.page === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+      L + '2. What is wrong with it?<textarea data-h="what" rows="3" maxlength="1500" ' + F + '>' + esc(CH_PRE ? CH_PRE.what : '') + '</textarea></label>' +
       L + '3. Your proof: a screenshot or link (Google Drive or Lark)<input data-h="link" maxlength="500" placeholder="https://" ' + F + '></label>' +
       L + '4. What would be better? (optional)<textarea data-h="fix" rows="2" maxlength="1500" ' + F + '></textarea></label>' +
       '<button class="btn" id="chSend">Send to Kian</button> <button class="btn ghost" id="chCancel">Cancel</button></div>';
@@ -605,7 +687,15 @@
     return html + '</div>';
   }
   function wireCh() {
-    if ($('chNew')) $('chNew').onclick = function () { CH_FORM = true; CH_MSG = ''; render(); };
+    if ($('chNew')) $('chNew').onclick = function () { CH_FORM = true; CH_MSG = ''; CH_PRE = null; render(); };
+    // "I disagree with this grade" (27 Dec 2026): opens the challenge form, already filled in for that comment. At most 3 a week.
+    Array.prototype.forEach.call(document.querySelectorAll('.dgGo'), function (b) {
+      b.onclick = function () {
+        var m = (CR.measures || []).filter(function (x) { return /^Lesson comment grade/.test(x); })[0] || '';
+        CH_PRE = { page: m, what: 'Comment for ' + b.getAttribute('data-s') + ', class on ' + b.getAttribute('data-d') + ', graded ' + b.getAttribute('data-g') + ' of 8. I disagree because: ' };
+        CH_FORM = true; CH_MSG = ''; render(); var x = $('chBox'); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+      };
+    });
     if ($('chCancel')) $('chCancel').onclick = function () { CH_FORM = false; CH_MSG = ''; render(); };
     if ($('chSend')) $('chSend').onclick = function () {
       var v = { type: 'measure' }, miss = '';
@@ -618,7 +708,7 @@
     };
   }
   function wireCr() {
-    wireCh();
+    wireCh(); wireSv();
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
       b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
@@ -646,8 +736,9 @@
       else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
       return;
     }
-    if (d.ok) { CR_FORM = false; CR_MSG = 'Saved. Refreshing…'; }
-    else CR_MSG = d.error || 'Could not save.';
+    if (d.ok && SV_ID && d.id === SV_ID) return;                 // the claim went through: the fix form stays open
+    if (d.ok) { CR_FORM = false; if (SV_ID) { SV_ID = ''; SV_TEXT = ''; SV_LINK = ''; } CR_MSG = 'Saved. Refreshing…'; }
+    else { if (SV_ID && /taken|no longer open/i.test(d.error || '')) SV_ID = ''; CR_MSG = d.error || 'Could not save.'; }
     CR_OPEN = true; render();
   }
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
@@ -966,7 +1057,7 @@
   var COACH = {
     did: { t: 'Say exactly what the child did', why: 'Parents want to see their own child, not a general class report.', how: ['Name the project and the part the child finished.', 'Write one thing only this child did.'], ex: 'Did: Aiden wired the ultrasonic sensor and made his robot stop at 15 cm.' },
     stuck: { t: 'Write where the child got stuck, and how they got past it', why: 'It shows parents real learning, and helps the next trainer.', how: ['Before class ends, ask: "What was the hardest part?"', 'Write the exact mistake, then what fixed it.', 'Nothing hard? Write a stretch task instead.'], ex: 'Stuck: the robot turned left only. She found the two motor plugs were swapped and changed them.' },
-    next: { t: 'Give one next step that can be checked', why: 'The next trainer can start straight away, and parents see a plan.', how: ['Write one action, not "practise more".', 'Add a number or a result someone can check.'], ex: 'Next: make the robot follow the line for one full lap without touching it.' },
+    next: { t: 'Give one next step that can be checked', why: 'The next trainer can start straight away, and parents see a plan.', how: ['Write one action, not "practise more".', 'Add a number or a result someone can check.', 'The child needed your help today? Write what will be different next time, so they need less. Keep it to one short action, not the whole answer.'], ex: 'Next: redo the left turn at speed 120. I show the first one, he does the second alone.' },
     help: { t: 'Write how much help the child needed', why: 'It shows the child growing from "with help" to "alone".', how: ['Choose one: alone, with hints, or with trainer help.', 'Say which part you helped with.', 'In class, try a question before you give the answer.'], ex: 'Help: with hints. I asked "what does the sensor see?" and he fixed the number himself.' },
     sessionNote: { t: 'Write a comment for every class', why: 'A class without a comment gives parents nothing to read.', how: ['Write it in the last 5 minutes, while you remember.', 'Four short lines are enough: Did, Stuck, Next, Help.'], ex: '' },
     missingLog: { t: 'Log every student who came', why: 'Without a log, your work is not credited to you.', how: ['At the end of class, compare your students with the Wix check-in list.', 'Someone missing? Ask Kian or the head facilitator to log it for that date.'], ex: '' },
@@ -990,13 +1081,14 @@
   var MEAN = { Excellent: '⭐ Excellent', 'On track': '✅ On track', Growing: '🌱 Growing' }, BCLS = { Excellent: 'Excellent', 'On track': 'Good', Growing: 'Growing' };
   // ONE score, as a % (Kian, 27 Dec 2026, from the trainers). Works before the Wix code is published too.
   function norm(r) {
-    if (!r || r.unassigned || r.pct !== undefined) return r;
+    if (!r || r.unassigned || r.pct !== undefined || r.building) return r;
     r.pct = r.tooFew || !r.fullPoints ? null : Math.max(0, Math.min(100, Math.round(100 * r.points / r.fullPoints)));
     r.band = r.pct == null ? '' : r.pct >= 90 ? 'Excellent' : r.pct >= 80 ? 'On track' : 'Growing';
     r.toNext = r.pct == null || r.pct >= 90 ? 0 : Math.max(1, Math.ceil(((r.pct >= 80 ? 90 : 80) - .5) * r.fullPoints / 100 - 1e-9) - r.points);
     return r;
   }
   function pctTxt(r) { return r.pct == null ? '–' : r.pct + '<small>%</small>'; }
+  function msChip(r) { var m = DATA.mindset && DATA.mindset.by ? DATA.mindset.by[r.name] : null; return m && m.lowest != null ? '<span class="lvChip B' + m.lowest + '" title="Autobotic Problem-Solving Level">L' + m.lowest + '</span>' : ''; }
   function levelChip(r) { return r.band ? '<span class="chip c-' + BCLS[r.band] + '">' + MEAN[r.band] + '</span>' : ''; }
   function aim(r, mine) {
     if (r.pct == null) return '';
@@ -1046,7 +1138,7 @@
     var well = [], full = function (k, t) { var x = it(k); if (x.total >= 3 && x.done === x.total) well.push(t); };
     if (C.good) well.push(C.good + ' good comment' + S(C.good) + ' that parents can really use');
     full('sessionNote', 'Every class logged with a comment'); full('notStuck', (mine ? 'None of your students are stuck' : 'None of their students are stuck')); full('lessonComment', 'A comment on every finished lesson'); full('videoReviewed', 'Every build video reviewed on time'); full('coachFollowUp', 'All Home Coach follow-ups done');
-    if (r.ideaPoints) well.push((mine ? 'Your' : 'Their') + ' idea made our lessons better');
+    if (r.ideaPoints) well.push((mine ? 'Your' : 'Their') + ' fix made our lessons better');
     if (q && q.count && !C.good) well.push((mine ? 'Your' : 'Their') + ' "' + q.best.charAt(0).toUpperCase() + q.best.slice(1) + '" line is your strongest');
     if (r.sessions) well.push((mine ? 'You' : 'They') + ' taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
     // you against yourself, before any ranking
@@ -1059,8 +1151,8 @@
     var wellHtml = '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('');
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
       (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
-        '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) +
-        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
+        '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) + mindsetBox(r, true) +
+        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked. ' + (r.building ? 'You have ' + r.building.have + ' classes in the last ' + (r.window || 8) + ' weeks. Your score shows from ' + r.building.need + ' classes, so one class cannot swing it. Your points still count.' : 'Your score covers the last ' + (r.window || 8) + ' weeks, so one class cannot swing it.') + '</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
       (mine ? '' : wellHtml) +
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'Do this next') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<details class="more"><summary>Show me how</summary><div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
@@ -1085,13 +1177,67 @@
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
-    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + stuckBox(r, false) + growthBox(r, false) + traceList(r);
+    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + stuckBox(r, false) + mindsetBox(r, false) + growthBox(r, false) + traceList(r);
     if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">What is still open</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
       (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss" style="margin-top:8px">See each one by name</button>' : '') + '</details>';
     return html + (mine ? '</details>' : '') + '</div>';
   }
   var MINE_MORE = false, SHOW_AWARDS = false;
+  /* Autobotic Problem-Solving Level (Kian, 27 Dec 2026): "easy to be seen", "bold it and make it hero text with thick font".
+     One level per area from the backend (mindsetCore.js). The headline is the lowest area: the mindset file says
+     "below level 4 in any area that matters, you need a plan to move". Never part of the score. */
+  function msOf(r) { var M = DATA.mindset; return M && M.by ? M.by[r.name] : null; }
+  function msMode(n) { var L = ((DATA.mindset || {}).levels || []).filter(function (x) { return x.n === n; })[0]; return L || { mode: '', status: '' }; }
+  function mindsetBox(r, mine) {
+    var m = msOf(r), M = DATA.mindset; if (!m || !M) return '';
+    var fl = M.floor || 4, lv = m.lowest, who = mine ? 'You are' : esc(r.name) + ' is';
+    if (m.publicOnly) return '<div class="ms"><div class="msK">Autobotic Problem-Solving Level</div><div class="msN L' + lv + '" style="font-size:40px">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div><div class="sub" style="margin-top:6px">At or above our target, Level ' + fl + '. Well done.</div></div>';
+    var head = '<div class="msK">Autobotic Problem-Solving Level</div>';
+    if (lv == null) return '<div class="ms" id="' + (mine ? 'msMine' : '') + '">' + head + '<div class="msM" style="color:var(--muted)">No level yet</div><div class="sub" style="margin-top:6px">Not enough classes in the last 4 weeks. Our target for every trainer: <b>Level ' + fl + ' or higher</b>.</div></div>';
+    var gap = fl - lv, tgt = gap > 0 ? '<span class="L' + lv + '">' + gap + ' level' + (gap === 1 ? '' : 's') + ' below our target.</span>' : lv === fl ? '<span class="L4">On target. Next: Level ' + (M.aim || 5) + ', where we aim.</span>' : '<span class="L5">Above target. This is where we aim.</span>';
+    var bar = '<div class="msBar">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= lv ? 'B' + lv : '') + (n === fl ? ' flr' : '') + '"></i>'; }).join('') + '</div><div class="msNums">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
+    var areas = m.areas.map(function (a) {
+      var n = a.level, md = n == null ? '' : msMode(n).mode;
+      return '<div class="msA"><div class="lv B' + (n == null ? 0 : n) + '">' + (n == null ? '–' : n) + '</div><div><b>' + esc(a.label) + '</b>' + (md ? ' <span class="sub">· ' + esc(md) + '</span>' : '') + (a.key === m.focus ? ' <span class="chip c-Growing">Start here</span>' : '') + (a.soft ? ' <span class="sub">· not counted in your level</span>' : '') +
+        '<div class="sub" style="margin-top:2px">' + esc(a.why) + '</div>' + msCoach(a, a.key === m.focus) + '</div></div>';
+    }).join('');
+    return '<div class="ms"' + (mine ? ' id="msMine"' : '') + '>' + head + '<div class="msN L' + lv + '">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div>' +
+      '<div class="msT">Our target: <b>Level ' + fl + ' or higher</b>, in every area. ' + tgt + '</div>' + bar +
+      '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level. Your score shows how much you did. Your level shows how you deal with problems.</div>' + areas +
+      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score. ' + (lv >= fl ? 'Everyone can see your level number, because it is at our target or higher. Only you, Kian and Max see the details.' : 'Only you, Kian and Max see this. A level is shown to everyone once it reaches Level ' + fl + '.') + '</div></div>';
+  }
+  // How to level up: the next level's goal, what to do, and one example (coaching, not only a label)
+  function msCoach(a, open) {
+    var c = a.coach; if (!c || !c.steps) return '';
+    return '<details class="more msUp"' + (open ? ' open' : '') + ' style="margin-top:6px"><summary><span class="lvChip B' + c.to + '" style="margin-right:6px">L' + c.to + '</span>How to reach Level ' + c.to + '</summary>' +
+      '<div style="font-weight:700;margin-top:6px">' + esc(c.goal) + '</div><ul style="margin:6px 0 0;padding-left:20px">' + c.steps.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>'; }).join('') + '</ul>' +
+      '<div class="sub" style="margin-top:8px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(c.ex) + '</div></details>';
+  }
+  function msGuide() {
+    var M = DATA.mindset, b = $('msGuideBody'); if (!b) return; if (!M || !M.levels) { $('msGuide').style.display = 'none'; return; }
+    b.innerHTML = '<div class="focus" style="margin-top:4px"><b>Level ' + M.floor + ' is the floor.</b> It is not a bar for a promotion. It is the least we expect from everyone on this team.</div>' +
+      '<table class="msTbl"><tr><th>Lvl</th><th>What it looks like</th></tr>' + M.levels.map(function (l) { return '<tr><td class="L' + l.n + '">' + l.n + '</td><td><b>' + esc(l.mode) + '</b> <span class="chip" style="background:var(--panel2)"><span class="L' + l.n + '">' + esc(l.status) + '</span></span><br>' + esc(l.looks) + '</td></tr>'; }).join('') + '</table>' +
+      '<p><b>We reward</b> the absence of problems, not just the resolution of them. Prevention is harder to see than firefighting, which is why we look for it on purpose.</p>' +
+      '<p><b>We do not accept</b> Level 3 activity dressed as results: repeated patches on the same problem, busy work that changes nothing for good.</p>' +
+      '<p><b>We expect:</b> if you are below Level ' + M.floor + ' in any area, you need a plan to move. Not eventually. Now.</p>' +
+      '<p><b>Ask yourself before any fix:</b> am I solving this, or just postponing it?</p>' +
+      '<p><b>The colours:</b></p><div class="msKey">' + M.levels.map(function (l) { return '<span class="lvChip B' + l.n + '">L' + l.n + ' ' + esc(l.mode.split(',')[0]) + '</span>'; }).join('') + '</div>' +
+      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons. The big number is your lowest area. Reporting a problem never lowers it.</p>' +
+      '<p><b>Score and level are two different things.</b> Your score shows how much of the work you did. Your level shows how you deal with problems. A trainer can have a high score and still be fixing the same problem every week.</p>' +
+      '<div class="ptH">How to level up, in each area</div>' + (M.areas || []).map(function (ar) { var U = (M.levelUp || {})[ar[0]] || {};
+        return '<details class="more" style="margin-top:6px"><summary>' + esc(ar[1]) + '</summary>' + [2, 3, 4, 5, 6].filter(function (n) { return U[n]; }).map(function (n) { var c = U[n];
+          return '<div style="margin-top:10px"><span class="lvChip B' + n + '">L' + n + '</span><b>' + esc(c.goal) + '</b><ul style="margin:4px 0 0;padding-left:20px">' + c.steps.map(function (x) { return '<li style="margin:3px 0">' + esc(x) + '</li>'; }).join('') + '</ul><div class="sub" style="margin-top:4px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(c.ex) + '</div></div>'; }).join('') + '</details>'; }).join('');
+  }
+  // Managers: every trainer's level in each area, lowest first
+  function mindsetAllBox() {
+    var M = DATA.mindset; if (!M || !M.by) return '';
+    var names = Object.keys(M.by).filter(function (n) { return M.by[n].rated; }).sort(function (a, b) { return M.by[a].lowest - M.by[b].lowest || a.localeCompare(b); }); if (!names.length) return '';
+    var cell = function (a) { return '<td style="text-align:center"><span class="L' + (a.level || 0) + '" style="font:800 18px \'Sora\',sans-serif">' + (a.level == null ? '–' : a.level) + '</span></td>'; };
+    return '<div class="card" id="msAll" style="margin-top:12px"><b>Autobotic Problem-Solving Level, by trainer</b><div class="sub">Only Kian and Max see this table. Target: Level ' + M.floor + ' or higher in every area. Last 4 weeks.</div>' +
+      '<table class="msTbl"><tr><th>Trainer</th><th>Log</th><th>Comments</th><th>Stuck</th><th>Improve</th></tr>' + names.map(function (n) { var m = M.by[n]; return '<tr><td style="font:700 15px \'DM Sans\',sans-serif">' + esc(n) + '</td>' + m.areas.map(cell).join('') + '</tr>'; }).join('') + '</table>' +
+      '<div class="sub" style="margin-top:6px">– means not enough data yet. Use it in the coaching talk: start with the lowest area.</div></div>';
+  }
   /* Stuck plan (Kian, 27 Dec 2026). A student at the limit keeps the trainer's 2 points when the
      trainer writes what they will try next and tells the parent, within 7 days. */
   var SP_KEY = '', SP_TEXT = '', SP_HOW = '', SP_ON = '', SP_MSG = '', MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1223,9 +1369,9 @@
       var bd = CR.board || [], bi = -1;
       bd.forEach(function (x, i) { if (String(x.name).toLowerCase() === String(nm).toLowerCase()) bi = i; });
       var mb = bi >= 0 ? bd[bi] : null;
-      var help5 = 'Points for your suggestions to lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. These points are for the monthly list. In your rank, each accepted suggestion adds 2 points, at most 4 a month (typo fixes do not count here). No suggestions = nothing lost. Tap Suggest an improvement to send one.';
-      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
-        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Suggest one to earn points', help5);
+      var help5 = 'Report a problem in a lesson, BDIY or IMCC page: 1 point. Solve it (write the fix that Kian accepts): wrong content 3, breaks the build 5, safety 10, improvement 3. The solving points go to the solver, whoever reported it. These points are for the monthly list. In your score, each accepted fix adds 2 points, at most 4 a month. Nothing reported or solved = nothing lost.';
+      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + (mb.solved == null ? mb.accepted + ' accepted' : mb.found + ' found · ' + mb.solved + ' solved'), help5)
+        : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Solve one to earn points', help5);
       // a real button in the tile, so trainers can find where to report (21 Dec 2026)
       t5 = t5.replace(/<\/div>\s*$/, '<button class="tab crGo" style="margin-top:8px;width:100%">Suggest an improvement ↓</button></div>');
     }
@@ -1262,7 +1408,7 @@
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var body = '<div class="sub" style="margin-top:10px"></div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) +
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.building ? 'building up: ' + r.building.have + ' of ' + r.building.need + ' classes' : r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es') + (r.window ? ' in ' + r.window + ' weeks' : '')) + '</span></span>' + msChip(r) + levelChip(r) +
       '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
@@ -1309,7 +1455,7 @@
     if (!r) r = { fullPoints: 54, points: 47, ideaPoints: 2, missingLogs: 0, extraLogs: 0, comments: { good: 9, weakFinal: 0 }, items: { sessionNote: { done: 16 }, notStuck: { done: 8 }, videoReviewed: { done: 2 }, starterReport: { done: 0 }, coachFollowUp: { done: 1 } } };
     var n = function (k) { return (r.items[k] || {}).done || 0; }, C = r.comments || {};
     var rows = [['📝 Class logged with a comment', n('sessionNote'), 1, 'class', 'classes'], ['⭐ Good comment', C.good || 0, 1, 'comment'], ['🚀 Student not stuck, or stuck with a plan', n('notStuck'), 2, 'student'], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1, 'video'],
-      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Idea accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2, 'idea']];
+      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Problem solved: your fix accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2, 'fix', 'fixes']];
     if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1, 'log']);
     if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1, 'comment']);
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1, 'student']);
@@ -1337,7 +1483,7 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + mindsetAllBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
@@ -1360,6 +1506,7 @@
     wireRw();
     wirePts();
     wireSp();
+    msGuide();
     wireOld();
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
