@@ -829,7 +829,7 @@
     ['"Is my child really learning, or just playing?"', 'Show the build or the code. "Let me show you what this does, and what your child wrote."'],
     ['"Will this help at school?"', '"It practises logical thinking and problem solving. I can\'t promise better exam marks."'],
     ['"My child says it\'s boring or hard."', '"Thank you for telling me. Which part?" Write it down, then say what you will change next class.'],
-    ['You don\'t know the answer', '"Good question. I\'ll check and reply by tomorrow."']];
+    ['You don\'t know the answer', '"Good question. Let me check and reply to you today."']];
   function mbFull(b) { return MB_PARTS.every(function (q) { return String(b.v[q[0]] || '').trim().length > 5; }); }
   function mbDay(k) { return k ? new Date(k + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
   function mbLow(t) { t = String(t || '').trim().replace(/[.]+$/, ''); return t; }
@@ -859,11 +859,23 @@
     return (bad.length ? '<div class="mbWarn">Say this more kindly: "' + bad.join('", "') + '". Say what you saw, not what the child is.</div>' : '') +
       '<div class="mbT">3. What to say</div><div class="sub">Use your own words. Do not read it out.</div><ol class="mbSay">' + mbSay(b).map(function (x) { return '<li><b>' + x[0] + '</b><br>' + x[1] + '</li>'; }).join('') + '</ol>' +
       '<div class="mbT">4. Show the parent where to see everything (3 minutes)</div>' + mbShow(b) +
-      '<details><summary>If the parent asks a hard question</summary>' + MB_ASK.map(function (q) { return '<p><b>' + q[0] + '</b><br>' + q[1] + '</p>'; }).join('') + '</details>' +
+      mbAdvice(b) + mbAsks(b) + '<details><summary>Other questions any parent may ask</summary>' + MB_ASK.map(function (q) { return '<p><b>' + q[0] + '</b><br>' + q[1] + '</p>'; }).join('') + '</details>' +
       '<div class="mbT">5. WhatsApp message, on the same day</div>' + (full ? '<pre class="mbMsg">' + esc(mbMsg(b)) + '</pre>' : '<div class="sub">Fill in all four parts first. The message then appears here.</div>') +
       '<button class="btn" data-mbcopy="' + esc(k) + '"' + (full && b.ok ? '' : ' disabled') + '>Copy the WhatsApp message</button>' +
       '<button class="btn ghost" data-mbuse="' + esc(k) + '"' + (full && b.ok ? '' : ' disabled') + '>Put the four parts in my meeting record</button>' +
       (full && !b.ok ? '<div class="sub">Tick "I checked" above first.</div>' : '');
+  }
+  function mbAdvice(b) {
+    var a = b.brief && b.brief.advice; if (!a) return '';
+    var row = function (t, x) { return '<li><b>' + t + '</b><br>"' + esc(mbLow(x)) + '."</li>'; };
+    return '<div class="mbT">Your advice to the parent</div><div class="sub">This is a suggestion for ' + esc(b.name) + '. You know the child best: change it if you see something different. Then ask, "Does that sound right to you?"</div><ol class="mbSay">' +
+      row('What I see', a.see) + row('What we will do in class', a.cls) + row('What you can do at home', a.home) + row('When we check again', a.check) + '</ol>' +
+      '<div class="sub">Give advice about learning only. Never name a condition or guess why a child behaves in a certain way. If the parent asks about health, attention or behaviour, tell Kian the same day.</div>';
+  }
+  function mbAsks(b) {
+    var a = (b.brief && b.brief.asks) || []; if (!a.length) return '';
+    return '<div class="mbT">Questions this parent may ask</div><div class="sub">The answers are about ' + esc(b.name) + '. Check that each one is still true, and use your own words. If you don\'t know an answer, say: "Let me check and reply to you today."</div>' +
+      a.map(function (x) { return '<p><b>"' + esc(x.q) + '"</b><br>' + esc(x.a) + '</p>'; }).join('');
   }
   function mbShow(b) {
     var l = b.links || {}, n = esc(b.name), w = (l.notes || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
