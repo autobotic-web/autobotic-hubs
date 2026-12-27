@@ -133,9 +133,15 @@
            padding: 8px 14px; border-radius: 10px; font-weight: 700; display: none; }
   .btn { min-height: 48px; } a.btn.ghost { display: inline-flex !important; align-items: center; min-height: 44px; }
   summary { min-height: 44px; display: list-item; padding-top: 10px !important; padding-bottom: 10px !important; } .fold > summary { display: flex; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-  .stats div { background: var(--panel2); border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 13px; color: var(--muted); }
-  .stats b { display: block; font: 700 24px/1.2 'JetBrains Mono', monospace; color: var(--text); } .stats div:first-child b { color: var(--teal); }
+  .hero { background: linear-gradient(135deg, rgba(0,201,167,.2), rgba(0,201,167,.05)); border-radius: 14px; padding: 14px 16px; margin-top: 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+  .hero .k { font-size: 14px; font-weight: 700; } .hero .n { font: 700 46px/1.05 'JetBrains Mono', monospace; color: var(--teal); } .hero .n small { font: 700 18px 'DM Sans', sans-serif; }
+  .hero .r { text-align: right; font-size: 14px; } .hero .r b { display: block; font: 700 26px/1.2 'JetBrains Mono', monospace; }
+  .hero { flex-wrap: wrap; } .aim { flex-basis: 100%; font-size: 14px; }
+  .aim .track { position: relative; height: 12px; border-radius: 99px; background: var(--panel2); margin: 6px 0 4px; } .aim .track i { display: block; height: 100%; border-radius: 99px; background: var(--teal); } .aim.Growing .track i { background: var(--good); }
+  .aim .track u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--text); border-radius: 2px; } .aim .ends { display: flex; justify-content: space-between; color: var(--muted); } .aim .say { margin-top: 6px; }
+  .c-Growing { color: var(--good); background: rgba(245,197,66,.15); } .c-Good { color: var(--ex); background: rgba(0,201,167,.15); } .c-Excellent { color: var(--navy); background: var(--ex); }
+  .checks { margin-top: 10px; font-size: 14px; color: var(--muted); } .checks div { padding: 3px 0 3px 22px; position: relative; } .checks i { position: absolute; left: 0; font-style: normal; font-weight: 700; color: var(--good); } .checks i.y { color: var(--teal); }
+  .rkpt { text-align: right; font: 700 22px/1.1 'JetBrains Mono', monospace; color: var(--teal); } .rkpt small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
   .focus { border: 1px solid var(--good); border-radius: 12px; padding: 12px; margin-top: 12px; } .focus > .sub:first-child { color: var(--good); font-weight: 700; }
   @media (max-width: 480px) { #periodTabs .tab, #courseTabs .tab { min-width: 30%; padding-left: 4px; padding-right: 4px; } }
 </style>
@@ -158,6 +164,7 @@
     <div class="ptSteps"><div><b>8pm</b><br>Write your comment</div><div><b>That night</b><br>See your grade and why</div><div><b>By Wednesday</b><br>Improve it once</div></div>
     <p class="sub">🌱 January is for learning: improve any comment until 31 January. Results and the minus point start on 1 February.</p>
     <details style="margin:10px 0"><summary style="font-size:14px">I still have a question: full rules</summary>
+    <p><b>Target and full score</b> are worked out from your own classes. Full score = every task done on time, and every comment since 19 December good. Target = 85% of those task points, plus half of the comment points. Excellent = 95% of the task points, plus 80% of the comment points. Accepted ideas and improved older comments are extra.</p>
     <p><b>How you earn points</b> (last 4 weeks):</p>
     <ul>
       <li><b>Class logged with a comment:</b> 1 point for each student.</li>
@@ -173,7 +180,7 @@
     </ul>
     <p><b>Lesson comments, step by step:</b> 1) Write your comment by 8pm on the class day. 2) It is graded that evening, and you see the reason. 3) If it is weak, rewrite it here before the end of Wednesday. 4) It is graded once more after Wednesday, and that grade is final. (In January you have until the end of 31 January.)</p>
     <p><b>Until the end of 31 January 2027 you can practise:</b> rewrite any weak comment from 19 December on. You can also improve your older comments, back to 16 June 2026. Those are optional: leaving them costs nothing. A good rewrite of a class from the last 4 weeks earns 1 extra point. Write only what you remember or can check.</p>
-    <p><b>Pass mark:</b> tasks on time at 85% or more. From 1 February 2027, at least half of your graded comments must also be good (counted once you have 8 graded comments). Trainers who pass are ranked above those who do not.</p>
+    <p><b>Your score is your points. The % is only a pass check.</b> To pass: tasks on time at 85% or more. From 1 February 2027, at least half of your graded comments must also be good (counted once you have 8 graded comments). Trainers who pass are ranked above those who do not.</p>
     <p><b>Tasks on time</b> is the % of your required tasks done on time. Example: 38 of 40 = 95%.</p>
     <div class="bands">
       <div class="band"><span><span class="chip c-Excellent">Excellent 95%+</span></span><span>Well done. Keep it up.</span></div>
@@ -914,6 +921,22 @@
     keep: { t: 'Ask "why does it work?" once with every student', why: 'A child who can explain it has really learned it.', how: ['Ask before you help: "What do you think is happening?"', 'Let the child explain it to a friend.'], ex: '"If I cover this sensor, what will the robot do? Why?"' }
   };
   var OPEN = { sessionNote: 'class', lessonComment: 'finished lesson', quizDone: 'quiz', notStuck: 'student', videoReviewed: 'video', starterReport: 'report', coachFollowUp: 'follow-up' };
+  // Points are the only score. The % is only a pass check, so it is always small and says so (Kian, 27 Dec 2026)
+  function passLine(r) {
+    if (r.tooFew || r.score == null) return '<div><i>○</i>Too few tasks for a pass check yet.</div>';
+    var ok = r.score >= ((DATA.pass && DATA.pass.basics) || .85);
+    return '<div><i class="' + (ok ? 'y">✓' : '">○') + '</i>Pass check: ' + (ok ? '' : 'not yet, ') + Math.round(100 * r.score) + '% of tasks on time. Pass is 85%.</div>';
+  }
+  // What the points mean: a target and a full score from this trainer's own classes, and one plain word
+  var MEAN = { Excellent: '⭐ Excellent', Good: '✓ Good', Growing: '🌱 Growing' };
+  function levelChip(r) { return r.level ? '<span class="chip c-' + r.level + '">' + MEAN[r.level] + '</span>' : ''; }
+  function aim(r) {
+    if (!r.level || !r.fullPoints) return '';
+    var at = function (n) { return Math.max(0, Math.min(100, Math.round(100 * n / r.fullPoints))); }, more = function (n) { return n + ' more point' + (n === 1 ? '' : 's'); };
+    return '<div class="aim ' + r.level + '"><div class="track"><i style="width:' + at(r.points) + '%"></i><u style="left:' + at(r.targetPoints) + '%"></u></div>' +
+      '<div class="ends"><span>Target <b>' + r.targetPoints + '</b></span><span>Full score <b>' + r.fullPoints + '</b></span></div>' +
+      '<div class="say">' + levelChip(r) + ' ' + (r.level === 'Growing' ? more(r.targetPoints - r.points) + ' to your target.' : r.level === 'Good' ? 'Target reached. ' + more(r.greatPoints - r.points) + ' to Excellent.' : 'Well done. Keep it up!') + '</div></div>';
+  }
   function pointsBox(r, mine) {
     if (r.unassigned || r.other || !r.possible) return '';
     var S = function (n) { return n === 1 ? '' : 's'; }, C = r.comments || {}, id = esc(String(r.name || '')), q = (((DATA.courses[COURSE] || {})[PERIOD] || {}).cq || {})[String(r.name || '').toLowerCase()];
@@ -935,8 +958,9 @@
     var canRw = q && (q.weak || []).some(function (w) { return w.until && !w.editedSince; });
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
       (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your coaching card</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 Until 31 January 2027 we are all learning. Try things, ask, and improve. Results count from 1 February.</div>' : '') +
-        '<div class="stats"><div><b>' + r.points + '</b>points' + (r.rank ? ', rank ' + r.rank : '') + '</div><div><b>' + (C.graded ? C.gradedGood + '/' + C.graded : '–') + '</b>good comments</div><div><b>' + (r.tooFew ? '–' : Math.round(100 * r.score) + '%') + '</b>tasks on time</div></div>' +
-        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : r.tooFew ? '<div class="sub" style="margin-top:6px">Too few tasks to rate yet.</div>' : '') : '') + vs +
+        '<div class="hero"><div><div class="k">Your score</div><div class="n">' + r.points + '<small style="margin-left:6px">points</small></div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + (r.level ? '<div class="sub" style="margin-top:8px"><b>' + r.level + '</b> shows how well you did in your own classes. <b>Rank</b> shows how much you did.</div>' : '') +
+        '<div class="checks">' + passLine(r) + (C.graded ? '<div><i class="' + (C.gradedGood * 2 >= C.graded ? 'y">✓' : '">○') + '</i>Good comments: ' + C.gradedGood + ' of ' + C.graded + '. From 1 February, at least half must be good to pass.</div>' : '') + '</div>' +
+        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') : '') + vs +
       '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('') +
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'One thing to work on') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
@@ -959,7 +983,7 @@
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
-    if (!mine) html += '<div style="margin-top:12px"><b>Points: <span class="mono" style="color:var(--teal)">' + r.points + '</span></b>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + (r.partTime ? ' · part-time, not ranked' : '') + (r.tooFew ? ' · too few tasks to rate yet' : ' · ' + Math.round(100 * r.score) + '% on time') +
+    if (!mine) html += '<div style="margin-top:12px"><b>Score: <span class="mono" style="color:var(--teal)">' + r.points + ' points</span></b>' + (r.rank && PERIOD === 'last4' ? ', rank ' + r.rank : '') + (r.partTime ? ', part-time, not ranked' : '') + (r.level ? '<div class="hero" style="margin-top:8px">' + aim(r).replace(/your target/, 'the target') + '</div>' : '') + '<div class="checks" style="margin-top:4px">' + passLine(r) + '</div>' +
       '<div class="sub">' + r.taskPoints + ' from classes and tasks' + (C.good ? ' + ' + C.good + ' for good comments' : '') + (r.ideaPoints ? ' + ' + r.ideaPoints + ' for improvements' : '') + (C.weakFinal ? ' − ' + C.weakFinal : '') + (r.missingLogs ? ' − ' + r.missingLogs : '') + '</div></div>';
     if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Everything still open (' + more.length + ')</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
@@ -983,7 +1007,7 @@
   }
 
   function card(r, labels) {
-    if (r.other) return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="nm" style="flex:1">' + esc(r.name) + '</span><span class="mono" style="color:var(--teal);font-weight:700">' + (r.tooFew ? '–' : r.points + ' pts') + '</span>' + (r.partTime ? ' <span class="sub">part-time</span>' : '') + '</div>';
+    if (r.other) return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="nm" style="flex:1">' + esc(r.name) + '</span>' + (r.partTime ? ' <span class="sub">part-time</span>' : '') + '<span class="rkpt">' + (r.tooFew ? '–' : r.points) + '<small>points</small></span></div>';
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
       var it = r.items[k]; if (!it || !it.total) return '';
@@ -1022,8 +1046,8 @@
     var t1;
     if (r.tooFew || r.score == null) t1 = tile('t-na', 'Points', noLog ? 'No logs' : 'Too few', noLog ? 'Log every session' : 'Not rated yet', 'The % of your required tasks done on time. Fewer than ' + (DATA.minRatedPoints || 10) + ' points of tasks = not rated yet.');
     else t1 = tile(!r.passes ? 't-bad' : r.score >= .95 ? 't-ok' : 't-low', 'Points', r.points,
-      (r.passes ? '✓ ' : '') + Math.round(r.score * 100) + '% on time' + (prevRow && prevRow.points != null && !prevRow.tooFew ? arrow(r.points, prevRow.points, 0) : ''),
-      'Points from your classes, good comments, students not stuck, videos, reports, Home Coach work and accepted improvements. More work = more points. The % is your tasks done on time: 85% is the pass mark, 95% is the target.');
+      (r.passes ? '✓ passed' : 'not passed yet') + ' (' + Math.round(r.score * 100) + '% on time)' + (prevRow && prevRow.points != null && !prevRow.tooFew ? arrow(r.points, prevRow.points, 0) : ''),
+      'Points from your classes, good comments, students not stuck, videos, reports, Home Coach work and accepted improvements. More work = more points. The % is only a pass check: 85% of your tasks on time. It is not your score.');
     // tile 2: students per class
     var R = ratioOf(), T = DATA.ratioTarget || 6, mine = null, prevMine = null;
     if (R) mine = (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
@@ -1086,9 +1110,9 @@
       (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
-    var body = '<div class="sub" style="margin-top:10px"><b>Points make your rank. Tasks on time (%) is the pass mark.</b> Students per class and Readiness are not in them.</div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time' : r.tooFew ? 'not rated yet' : pct(r.score) + ' on time') + '</span></span>' +
-      '<span style="text-align:right"><span class="mono" style="color:' + (r.tooFew ? 'var(--muted)' : r.passes ? 'var(--teal)' : 'var(--ap)') + ';font-weight:700">' + (r.tooFew ? '–' : r.points + ' pts') + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
+    var body = '<div class="sub" style="margin-top:10px"><b>Points are the score.</b> The % on time is only a pass check.</div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time' : r.tooFew ? 'too few tasks yet' : (r.passes ? (r.targetPoints ? 'target ' + r.targetPoints : '') : 'not passed yet')) + '</span></span>' + (r.partTime || r.tooFew ? '' : levelChip(r)) +
+      '<span class="rkpt">' + (r.tooFew ? '–' : r.points) + '<small>points</small></span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
 
@@ -1105,7 +1129,7 @@
   function summaryText(rows, label) {
     var title = { last4: 'Last 4 weeks', week: 'This week', lastWeek: 'Last week', month: 'This month', lastMonth: 'Last month', year: 'Year to date' }[PERIOD];
     var c = { all: '', beginner: ' (Beginner)', intermediate: ' (Intermediate)' }[COURSE];
-    var lines = ['📊 Trainer Report – ' + title + c + ' (' + label + ')', 'Target: 95% of required tasks done on time · 6 students per trainer per class', ''];
+    var lines = ['📊 Trainer Report – ' + title + c + ' (' + label + ')', 'Score = points. The % on time is only a pass check: pass is 85%.', ''];
     var medals = ['🥇', '🥈', '🥉'];
     if (!rows.some(function (r) { return !r.unassigned; })) lines.push('No sessions logged yet in this period.');
     var R = ratioOf(), T = (DATA && DATA.ratioTarget) || 6;
@@ -1114,7 +1138,7 @@
       return o ? ' · ' + o.avg + ' students/class (' + o.pct + '% of ' + T + ')' : '';
     };
     rows.filter(function (r) { return !r.unassigned; }).forEach(function (r) {
-      lines.push((r.rank && r.rank <= 3 ? medals[r.rank - 1] + ' ' : '• ') + r.name + ' – ' + (r.tooFew ? 'too few tasks to rate' : r.points + ' points · ' + pct(r.score) + ' on time' + (r.partTime ? ' (part-time, not ranked)' : '')) + mine(r));
+      lines.push((r.rank && r.rank <= 3 ? medals[r.rank - 1] + ' ' : '• ') + r.name + ' – ' + (r.tooFew ? 'too few tasks to rate' : r.points + ' points · ' + (r.passes ? '✓ passed' : 'not passed yet') + (r.partTime ? ' (part-time, not ranked)' : '')) + mine(r));
     });
     if (R && R.classDays) lines.push('', '👥 Students per trainer per class: ' + R.perTrainer + ' (' + R.students + ' students ÷ ' + R.trainerClasses + ' trainer-classes) = ' + R.pct + '% of target ' + T + '. Log every student who came.');
     if (R && R.overDays) lines.push('⚠️ Over-staffed on ' + R.overDays + ' of ' + R.classDays + ' class days (' + R.extraTrainerDays + ' extra trainer-days). Action: reduce staff.');
@@ -1140,7 +1164,9 @@
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1]);
     box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks' : 'Example trainer, last 4 weeks') + '</div>' + rows.map(function (x) {
       return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b' + (x[2] < 0 ? ' class="neg"' : '') + '>' + x[1] + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
-      '<div class="ptRow tot"><span>' + (own ? 'Your points' : 'Total') + '</span><b>' + r.points + '</b></div><p class="sub">Most points = rank 1. More classes and better comments always add points.' + (own && r.score != null ? ' Tasks on time: ' + Math.round(100 * r.score) + '%. The pass mark is 85%.' : ' Pass mark: 85% of tasks on time.') + '</p>';
+      '<div class="ptRow tot"><span>' + (own ? 'Your points' : 'Total') + '</span><b>' + r.points + '</b></div>' + (own && r.level ? '<div class="ptRow"><span>Your target</span><b>' + r.targetPoints + '</b></div><div class="ptRow"><span>Full score for your classes</span><b>' + r.fullPoints + '</b></div>' : '') +
+      '<div class="ptH">Is my score good?</div><div class="ptRow"><span><span class="chip c-Growing">🌱 Growing</span> Below your target. Follow "One thing to work on".</span></div><div class="ptRow"><span><span class="chip c-Good">✓ Good</span> You reached your target.</span></div><div class="ptRow"><span><span class="chip c-Excellent">⭐ Excellent</span> Almost everything done, and most comments good.</span></div>' +
+      '<p class="sub"><b>Growing, Good, Excellent</b> show how well you did. <b>Rank</b> shows how much you did. Your target comes from your own classes from the last 4 weeks, so one bad day changes it only a little, and nobody is compared with a trainer who has more classes.</p><p class="sub"><b>This is your score.</b> More points = higher rank. The % of tasks on time is only a pass check: reach 85%.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
   var ME_OPEN = false;
@@ -1156,15 +1182,15 @@
     var rated = scored.filter(function (r) { return !r.tooFew; });
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var html = '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
-      '<div class="big">Team score <span class="mono" style="color:' + color(team) + '">' + pct(team) + '</span></div>' +
-      '<div class="sub">' + (TT ? TT.atTarget : atTarget) + ' of ' + (TT ? TT.rated : rated.length) + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
+      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + rows.reduce(function (t, r) { return t + (r.unassigned || r.tooFew ? 0 : r.points || 0); }, 0) + '</span> points</div>' +
+      '<div class="sub">Tasks on time as a team: ' + pct(team) + '</div>' + ratioBox() + '</div>';
     var canObs = DATA.observation && DATA.observation.canObserve;
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
     var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
     $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
     PERIOD = keepP; COURSE = keepC;
-    html += '<h2>Ranking</h2><div class="sub">' + (PERIOD === 'last4' ? 'Most points first.' : 'For your own tracking. The rank is on the Last 4 weeks tab.') + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
+    html += '<h2>Ranking</h2><div class="sub">' + (PERIOD === 'last4' ? 'Most points first, after trainers who passed the check. Each target comes from that trainer\'s own classes.' : 'For your own tracking. The rank is on the Last 4 weeks tab.') + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
