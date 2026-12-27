@@ -145,7 +145,8 @@
   table.ct { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; } table.ct th, table.ct td { padding: 8px 3px; border-top: 1px dashed var(--line); text-align: right; vertical-align: top; } table.ct th { font-size: 13px; color: var(--muted); border-top: 0; min-width: 56px; }
   table.ct td:first-child { text-align: left; } table.ct small { color: var(--muted); font-size: 13px; } table.ct tr.tot td { font: 700 18px 'JetBrains Mono', monospace; color: var(--teal); } table.ct tr.tot td:first-child { font: 700 15px 'DM Sans', sans-serif; color: var(--text); }
   .tab.disabled { color: #7C89A6; cursor: not-allowed; } .tab small { font-weight: 400; font-size: 13px; } #centreTabs .tab { min-width: 46%; }
-  .gro { display: flex; align-items: flex-end; gap: 6px; margin: 8px 0 4px; overflow-x: auto; } .gro div { flex: 1; min-width: 40px; max-width: 64px; text-align: center; font-size: 13px; } .gro i { display: block; background: var(--teal); border-radius: 6px 6px 0 0; margin-top: 2px; } .gro small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .gro { display: flex; align-items: flex-end; gap: 6px; margin: 8px 0 4px; overflow-x: auto; } .gro div { flex: 1; min-width: 50px; max-width: 72px; text-align: center; font-size: 13px; } .gro i { display: block; background: var(--teal); border-radius: 6px 6px 0 0; margin-top: 2px; } .gro small { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .when { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--teal); border-radius: 10px; background: var(--panel); } .when b { font-size: 16px; } .tab small { display: block; }
   .checks { margin-top: 10px; font-size: 14px; color: var(--muted); } .checks div { padding: 3px 0 3px 22px; position: relative; } .checks i { position: absolute; left: 0; font-style: normal; font-weight: 700; color: var(--good); } .checks i.y { color: var(--teal); }
   .rkpt { text-align: right; font: 700 22px/1.1 'JetBrains Mono', monospace; color: var(--teal); } .rkpt small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
   .focus { border: 1px solid var(--good); border-radius: 12px; padding: 12px; margin-top: 12px; } .focus > .sub:first-child { color: var(--good); font-weight: 700; }
@@ -214,7 +215,9 @@
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. Trainers on class for fewer than half of the class days are shown as part-time and not ranked.</p>
-    <p><b>Your coaching card</b> is at the top and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
+    <p><b>Which dates am I looking at?</b> The dates are always written on the page: above the ranking, on each period button and inside each card. A week is Monday to Sunday. A month is the 1st to the last day. "Last 4 weeks" is the last 28 days, today included, so it moves forward every day.</p>
+    <div id="dateGuide" class="sub"></div>
+    <p><b>Your coaching card</b> is at the top and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>To do</b> (up to 3 actions, with the due date), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 points to your rank, at most 4 a month. No suggestions = nothing lost.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
@@ -243,7 +246,7 @@
   </details>
 
   <h2 style="margin-top:32px">Team ranking</h2>
-  <details class="guide" id="filters"><summary>See another week, month, course or centre</summary>
+  <details class="guide" id="filters"><summary id="filterSum">See another week, month, course or centre</summary>
   <div class="step"><b>1</b> Choose a period</div>
   <div class="tabs" id="periodTabs">
     <button class="tab on" data-v="last4">Last 4 weeks</button>
@@ -281,7 +284,7 @@
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
     coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in Home Coach and interviews on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
   };
-  var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function pct(v) { return v == null ? '–' : Math.round(v * 100) + '%'; }
@@ -296,6 +299,56 @@
       [].forEach.call($(id).children, function (x) { x.classList.toggle('on', x === b); });
       cb(b.getAttribute('data-v')); render();
     });
+  }
+  /* ---- Real dates for every period (trainers' feedback, 27 Dec 2026: "Week of 2026-12-21" does not say
+     which days are counted). Same rules as periodRange() in autobotic-academy-2 trainerScoreCore.js:
+     Malaysia time, weeks run Monday to Sunday, last 4 weeks = 28 days including today. If that changes,
+     change this too. "Today" is when the scores were made, so the dates always match the numbers. ---- */
+  var D1 = 86400000, WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    MNL = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    PNAME = { last4: 'Last 4 weeks', week: 'This week', lastWeek: 'Last week', month: 'This month', lastMonth: 'Last month', year: 'This year' };
+  // days are kept as UTC midnights of the Malaysian calendar day
+  function today0() { var t = Date.parse((DATA && DATA.generatedAt) || '') || Date.now(); return Math.floor((t + 8 * 3600000) / D1) * D1; }
+  function range(k) {   // first and last day, both counted
+    var t = today0(), d = new Date(t), y = d.getUTCFullYear(), m = d.getUTCMonth(), mon = t - ((d.getUTCDay() + 6) % 7) * D1;
+    if (k === 'week') return [mon, mon + 6 * D1];
+    if (k === 'lastWeek') return [mon - 7 * D1, mon - D1];
+    if (k === 'month') return [Date.UTC(y, m, 1), Date.UTC(y, m + 1, 0)];
+    if (k === 'lastMonth') return [Date.UTC(y, m - 1, 1), Date.UTC(y, m, 0)];
+    if (k === 'year') return [Date.UTC(y, 0, 1), Date.UTC(y, 11, 31)];
+    return [t - 27 * D1, t];
+  }
+  function dm(ms) { var d = new Date(ms); return d.getUTCDate() + ' ' + MN[d.getUTCMonth()]; }
+  function wdm(ms) { return WD[new Date(ms).getUTCDay()] + ' ' + dm(ms); }
+  function yr(ms) { return new Date(ms).getUTCFullYear(); }
+  // short: "21 to 27 Dec"; long: "Mon 21 Dec to Sun 27 Dec 2026"
+  function span(a, b) { return (new Date(a).getUTCMonth() === new Date(b).getUTCMonth() && yr(a) === yr(b) ? new Date(a).getUTCDate() : dm(a)) + ' to ' + dm(b); }
+  function shortR(k) { var x = range(k); return span(x[0], x[1]); }
+  function longR(k) { var x = range(k); return wdm(x[0]) + (yr(x[0]) !== yr(x[1]) ? ' ' + yr(x[0]) : '') + ' to ' + wdm(x[1]) + ' ' + yr(x[1]); }
+  function open_(k) { return k !== 'last4' && range(k)[1] >= today0(); }   // the period has not ended yet
+  function monthName(k) { return MNL[new Date(range(k)[0]).getUTCMonth()]; }
+  function weekOf(iso) { var a = Date.parse(iso + 'T00:00:00Z'); return [a, a + 6 * D1]; }
+  // the Wednesday the "do this" list is due: the one after the week shown, else the next one coming
+  function dueWed() { var t = today0(); return PERIOD === 'week' || PERIOD === 'lastWeek' ? range(PERIOD)[0] + 9 * D1 : t + ((3 - new Date(t).getUTCDay() + 7) % 7) * D1; }
+  function dueText() { var w = dueWed(); return w < today0() ? 'was due ' + wdm(w) + ', please finish it now' : 'by ' + wdm(w); }
+  // any 2026-12-26 in a text becomes "Sat 26 Dec" (with the year when it is not this year)
+  function niceDates(s) { return String(s).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g, function (x, y, m, d) { var t = Date.UTC(+y, m - 1, +d); return +m > 12 || !+m || !+d || +d > 31 ? x : wdm(t) + (+y === yr(today0()) ? '' : ' ' + y); }); }
+  // only what people read: never inputs, form values or a comment being edited
+  function niceDatesIn(el) {
+    if (!el) return;
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (/20\d\d-\d\d-\d\d/.test(n.nodeValue) && !/^(TEXTAREA|OPTION|SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) n.nodeValue = niceDates(n.nodeValue);
+  }
+  function whenBox() {
+    var course = { beginner: 'Beginner classes only. ', intermediate: 'Intermediate classes only. ' }[COURSE] || '';
+    return '<div class="when" id="whenBox"><b>📅 ' + PNAME[PERIOD] + ': ' + longR(PERIOD) + '</b><div class="sub">' + (CENTRE === 'all' ? '' : esc(CENTRE) + ' only. ') + course +
+      (open_(PERIOD) ? 'Not finished yet: counted up to today, ' + wdm(today0()) + '. ' : '') +
+      (PERIOD === 'last4' ? 'Highest score first.' : 'The rank uses the last 4 weeks (' + shortR('last4') + '), so it is not shown here.') + '</div></div>';
+  }
+  function dateLabels() {
+    [].forEach.call($('periodTabs').children, function (b) { var k = b.getAttribute('data-v'); b.innerHTML = PNAME[k] + '<small>' + (k === 'year' ? yr(today0()) : shortR(k)) + '</small>'; });
+    $('filterSum').textContent = 'Showing ' + PNAME[PERIOD].toLowerCase() + ' (' + shortR(PERIOD) + '). Tap to change week, month, course or centre';
+    $('dateGuide').innerHTML = '<ul>' + Object.keys(PNAME).map(function (k) { return '<li><b>' + PNAME[k] + ':</b> ' + longR(k) + (open_(k) ? ' (so far, up to today)' : '') + '</li>'; }).join('') + '</ul>';
   }
   // Ranking is on the last 4 weeks (Kian, 21 Dec 2026), so the page opens there.
   // The week tabs stay for each trainer's own tracking and the "fix by Wednesday" list.
@@ -321,7 +374,7 @@
     if (!rows.length) return '<div class="card sub">No classes at ' + esc(CENTRE) + ' in this period.</div>';
     return rows.map(function (r) {
       var me = DATA.me && r.email === DATA.me;
-      return '<div class="fold' + (me ? ' me' : '') + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' +
+      return '<div class="fold' + (me ? ' me' : '') + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px">' + (PERIOD === 'last4' ? '<span class="rank">' + (r.rank || '–') + '</span>' : '') + '<span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' +
         (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
       '<div class="sub" style="margin-top:8px">Scores here count only the students of this centre. To open a trainer\'s full card, choose All centres.</div>';
   }
@@ -425,7 +478,7 @@
   function checkBox() {
     var N = DATA.notLogged || {}, P = (DATA.older && DATA.older.progress) || {}, names = Object.keys(P).sort();
     var row = function (x) { return '<div class="item"><span>' + esc(x.day) + ' · ' + esc(x.student) + '</span><span class="n">' + esc(x.trainer || 'trainer not known') + '</span></div>'; };
-    return '<div class="card" style="margin-top:10px"><b>Classes to check (last 4 weeks)</b>' + (N.error ? '<div class="sub">' + esc(N.error) + ', so nobody loses a point.</div>' : '') +
+    return '<div class="card" style="margin-top:10px"><b>Classes to check (last 4 weeks, ' + shortR('last4') + ')</b>' + (N.error ? '<div class="sub">' + esc(N.error) + ', so nobody loses a point.</div>' : '') +
       '<div class="sub" style="margin-top:6px">Checked in on Wix, but no class log: ' + (N.missing || []).length + '</div>' + (N.missing || []).map(row).join('') +
       '<div class="sub" style="margin-top:6px">Booked, but not checked in, logged or cancelled: ' + (N.unchecked || []).length + '</div>' + (N.unchecked || []).map(row).join('') +
       '<div class="sub" style="margin-top:6px">Logged, but no booking found on Wix: ' + (N.noBooking || []).length + '</div>' + (N.noBooking || []).map(row).join('') +
@@ -529,6 +582,7 @@
      BDIY and IMCC pages; Kian accepts them; points by type, shown here, 2 rank points each, 4 a month at most (26 Dec 2026). */
   var CR_STATUS = { 'new': 'Waiting for Kian', accepted: 'Accepted', fixed: 'Fixed', duplicate: 'Duplicate (0 pts)', not_issue: 'Not an issue (0 pts)' };
   function crType(k) { return ((CR && CR.types) || []).filter(function (t) { return t.key === k; })[0] || { label: k, points: 0 }; }
+  function crMonthName(add) { var a = String(CR.month).split('-'); return MNL[(+a[1] - 1 + add + 12) % 12]; }
   function crDate(t) { return t ? new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''; }
   function crSection() {
     if (!CR || CR.error) return '';
@@ -538,8 +592,8 @@
       '<div style="margin-top:8px">' + (C.types || []).map(function (t) { return '<div class="item"><span>' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pt' + (t.points > 1 ? 's' : '') + '</span></div>'; }).join('') + '</div>';
     html += '<div style="margin-top:12px"><b>' + esc(mon) + '</b>' + (C.board && C.board.length ? C.board.map(function (b, i) {
       return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + b.accepted + ' accepted' + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
-    }).join('') : '<div class="sub">No accepted suggestions yet this month. Be the first.</div>') + '</div>';
-    if (C.lastMonth && C.lastMonth.length) html += '<div class="sub" style="margin-top:6px">Last month\'s top: ' + esc(C.lastMonth[0].name) + ' (' + C.lastMonth[0].points + ' pts)</div>';
+    }).join('') : '<div class="sub">No accepted suggestions yet in ' + crMonthName(0) + '. Be the first.</div>') + '</div>';
+    if (C.lastMonth && C.lastMonth.length) html += '<div class="sub" style="margin-top:6px">Top in ' + crMonthName(-1) + ': ' + esc(C.lastMonth[0].name) + ' (' + C.lastMonth[0].points + ' pts)</div>';
     if (CR_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CR_MSG) + '</div>';
     if (!CR_FORM) html += '<button class="btn" id="crNew">Suggest an improvement</button>';
     else {
@@ -562,7 +616,7 @@
     }).join('') + '</details>';
     if (C.isReviewer) {
       var k = C.kpis || {};
-      html += '<div class="card" style="margin-top:12px"><b>Review (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted this month · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
+      html += '<div class="card" style="margin-top:12px"><b>Review (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted in ' + crMonthName(0) + ' · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
       var opts = function (sel) { return (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === sel ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ')</option>'; }).join(''); };
       (C.queue || []).forEach(function (r) {
         var ch = r.type === 'measure';
@@ -951,11 +1005,11 @@
       var m = R && (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
       var c = per && per.cq && per.cq[nm], acts = actionsFor(r).slice(0, 3);
       return ['Hi ' + r.name + ', your Trainer Performance (' + label + '):',
-        '• Points: ' + r.points + (r.rank ? ' (rank ' + r.rank + ')' : ''),
+        '• Points: ' + r.points + (r.rank && PERIOD === 'last4' ? ' (rank ' + r.rank + ')' : ''),
         '• Tasks on time: ' + (r.tooFew || r.score == null ? 'not rated yet' : Math.round(r.score * 100) + '% ' + (r.rating || '')),
         '• Students per class: ' + (m ? Number(m.avg).toFixed(1) + ' of ' + T + ' (' + m.pct + '% of target)' : '–'),
         '• Lesson comments: ' + (c ? c.pctGood + '% good' : 'not graded yet'),
-        acts.length ? 'Do this week, by Wednesday:' : 'Nothing to fix this week. Well done!']
+        acts.length ? 'To do (' + dueText() + '):' : 'Nothing to fix. Well done!']
         .concat(acts.map(function (a, i) { return (i + 1) + '. ' + a.text; }))
         .concat(['Open Trainer Performance in the teacher console for details.']).join('\n');
     }).join('\n\n----------\n\n');
@@ -1017,22 +1071,23 @@
   }
   // My progress: the trainer's own score week by week, from where they started (Kian, 27 Dec 2026)
   function growthOf(r) { return ((DATA.growth || {})[r.name] || []).slice(-12); }
-  function wkLabel(w) { return new Date(w + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function wkLabel(w) { var x = weekOf(w), a = new Date(x[0]), b = new Date(x[1]); return a.getUTCMonth() === b.getUTCMonth() ? a.getUTCDate() + '–' + b.getUTCDate() + '<br>' + MN[a.getUTCMonth()] : dm(x[0]) + '<br>– ' + dm(x[1]); }
+  function wkSpan(w) { var x = weekOf(w); return span(x[0], x[1]); }
   function growthLine(r, mine) {
     var g = growthOf(r); if (g.length < 2) return '';
     var d = g[g.length - 1].pct - g[0].pct;
-    return d > 0 ? '<div class="sub" style="margin-top:8px">📈 ' + (mine ? 'You' : 'They') + ' started at ' + g[0].pct + '%. Last week of classes: <b style="color:var(--teal)">' + g[g.length - 1].pct + '%</b>.</div>' : '';
+    return d > 0 ? '<div class="sub" style="margin-top:8px">📈 ' + (mine ? 'You' : 'They') + ' started at ' + g[0].pct + '% (' + wkSpan(g[0].week) + '). Latest week (' + wkSpan(g[g.length - 1].week) + '): <b style="color:var(--teal)">' + g[g.length - 1].pct + '%</b>.</div>' : '';
   }
   function growthBox(r, mine) {
     var g = growthOf(r); if (!g.length) return '';
     return '<div class="ptH">' + (mine ? 'My progress' : 'Progress') + ', week by week</div><div class="gro">' + g.map(function (x) {
       return '<div><span>' + x.pct + '%</span><i style="height:' + Math.max(4, Math.round(x.pct * .6)) + 'px' + (x.pct >= 80 ? '' : ';background:var(--good)') + '"></i><small>' + wkLabel(x.week) + '</small></div>'; }).join('') + '</div>' +
-      '<div class="sub">' + (g.length < 2 ? 'This is ' + (mine ? 'your' : 'their') + ' starting point. A new bar is added every week.' : 'Good comments: ' + g[0].good + ' of ' + g[0].graded + ' in the first week, ' + g[g.length - 1].good + ' of ' + g[g.length - 1].graded + ' in the latest.') + ' Each bar is one week of classes.</div>';
+      '<div class="sub">' + (g.length < 2 ? 'This is ' + (mine ? 'your' : 'their') + ' starting point. A new bar is added every week.' : 'Good comments: ' + g[0].good + ' of ' + g[0].graded + ' in the first week, ' + g[g.length - 1].good + ' of ' + g[g.length - 1].graded + ' in the latest.') + ' Each bar is one week, Monday to Sunday.' + (weekOf(g[g.length - 1].week)[1] >= today0() ? ' The last bar is this week, counted up to today.' : '') + '</div>';
   }
   // Who to sit down with this week, and how to run the talk. Kian and the head facilitator only.
   function talkBox() {
     var T = DATA.talk; if (!T) return '';
-    return '<div class="card" id="talkBox" style="margin-top:12px"><b>Trainers to talk to this week</b><div class="sub">Only Kian and Max see this.</div>' +
+    return '<div class="card" id="talkBox" style="margin-top:12px"><b>Trainers to talk to this week</b><div class="sub">Only Kian and Max see this. From the last 4 weeks (' + shortR('last4') + ').</div>' +
       (T.length ? T.map(function (t) { return '<div class="ptRow"><span><b>' + esc(t.name) + '</b><br><span class="sub">' + t.why.map(esc).join('. ') + '.</span></span><b>' + t.pct + '%</b></div>'; }).join('') : '<div class="sub" style="margin-top:6px">✓ Nobody this week. Everyone is On track or better, and nobody fell 10 points in a week.</div>') +
       '<details class="more"><summary>How to run the 15-minute coaching talk</summary><ol style="margin:6px 0 0;padding-left:20px"><li>Start with one thing they do well. Use their card.</li><li>Look at one number together. Ask: "What do you think is behind this?" Listen first.</li><li>Agree on ONE skill to work on, not three. Use "Do this next" on their card.</li><li>Show one good example, such as a good comment from another class.</li><li>Agree what they will do in the next class, and the date you will look again.</li></ol><div class="sub" style="margin-top:6px">Talk in private, face to face. It is coaching, not a warning.</div></details></div>';
   }
@@ -1051,14 +1106,14 @@
     if (r.sessions) well.push((mine ? 'You' : 'They') + ' taught ' + r.sessions + ' student class' + (r.sessions === 1 ? '' : 'es'));
     // you against yourself, before any ranking
     var qm = function (k) { var x = (((DATA.courses[COURSE] || {})[k] || {}).cq || {})[String(r.name || '').toLowerCase()]; return x && x.count >= 3 ? x.pctGood : null; }, m0 = qm('lastMonth'), m1 = qm('month');
-    var vs = m0 == null || m1 == null || m1 <= m0 ? '' : '<div class="sub" style="margin-top:4px">📈 More good comments than last month. ' + (mine ? 'You are' : 'They are') + ' getting better!</div>';
+    var vs = m0 == null || m1 == null || m1 <= m0 ? '' : '<div class="sub" style="margin-top:4px">📈 Good comments: ' + m1 + '% in ' + monthName('month') + ', up from ' + m0 + '% in ' + monthName('lastMonth') + '. ' + (mine ? 'You are' : 'They are') + ' getting better!</div>';
     // 2. one thing to work on
     var list = Object.keys(OPEN).map(function (k) { var x = it(k), n = x.total - x.done; return { k: k, n: n, p: n * (W[k] || 1) }; }).filter(function (x) { return x.n > 0; }).sort(function (a, b) { return b.p - a.p; });
     var f = it('sessionNote').total > it('sessionNote').done ? 'sessionNote' : noLog ? 'missingLog' : q && (C.weakOpen || q.pctGood < 80) ? q.next : list.length ? list[0].k : 'keep', K = COACH[f];
     var canRw = q && (q.weak || []).some(function (w) { return w.until && !w.editedSince; });
     var wellHtml = '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('');
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
-      (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
+      (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div><div class="sub" style="margin-top:4px"><b>📅 Last 4 weeks: ' + longR('last4') + '</b></div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
         '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) +
         (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
       (mine ? '' : wellHtml) +
@@ -1136,7 +1191,7 @@
     rows.forEach(function (r) { if (r.unassigned) return; (r.stuckList || []).forEach(function (x) { L.push({ r: r, x: x }); }); if (r.stuckPlans) plans.push(esc(r.name) + ' ' + r.stuckPlans); });
     L.sort(function (a, b) { return b.x.total - a.x.total; });
     var st = { plan: '✓ Plan written', due: '○ Plan due by ', late: '✗ No plan by ', shared: 'More than one trainer' };
-    return '<div class="card" id="stuckAll" style="margin-top:12px"><b>Students on one lesson or build for a long time</b><div class="sub">Only Kian and Max see this. Total classes on it, whoever taught. Last 4 weeks.</div>' +
+    return '<div class="card" id="stuckAll" style="margin-top:12px"><b>Students on one lesson or build for a long time</b><div class="sub">Only Kian and Max see this. Total classes on it, whoever taught. Last 4 weeks (' + shortR('last4') + ').</div>' +
       (L.length ? L.map(function (o) { var x = o.x; return '<div class="ptRow"><span><b>' + esc(x.student) + '</b>: ' + esc(x.item) + '<br><span class="sub">Latest trainer ' + esc(o.r.name) + ' (' + x.own + ' of the classes). ' + st[x.state] + (x.state === 'due' || x.state === 'late' ? niceDay(x.dueBy) : '') + '.' + (x.tryNext ? ' <i>' + esc(x.tryNext) + '</i>' : '') + '</span></span><b>' + x.total + '</b></div>'; }).join('') : '<div class="sub" style="margin-top:6px">✓ No student is at the limit.</div>') +
       '<div class="sub" style="margin-top:6px">Stuck plans written: ' + (plans.length ? plans.join(', ') : 'none yet') + '. Many plans from one trainer? Read them, and watch a class.</div></div>';
   }
@@ -1159,7 +1214,7 @@
 
   function card(r, labels) {
     norm(r);
-    if (r.other) return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 16px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="nm" style="flex:1">' + esc(r.name) + '</span>' + (r.partTime ? ' <span class="sub">part-time</span>' : '') + levelChip(r) + '<span class="rkpt" style="margin-left:8px">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>';
+    if (r.other) return '<div class="card" style="display:flex;align-items:center;gap:10px;padding:12px 16px">' + (PERIOD === 'last4' ? '<span class="rank">' + (r.rank || '–') + '</span>' : '') + '<span class="nm" style="flex:1">' + esc(r.name) + '</span>' + (r.partTime ? ' <span class="sub">part-time</span>' : '') + levelChip(r) + '<span class="rkpt" style="margin-left:8px">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>';
     var me = DATA.me && r.email === DATA.me;
     var items = Object.keys(labels).map(function (k) {
       var it = r.items[k]; if (!it || !it.total) return '';
@@ -1169,7 +1224,7 @@
     var missedKinds = {};
     (r.missed || []).forEach(function (m) { missedKinds[m.item] = 1; });
     var acts = Object.keys(missedKinds).map(function (k) { return '<li>' + esc(ACTIONS[k] || '') + '</li>'; }).join('');
-    var missed = r.missedCount ? '<details class="miss"><summary>Still to do: ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' (by Wednesday)') + '</summary><ul>' +
+    var missed = r.missedCount ? '<details class="miss"><summary>Still to do: ' + r.missedCount + ' item' + (r.missedCount > 1 ? 's' : '') + (closed() ? '' : ' (' + dueText() + ')') + '</summary><ul>' +
       (r.missed || []).map(function (m) { return '<li>' + esc(m.text) + '</li>'; }).join('') +
       (r.missedCount > (r.missed || []).length ? '<li>…and ' + (r.missedCount - r.missed.length) + ' more</li>' : '') + '</ul>' +
       (acts ? '<div class="action"><b>What to do:</b><ul>' + acts + '</ul></div>' : '') + '</details>' : '';
@@ -1185,8 +1240,8 @@
     var arrow = function (now, before, digits) {
       if (now == null || before == null) return '';
       var d = now - before, was = { week: 'last week', month: 'last month' }[PERIOD];
-      if (Math.abs(d) < Math.pow(10, -digits) / 2) return '<br>= ' + was;
-      return '<br>' + (d > 0 ? '↑' : '↓') + ' from ' + before.toFixed(digits);
+      if (Math.abs(d) < Math.pow(10, -digits) / 2) return '<br>same as ' + was;
+      return '<br>' + (d > 0 ? '↑' : '↓') + ' from ' + before.toFixed(digits) + ' ' + was;
     };
     var TAG = { 'Score': 'Makes your rank', 'Students / class': 'Not in points', 'Good comments': 'In your score', 'Improvements': 'Bonus' };
     var tile = function (cls, label, value, sub, help) {
@@ -1224,7 +1279,7 @@
       bd.forEach(function (x, i) { if (String(x.name).toLowerCase() === String(nm).toLowerCase()) bi = i; });
       var mb = bi >= 0 ? bd[bi] : null;
       var help5 = 'Points for your suggestions to lesson, BDIY or IMCC pages that Kian accepted this month: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. These points are for the monthly list. In your rank, each accepted suggestion adds 2 points, at most 4 a month (typo fixes do not count here). No suggestions = nothing lost. Tap Suggest an improvement to send one.';
-      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' this month · ' + mb.accepted + ' accepted', help5)
+      t5 = mb ? tile('t-ok', 'Improvements', mb.points + ' <small>pts</small>', '#' + (bi + 1) + ' in ' + crMonthName(0) + ' · ' + mb.accepted + ' accepted', help5)
         : tile('t-na', 'Improvements', '0 <small>pts</small>', 'Suggest one to earn points', help5);
       // a real button in the tile, so trainers can find where to report (21 Dec 2026)
       t5 = t5.replace(/<\/div>\s*$/, '<button class="tab crGo" style="margin-top:8px;width:100%">Suggest an improvement ↓</button></div>');
@@ -1242,7 +1297,6 @@
     // do this week (max 3, fixed order)
     var todo = actionsFor(r).map(function (a) { return a.red ? '<span class="red">' + esc(a.text) + '</span>' + (a.missed ? ' (see Details)' : '') : esc(a.text); });
     var extra = todo.length > 3 ? todo.length - 3 : 0;
-    var weekly = PERIOD === 'week' || PERIOD === 'lastWeek';
     // follow-up: what is still open from last week (live status, so a fixed item disappears)
     var carry = '';
     if (PERIOD === 'week' && prevRow) {
@@ -1252,19 +1306,19 @@
         var done = (prevC.weak || []).filter(function (x) { return x.editedSince; }).length;
         bits.push((prevC.okay + prevC.bad) + ' comment' + ((prevC.okay + prevC.bad) > 1 ? 's' : '') + ', ' + done + ' of them rewritten');
       }
-      carry = '<div class="sub" style="margin-top:6px"><b>From last week:</b> ' + (bits.length ? bits.join(' · ') : '✓ nothing left open') + '</div>';
+      carry = '<div class="sub" style="margin-top:6px"><b>From last week (' + shortR('lastWeek') + '):</b> ' + (bits.length ? bits.join(' · ') : '✓ nothing left open') + '</div>';
     }
     var link = function (label, url) { return '<a class="btn ghost" style="width:auto;margin:0;padding:7px 12px;font-size:14px;text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>'; };
     var cons = todo.length ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
       (COURSE !== 'intermediate' ? link('Open Beginner console', CONSOLE.beginner) : '') + (COURSE !== 'beginner' ? link('Open Intermediate console', CONSOLE.intermediate) : '') + '</div>' : '';
-    var todoHtml = '<div class="todo"><div class="hd">Do this week' + (todo.length && weekly ? ' · by Wednesday' : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
+    var todoHtml = '<div class="todo"><div class="hd">To do' + (todo.length && !closed() ? ' · ' + dueText() : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
       (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var body = '<div class="sub" style="margin-top:10px"></div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) +
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary>' + (PERIOD === 'last4' ? '<span class="rank">' + (r.rank || '–') + '</span>' : '') + '<span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) +
       '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></summary>' +
-      '<div class="card">' + '<div class="meta sub">' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
+      '<div class="card">' + '<div class="meta sub"><b>📅 ' + PNAME[PERIOD] + ': ' + longR(PERIOD) + '</b><br>' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
 
   function history(h) {
@@ -1273,7 +1327,7 @@
       var cells = MONTHS.map(function (m, i) { var v = x.months[i + 1]; return '<td><span class="dot" title="' + pct(v) + '" style="background:' + (v == null ? 'var(--panel2)' : color(v)) + '"></span></td>'; }).join('');
       return '<tr><td class="nm">' + esc(x.name) + '</td>' + cells + '<td class="mono">' + x.monthsAtTarget + '</td><td class="mono" style="color:' + (x.monthsBelow85 >= 2 ? 'var(--ap)' : 'inherit') + '">' + x.monthsBelow85 + '</td><td class="mono">' + x.weeksWithMisses + '</td></tr>';
     }).join('');
-    return '<h2>Repeat record, ' + DATA.year + '</h2><div class="sub">Each square is one month. Green 95%+, yellow 85–94%, orange 70–84%, red below 70%, dark = no data. 2 or more months below 85% means a private improvement plan.</div>' +
+    return '<h2>Repeat record, ' + DATA.year + '</h2><div class="sub">Each square is one calendar month, up to today. Green 95%+, yellow 85–94%, orange 70–84%, red below 70%, dark = no data. 2 or more months below 85% means a private improvement plan.</div>' +
       '<div style="overflow-x:auto"><table class="yr"><tr><th></th>' + MONTHS.map(function (m) { return '<th>' + m + '</th>'; }).join('') + '<th>AT<br>95%</th><th>BELOW<br>85%</th><th>WEEKS<br>MISSED</th></tr>' + rows + '</table></div>';
   }
 
@@ -1314,12 +1368,13 @@
     if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1, 'comment']);
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1, 'student']);
     norm(r); rows = rows.filter(function (x, i) { return i < 3 || x[1]; });
-    box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks' : 'Example trainer, last 4 weeks') + '</div>' + rows.map(function (x) {
+    box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks (' + shortR('last4') + ')' : 'Example trainer, 4 weeks') + '</div>' + rows.map(function (x) {
       return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b' + (x[2] < 0 ? ' class="neg"' : '') + '>' + x[1] + ' ' + (x[1] === 1 ? x[3] : x[4] || x[3] + 's') + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
       '<div class="ptRow"><span>' + (own ? 'Your points' : 'Points') + '</span><b>' + r.points + '</b></div><div class="ptRow"><span>The most ' + (own ? 'you' : 'they') + ' could get</span><b>' + r.fullPoints + '</b></div>' +
       '<div class="ptRow tot"><span>' + (own ? 'Your score' : 'Score') + ': ' + r.points + ' ÷ ' + r.fullPoints + '</span><b>' + (r.pct == null ? '–' : r.pct + '%') + '</b></div>' + (own ? traceList(r) : '') +
       '<div class="ptH">Is my score good?</div><div class="ptRow"><span><span class="chip c-Excellent">⭐ Excellent</span></span><b>90% or more</b></div><div class="ptRow"><span><span class="chip c-Good">✅ On track</span></span><b>80% to 89%</b></div><div class="ptRow"><span><span class="chip c-Growing">🌱 Growing</span></span><b>below 80%</b></div>' +
       '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
+    niceDatesIn(box);
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
   var ME_OPEN = false;
@@ -1331,13 +1386,14 @@
     if (!p) { $('out').innerHTML = '<div class="card sub">This period is not available yet. Tap another period, or try again in a few minutes.</div>'; return; }
     var rows = p.rows || [];
     centreTabs();
+    dateLabels();
     var scored = rows.filter(function (r) { return !r.unassigned && r.score != null; });
     var TT = p.team, team = TT ? (TT.possible ? TT.earned / TT.possible : null) : scored.length ? scored.reduce(function (a, r) { return a + r.earned; }, 0) / scored.reduce(function (a, r) { return a + r.possible; }, 0) : null;
     var rated = scored.filter(function (r) { return !r.tooFew; });
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + stuckAllBox() + '<div class="result"><div class="sub">' + PNAME[PERIOD] + ': ' + longR(PERIOD) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
@@ -1345,12 +1401,13 @@
     var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
     $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
     PERIOD = keepP; COURSE = keepC;
-    html += '<div class="sub" style="margin:10px 0">' + (CENTRE === 'all' ? '' : '<b>' + esc(CENTRE) + '.</b> ') + (PERIOD === 'last4' ? 'Last 4 weeks. Highest score first.' : esc(p.label) + '. The rank is on Last 4 weeks.') + (CENTRE !== 'all' ? '' : canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
+    html += whenBox() + '<div class="sub" style="margin:10px 0">' + (CENTRE !== 'all' ? '' : canObs || DATA.openUntil ? 'Tap a name to open.' : 'Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += CENTRE !== 'all' ? centreRows() : (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
     html += chSection() + (canObs ? '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button>' : '') +
       (canObs ? '<button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' : '') + '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + crSection() + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details>' : '');
     $('out').innerHTML = html;
+    niceDatesIn($('out')); niceDatesIn($('mine'));
     if ($('myCard')) $('myCard').ontoggle = function () { ME_OPEN = this.open; };
     wireObsForm();
     wireLeave();
@@ -1377,8 +1434,8 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, function () { prompt('Copy this:', txt); });
       else prompt('Copy this:', txt);
     };
-    if ($('copyBtn')) $('copyBtn').onclick = function () { copyOut(summaryText(rows, p.label), this); };
-    if ($('copyPrivBtn')) $('copyPrivBtn').onclick = function () { copyOut(privateMessages(rows, p.label), this); };
+    if ($('copyBtn')) $('copyBtn').onclick = function () { copyOut(niceDates(summaryText(rows, longR(PERIOD))), this); };
+    if ($('copyPrivBtn')) $('copyPrivBtn').onclick = function () { copyOut(niceDates(privateMessages(rows, PNAME[PERIOD].toLowerCase() + ', ' + longR(PERIOD))), this); };
     $('reloadBtn').onclick = function () { this.textContent = 'Refreshing…'; this.disabled = true; REFRESHING = true; parent.postMessage({ source: 'trainer-scorecard-reload' }, '*'); };
     if (REFRESHED) { $('reloadBtn').textContent = '✓ Refreshed at ' + REFRESHED; var rb = $('reloadBtn'); setTimeout(function () { if (rb.isConnected) rb.textContent = 'Refresh scores'; }, 4000); REFRESHED = ''; }
   }
