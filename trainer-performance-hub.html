@@ -137,11 +137,13 @@
   .nextMeet { display: block; width: 100%; min-height: 48px; text-align: left; background: #2A2130; border: 0; border-left: 4px solid var(--ni); border-radius: 8px; padding: 10px 12px; margin: 12px 0; color: var(--text); font: 15px/1.4 'DM Sans', sans-serif; cursor: pointer; } .nextMeet span { display: block; color: var(--muted); font-size: 14px; }
   .pageTabs .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: var(--ni); color: var(--navy); font: 700 12px/20px 'JetBrains Mono', monospace; }
   @media (max-width: 420px) { .pageTabs { gap: 0; } .pageTabs button { font-size: 13px; padding: 4px 2px; } .pageTabs .n { margin-left: 2px; padding: 0 4px; } }
+  /* Mobile friendly (Kian, 27 Dec 2026): 16px stops iPhones zooming in; 44px is easy to tap */
+  .wrap input:not([type=checkbox]):not([type=hidden]), .wrap select, .wrap textarea { font-size: 16px !important; min-height: 44px; }
   .mbBox { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
   .mbH { font: 700 18px 'Sora', sans-serif; margin-bottom: 6px; } .mbT { font: 700 15px 'Sora', sans-serif; color: var(--teal); margin: 18px 0 4px; }
   .mbWarn { border-left: 4px solid var(--ni); background: #2A2130; border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .mbGap { color: var(--ni); font-weight: 700; }
   .mbF, .mbSay { padding-left: 20px; margin: 6px 0; } .mbF li { margin: 4px 0; } .mbSay li { margin: 10px 0; } .mbL { display: block; margin-top: 12px; font-weight: 700; } .mbL textarea { margin-top: 4px; font-weight: 400; }
-  .mbMsg { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--navy); border-radius: 8px; padding: 10px; font: 14px/1.5 'DM Sans', sans-serif; } .mbBox details { margin-top: 10px; } .mbFold { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; } .mbFold > summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; } .mbFold > summary::-webkit-details-marker { display: none; } .mbFold > summary::after { content: '+'; font-size: 20px; color: var(--teal); } .mbFold[open] > summary::after { content: '\2212'; } .mbDo { color: var(--ni); font-weight: 700; font-size: 13px; } .mbOk { color: var(--teal); font-weight: 700; font-size: 13px; } .mbTop li { margin: 8px 0; } .mbBox summary { cursor: pointer; min-height: 32px; font-weight: 700; } .mbBox .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .mbMsg { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--navy); border-radius: 8px; padding: 10px; font: 14px/1.5 'DM Sans', sans-serif; } .mbBox details { margin-top: 10px; } .mbFold { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; } .mbFold > summary { min-height: 48px; padding: 4px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; } .mbFold > summary::-webkit-details-marker { display: none; } .mbFold > summary::after { content: '+'; font-size: 20px; color: var(--teal); } .mbFold[open] > summary::after { content: '\2212'; } .mbDo { color: var(--ni); font-weight: 700; font-size: 13px; } .mbOk { color: var(--teal); font-weight: 700; font-size: 13px; } .mbTop li { margin: 8px 0; } .mbBox summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; } .mbBox .btn:disabled { opacity: .4; cursor: not-allowed; }
   .btn:active { transform: scale(.98); opacity: .75; }
   .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
   .disabled { opacity: .45; pointer-events: none; }
@@ -764,7 +766,7 @@
     else { if (SV_ID && /taken|no longer open/i.test(d.error || '')) SV_ID = ''; CR_MSG = d.error || 'Could not save.'; }
     CR_OPEN = true; render();
   }
-  var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
+  var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:16px \'DM Sans\',sans-serif';
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
@@ -965,7 +967,7 @@
     each('[data-mbok]', function (c) { c.onchange = function () { MB[c.getAttribute('data-mbok')].ok = c.checked; live(c.getAttribute('data-mbok')); }; });
     each('[data-mbcopy]', function (b) { b.onclick = function () { mbCopy(mbMsg(MB[b.getAttribute('data-mbcopy')]), b); }; });
     each('[data-mbuse]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mbuse'), m = MB[k], t = document.querySelector('.careForm[data-k="' + k + '"] [data-f="notes"]');
-      if (t) { t.value = MB_PARTS.map(function (q) { return q[1].replace('the child', m.name).replace('The child', m.name) + ': ' + m.v[q[0]].trim(); }).join('\n').slice(0, 1500); t.scrollIntoView({ block: 'center' }); b.textContent = '✓ Added below. Now save the parent meeting'; } }; });
+      if (t) { t.value = MB_PARTS.map(function (q) { return q[1].replace('the child', m.name).replace('The child', m.name) + ': ' + m.v[q[0]].trim(); }).join('\n').slice(0, 1500); keepDraft(t.closest('.careForm')); t.scrollIntoView({ block: 'center' }); b.textContent = '✓ Added below. Now save the parent meeting'; } }; });
   }
   function briefData(d) {
     var b = MB[d.key]; if (!b || !b.loading) return;   // closed again, or an old answer
@@ -975,14 +977,28 @@
     mbDraw(d.key);
   }
 
+  /* What a trainer types in the interview or meeting form is kept while the page is open: a failed save or a refresh must not empty it. */
+  var DRAFT = {};
+  function dFields(f) { return [].slice.call(f.querySelectorAll('[data-f], [data-q]')).map(function (t) { return [t, t.getAttribute('data-f') || 'q:' + t.getAttribute('data-q')]; }); }
+  function dId(f) { return f.getAttribute('data-k') + '|' + f.getAttribute('data-part'); }
+  function keepDraft(f) { if (!f || !f.getAttribute('data-k')) return; var d = DRAFT[dId(f)] = {}; dFields(f).forEach(function (x) { d[x[1]] = x[0].type === 'checkbox' ? x[0].checked : x[0].value; }); }
+  ['input', 'change'].forEach(function (ev) { $('out').addEventListener(ev, function (e) { keepDraft(e.target.closest('.careForm')); }); });
+  function putDrafts() {
+    [].forEach.call(document.querySelectorAll('.careForm[data-k]'), function (f) {
+      var d = DRAFT[dId(f)]; if (d) dFields(f).forEach(function (x) { if (x[1] in d) { if (x[0].type === 'checkbox') x[0].checked = d[x[1]]; else x[0].value = d[x[1]]; } });
+      if (CARE_ERR) { var m = document.createElement('div'); m.className = 'mbWarn careErr'; m.setAttribute('role', 'alert'); m.textContent = CARE_ERR + ' What you typed is still here.'; f.insertBefore(m, f.querySelector('[data-save]')); }
+    });
+  }
+  var CARE_ERR = '';
   function wireCare() {
+    putDrafts();
     Array.prototype.forEach.call(document.querySelectorAll('[data-brief]'), function (b) {
       b.onclick = function () { var k = b.getAttribute('data-brief'), q = k.split('|'); if (MB[k] && MB[k].okData) { delete MB[k]; mbDraw(k); return; }
         MB[k] = { loading: true }; mbDraw(k); try { parent.postMessage({ source: 'care-brief', payload: { memberId: q[0], milestone: q[1] } }, '*'); } catch (e) {} };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mb]'), mbWire);
     Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
-      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; render(); };
+      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
       b.onclick = function () {
@@ -990,7 +1006,7 @@
         var payload = { memberId: k[0], milestone: k[1], part: part };
         if (part === 'interview') { payload.answers = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-q]'), function (t) { payload.answers[t.getAttribute('data-q')] = t.value; }); }
         else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.type === 'checkbox' ? t.checked : t.value; });
-        b.disabled = true; b.textContent = 'Saving…';
+        CARE_ERR = ''; b.disabled = true; b.textContent = 'Saving…';
         try { parent.postMessage({ source: 'care-save', payload: payload }, '*'); } catch (e) {}
       };
     });
@@ -1000,12 +1016,15 @@
     var a = $('careAccept'); if (a) a.onclick = function () { a.disabled = true; a.textContent = 'Saving…'; try { parent.postMessage({ source: 'care-accept' }, '*'); } catch (e) {} };
   }
   function careSaved(d) {
+    CARE_ERR = '';
     if (d.ok) {
+      if (d.set == null) Object.keys(CARE_OPEN).forEach(function (k) { delete DRAFT[k + '|' + CARE_OPEN[k]]; });
       CARE_OPEN = {};
       CARE_MSG = d.set != null
         ? 'Home Coach set for ' + d.set + ' students.' + (d.skipped ? ' ' + d.skipped + ' left for you to place by hand, because their suggested trainer is at the cap.' : '') + (d.mentors ? ' ' + d.mentors + ' Starter records now name the Home Coach as mentor.' : '') + ' Refreshing…'
         : (d.warning ? d.warning + ' ' : '') + (d.mentors ? 'Starter record updated with this mentor. ' : '') + 'Saved. Refreshing…';
     }
+    else if (Object.keys(CARE_OPEN).length) { CARE_ERR = d.error || 'Could not save.'; CARE_MSG = ''; }
     else CARE_MSG = d.error || 'Could not save.';
     render();
   }
