@@ -190,6 +190,21 @@
   .rkpt { text-align: right; font: 700 22px/1.1 'JetBrains Mono', monospace; color: var(--teal); } .rkpt small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
   .focus { border: 1px solid var(--good); border-radius: 12px; padding: 12px; margin-top: 12px; } .focus > .sub:first-child { color: var(--good); font-weight: 700; }
   @media (max-width: 480px) { #periodTabs .tab, #courseTabs .tab { min-width: 30%; padding-left: 4px; padding-right: 4px; } }
+  /* Meetings tab: the rules as a picture (28 Dec 2026) */
+  .mg { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 8px 0 10px; }
+  .mg h3 { font: 700 15px/1.35 'Sora', sans-serif; margin: 0 0 8px; color: var(--text); } .mg h3 ~ h3 { margin-top: 18px; }
+  .mg-flow { list-style: none; margin: 0; padding: 0; }
+  .mg-flow li { position: relative; padding: 0 0 14px 42px; font-size: 15px; color: #C9D2E6; } .mg-flow li:last-child { padding-bottom: 0; }
+  .mg-flow li::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--line); } .mg-flow li:last-child::before { display: none; }
+  .mg-flow i { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: var(--teal); color: var(--navy); font: 700 14px/28px 'JetBrains Mono', monospace; text-align: center; }
+  .mg-flow b { display: block; color: var(--text); font-size: 16px; line-height: 28px; }
+  .mg-bar { height: 10px; border-radius: 99px; background: var(--panel2); overflow: hidden; margin-top: 14px; } .mg-bar u { display: block; height: 100%; border-radius: 99px; background: var(--teal); transform-origin: left; }
+  .mg-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-top: 4px; }
+  .mg-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px dashed var(--line); font-size: 15px; } .mg-row b { font: 700 15px 'JetBrains Mono', monospace; white-space: nowrap; color: var(--muted); } .mg-row.win b { color: var(--teal); }
+  .mg details { border-top: 1px solid var(--line); } .mg details p { margin: 0 0 12px; font-size: 15px; color: #C9D2E6; }
+  .mg summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; list-style: none; } .mg summary::-webkit-details-marker { display: none; }
+  .mg summary::after { content: '＋'; color: var(--teal); } .mg details[open] > summary::after { content: '－'; }
+  @media (prefers-reduced-motion: no-preference) { .mg-bar.play u { animation: mgfill 1.6s ease-out both; } @keyframes mgfill { from { transform: scaleX(0); } } }
 </style>
 </head>
 <body>
@@ -768,10 +783,39 @@
     CR_OPEN = true; render();
   }
   var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:16px \'DM Sans\',sans-serif';
+  /* The rules as steps, a 14-day bar and short answers (28 Dec 2026). Facts: studentCareCore.js, trainerScoreCore.js, commissionRules.js. */
+  var RULES_OPEN = {}, RULES_PLAYED = false;
+  var QF = function (k, title, text) { return '<details data-rule="' + k + '"' + (RULES_OPEN[k] ? ' open' : '') + '><summary>' + title + '</summary><p>' + text + '</p></details>'; };
+  var RF = function (l, v, win) { return '<div class="mg-row' + (win ? ' win' : '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
+  function careRules() {
+    var play = RULES_PLAYED ? '' : ' play'; if (TAB === 'meet') RULES_PLAYED = true;
+    return '<div class="mg"><h3>What to do for each of your students</h3><ol class="mg-flow">' +
+      '<li><i>1</i><b>The child reaches a mark</b>Starter class 4, or every 12 sessions. The 14 days start.</li>' +
+      '<li><i>2</i><b>Talk to the child</b>Ask the 4 questions. Save the interview.</li>' +
+      '<li><i>3</i><b>Talk to the parent</b>About 5 minutes: what the child did, where they are stuck, the next step. Save it.</li></ol>' +
+      '<div class="mg-bar' + play + '" aria-hidden="true"><u></u></div><div class="mg-ends"><span>Mark reached</span><span>Day 14: both saved</span></div></div>';
+  }
+  function careAnswers() {
+    var q = QF, row = RF;
+    return '<div class="mg"><h3>Your points</h3>' + row('Interview and parent meeting both saved in time', '2 points', true) + row('Only one saved, or late', '0 points') +
+      '<div style="height:10px"></div>' +
+      q('who', 'Who does this?', 'The child\'s Home Coach: the one trainer who looks after that child. Kian or the head facilitator chooses the Home Coach. For a Starter child, Kian does this before the first class.') +
+      q('reach', 'The parent does not answer, or says no?', '<b>No answer:</b> try on two different days within the 14 days, then choose "parent not reachable". <b>Said no:</b> choose "parent declined" and write what they said. Both count as the parent meeting. You still need the child\'s interview.') +
+      q('pay', 'How do I get the Home Coach commission?', 'When a Starter child buys a full plan, paid from 1 January 2027, you get <b>RM50 (Beginner) or RM75 (Intermediate)</b>. All three must be recorded first: the end-of-Starter report, the interview and the parent meeting. The report is due 48 hours after class 4.') +
+      q('three', 'I taught fewer than 3 of the 4 Starter classes?', 'The Home Coach should teach at least 3 of the 4. Kian plans the classes, so if he gives you fewer, you do not lose points or commission.') +
+      q('old', 'What are catch-up interviews?', 'For active students who passed a mark before 21 December 2026. Do one for each child, both parts, by 31 January 2027. No points are lost or won.') +
+      '</div>';
+  }
+  function dueText(iso) {   // "3 Jan, 6 days left"
+    var p = String(iso || '').split('-'); if (p.length !== 3) return esc(iso);
+    var n = Math.round((Date.UTC(+p[0], p[1] - 1, +p[2]) - Math.floor((Date.now() + 8 * 3600000) / 86400000) * 86400000) / 86400000);
+    var d = +p[2] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1] - 1];
+    return d + (n > 1 ? ', ' + n + ' days left' : n === 1 ? ', 1 day left' : n === 0 ? ', today' : '');
+  }
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
-    html += '<div class="sub" style="margin:6px 0">After Starter, and after every 12 sessions: do the student interview, then the parent meeting. You have 14 days.</div><details class="sub" style="margin-bottom:10px"><summary style="cursor:pointer">Read the rules</summary>Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 January 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</details>';
+    html += careRules();
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
@@ -782,7 +826,7 @@
       var k = d.s.memberId + '|' + d.x.key, open = CARE_OPEN[k] || '';
       html += '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
         '<div class="item"><span><b>' + esc(d.s.name) + '</b> · ' + esc(d.x.label) + (C.canManage ? ' · ' + esc(d.s.coachName || 'no Home Coach') : '') + '</span>' +
-        '<span class="n' + (d.x.status === 'overdue' ? ' miss' : '') + '">' + (d.x.status === 'overdue' ? 'Overdue ' : 'By ') + esc(d.x.dueBy) + '</span></div>' +
+        '<span class="n' + (d.x.status === 'overdue' ? ' miss' : '') + '">' + (d.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(d.x.dueBy) + '</span></div>' +
         '<div style="display:flex;gap:8px;margin-top:6px">' +
         '<button class="tab' + (open === 'interview' ? ' on' : '') + '" data-care="' + esc(k) + '|interview"' + (d.x.interviewDone ? ' disabled' : '') + '>' + (d.x.interviewDone ? 'Interview done' : 'Record interview') + '</button>' +
         '<button class="tab' + (open === 'meeting' ? ' on' : '') + '" data-care="' + esc(k) + '|meeting"' + (d.x.meetingDone ? ' disabled' : '') + '>' + (d.x.meetingDone ? 'Parent meeting done' : 'Record parent meeting') + '</button></div>';
@@ -819,7 +863,7 @@
       catchUp.forEach(dueRow);
       html += '</details>';
     }
-    html += '</div>';
+    html += '</div>' + careAnswers();
     if (C.canManage && (C.noMeeting || []).length) {
       html += '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Parent declined or not reachable (Kian and head facilitator only)</summary>' + C.noMeeting.map(function (t) {
         return '<div class="item"><span><b>' + esc(t.name) + '</b></span><span class="n">' + t.declined + ' declined, ' + t.notReachable + ' not reachable, of ' + t.saved + '</span></div>' + t.list.map(function (x) { return '<div class="sub">' + esc(x.day) + ' · ' + esc(x.student) + ' · ' + esc(x.how) + ': ' + esc(x.notes) + '</div>'; }).join(''); }).join('') + '</details>';
@@ -1735,6 +1779,7 @@
     wireSp();
     msGuide();
     wireOld();
+    document.querySelectorAll('[data-rule]').forEach(function (el) { el.ontoggle = function () { RULES_OPEN[el.getAttribute('data-rule')] = this.open; }; });
     if ($('restBox')) $('restBox').ontoggle = function () { REST_OPEN = this.open; };
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
