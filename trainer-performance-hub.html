@@ -10,39 +10,38 @@
 <style>
   :root {
     --navy: #0B1120; --panel: #121A2E; --panel2: #18223A; --line: #24304D;
-    --teal: #00C9A7; --text: #E8EDF7; --muted: #8C99B5;
+    --teal: #00C9A7; --text: #E8EDF7; --muted: #AAB6CF;
     --ex: #00C9A7; --good: #F5C542; --ni: #FF9F43; --ap: #F5A97F; --grey: #56627E;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--navy); color: var(--text); font: 15px/1.5 'DM Sans', system-ui, sans-serif; }
+  html, body { margin: 0; background: var(--navy); color: var(--text); font: 16px/1.5 'DM Sans', system-ui, sans-serif; }
   .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 48px; }
   h1 { font: 800 24px/1.2 'Sora', sans-serif; margin: 0 0 4px; }
   h2 { font: 700 16px/1.3 'Sora', sans-serif; margin: 28px 0 10px; }
-  .sub { color: var(--muted); font-size: 13px; }
+  .sub { color: var(--muted); font-size: 14px; }
   .mono { font-family: 'JetBrains Mono', monospace; }
   .tabs { display: flex; gap: 6px; margin: 14px 0 0; flex-wrap: wrap; }
   .tab { flex: 1; min-width: 90px; background: var(--panel); border: 1px solid var(--line); color: var(--muted);
-         padding: 9px 8px; border-radius: 10px; font: 600 13px 'Sora', sans-serif; cursor: pointer; text-align: center; }
+         padding: 9px 8px; border-radius: 10px; font: 600 14px 'Sora', sans-serif; cursor: pointer; text-align: center; }
   .tab.on { background: var(--teal); border-color: var(--teal); color: var(--navy); }
-  .step { display: flex; align-items: center; gap: 8px; color: var(--muted); font: 600 11px 'JetBrains Mono', monospace;
-          letter-spacing: .08em; text-transform: uppercase; margin-top: 18px; }
+  .step { display: flex; align-items: center; gap: 8px; color: var(--text); font: 600 14px 'DM Sans', sans-serif; margin-top: 18px; }
   .step b { background: var(--teal); color: var(--navy); width: 20px; height: 20px; border-radius: 50%; display: inline-flex;
-            align-items: center; justify-content: center; font-size: 11px; }
+            align-items: center; justify-content: center; font-size: 13px; }
   details.guide { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; margin-top: 16px; }
   details.guide summary { cursor: pointer; font: 700 15px 'Sora', sans-serif; padding: 12px 0; list-style: none; }
   details.guide summary::after { content: '＋'; float: right; color: var(--teal); }
   details.guide details[open] > summary::after { content: '－'; }
   details.guide[open] > summary::after { content: '－'; }
-  .ptH { font-weight: 700; margin: 14px 0 4px; font-size: 14px; }
-  .ptRow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 14px; }
-  .ptRow b { font-family: 'JetBrains Mono', monospace; color: var(--teal); white-space: nowrap; }
-  .ptRow.zero { opacity: .5; } .ptRow.tot { border-top: 2px solid var(--teal); font-weight: 700; font-size: 16px; }
-  .ptSteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; } .ptSteps div { background: var(--panel2); border-radius: 10px; padding: 8px; font-size: 12.5px; text-align: center; } .ptSteps b { color: var(--teal); }
-  .guide p, .guide li { color: #C9D2E6; font-size: 14px; }
+  .ptH { font-weight: 700; margin: 14px 0 4px; font-size: 15px; }
+  .ptRow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+  .ptRow b { font-family: 'JetBrains Mono', monospace; white-space: nowrap; } .ptRow.tot b { color: var(--teal); }
+  .ptRow.zero, .ptRow.zero b { color: var(--muted); } .ptRow .neg { color: var(--ni); } .ptRow.tot { border-top: 2px solid var(--teal); font-weight: 700; font-size: 16px; }
+  .ptSteps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; } .ptSteps div { background: var(--panel2); border-radius: 10px; padding: 8px; font-size: 13px; text-align: center; } .ptSteps b { color: var(--teal); }
+  .guide p, .guide li { color: #C9D2E6; font-size: 15px; }
   .guide ul { padding-left: 18px; margin: 6px 0 12px; }
   .bands { display: grid; gap: 6px; margin: 8px 0 14px; }
-  .band { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 13px; padding-bottom: 6px; }
-  .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font: 700 12px 'DM Sans', sans-serif; white-space: nowrap; }
+  .band { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; font-size: 14px; padding-bottom: 6px; }
+  .chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font: 700 13px 'DM Sans', sans-serif; white-space: nowrap; }
   .c-Excellent { background: rgba(0,201,167,.15); color: var(--ex); }
   .c-Good { background: rgba(245,197,66,.15); color: var(--good); }
   .c-Growing { background: rgba(255,159,67,.15); color: var(--ni); }
@@ -51,31 +50,32 @@
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-top: 10px; }
   .card.me { border-color: var(--teal); box-shadow: 0 0 0 1px var(--teal) inset; }
   .fold { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; }
-  .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 11px 16px; }
+  .fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 11px 14px; }
+  .fold.me { border-color: var(--teal); }
   .fold > summary::-webkit-details-marker { display: none; }
   .fold[open] > summary { border-bottom: 1px dashed var(--line); }
   .fold .card { border: 0; margin: 0; background: transparent; }
   .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
   .tile { border-radius: 10px; padding: 10px; border: 1px solid; }
-  .tile .l { font-size: 13px; line-height: 1.25; display: flex; justify-content: space-between; gap: 4px; }
+  .tile .l { font-size: 14px; line-height: 1.25; display: flex; justify-content: space-between; gap: 4px; }
   .tile .v { font: 700 24px 'JetBrains Mono', monospace; margin-top: 2px; }
-  .tile .v small { font-size: 13px; }
-  .tile .s { font-size: 13px; margin-top: 2px; }
-  .tile .q { cursor: pointer; border: 1px solid currentColor; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-  .tile .h { display: none; font-size: 13px; color: #C9D2E6; margin-top: 6px; }
+  .tile .v small { font-size: 14px; }
+  .tile .s { font-size: 14px; margin-top: 2px; }
+  .tile .q { cursor: pointer; border: 1px solid currentColor; border-radius: 50%; width: 28px; height: 28px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .tile .h { display: none; font-size: 14px; color: #C9D2E6; margin-top: 6px; }
   .tile.showh .h { display: block; }
   .t-ok { background: rgba(0,201,167,.12); border-color: rgba(0,201,167,.5); color: #9fe1cb; } .t-ok .v { color: var(--teal); }
   .t-low { background: rgba(239,159,39,.12); border-color: rgba(239,159,39,.55); color: #FAC775; } .t-low .v { color: #EF9F27; }
   .t-bad { background: rgba(245,169,127,.12); border-color: rgba(245,169,127,.5); color: #F5D9C8; } .t-bad .v { color: var(--ap); }
   .t-na { background: var(--panel2); border-color: var(--line); color: var(--muted); } .t-na .v { color: var(--muted); font-size: 16px; }
   .tile.wide { grid-column: 1 / -1; }
-  .tag { display: inline-block; font-size: 11px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 8px; margin: 4px 0 2px; }
   .t-out { background: transparent; border: 1px dashed var(--line); color: var(--muted); } .t-out .v { color: var(--text); }
   .rk-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 14px; margin-top: 6px; }
-  .rk-hd { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .rk-hd { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
   .rk-hd small { font-weight: 400; color: var(--muted); }
   .rk { list-style: none; margin: 0; padding: 0; }
-  .rk li { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; padding: 3px 0; color: var(--text); }
+  .rk li { display: flex; align-items: flex-start; gap: 7px; font-size: 14px; padding: 3px 0; color: var(--text); }
   .rk li .rk-nm { font-weight: 600; flex: none; width: 82px; }
   .rk li .why { color: var(--muted); }
   /* the exact steps under a level that is not ready (23 Dec 2026) */
@@ -85,37 +85,37 @@
   .rk .rk-do li { display: block; padding: 1px 0; color: #C9D2E6; overflow-wrap: anywhere; }
   .rk .rk-do li b { color: var(--text); font-weight: 600; }
   details.rk-more { flex-basis: 100%; margin: 0 0 3px 24px; }
-  details.rk-more > summary { cursor: pointer; color: var(--teal); font-size: 13px; padding: 5px 0; }
+  details.rk-more > summary { cursor: pointer; color: var(--teal); font-size: 14px; padding: 5px 0; }
   details.rk-more[open] > summary { color: var(--muted); }
   details.rk-more .rk-do { margin-left: 0; }
   .rk-i { flex: none; width: 17px; height: 17px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font: 700 11px 'DM Sans', sans-serif; margin-top: 1px; }
   .rk-i.yes { background: var(--teal); color: var(--navy); width: 15px; height: 15px; font-size: 10px; border: 1px solid var(--teal); }
   .rk-i.no { border: 2px solid #FF5C6C; color: #FF5C6C; width: 13px; height: 13px; font-size: 10px; }
   .rk-i.man { border: 1.5px dashed var(--muted); color: var(--muted); width: 14px; height: 14px; }
-  .todo { margin-top: 12px; font-size: 14px; line-height: 1.7; }
-  .todo .hd { font-weight: 700; font-size: 13px; color: var(--text); }
+  .todo { margin-top: 12px; font-size: 15px; line-height: 1.7; }
+  .todo .hd { font-weight: 700; font-size: 14px; color: var(--text); }
   .todo .red { color: var(--ap); }
-  details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-top: 10px; }
-  .tab { padding-top: 7px !important; padding-bottom: 7px !important; }
+  details.more > summary { cursor: pointer; color: var(--muted); font-size: 14px; margin-top: 10px; }
+  .tab { min-height: 44px; }
   .card.unassigned { background: #1E1520; border-color: #4A2333; }
   .top { display: flex; align-items: center; gap: 12px; }
   .rank { font: 800 18px 'Sora', sans-serif; color: var(--muted); width: 28px; }
   .who { flex: 1; min-width: 0; }
   .who .nm { font: 700 16px 'Sora', sans-serif; }
-  .who .meta { color: var(--muted); font-size: 12px; }
+  .who .meta { color: var(--muted); font-size: 13px; }
   .pct { font: 700 26px 'JetBrains Mono', monospace; }
   .bar { height: 6px; background: var(--panel2); border-radius: 99px; overflow: hidden; margin-top: 10px; }
   .bar i { display: block; height: 100%; background: var(--teal); }
   .items { margin-top: 12px; display: grid; gap: 5px; }
-  .item { display: grid; grid-template-columns: 1fr auto; font-size: 13px; color: #C9D2E6; }
+  .item { display: grid; grid-template-columns: 1fr auto; font-size: 14px; color: #C9D2E6; }
   .item .n { font-family: 'JetBrains Mono', monospace; color: var(--text); }
   .item .n.miss { color: var(--ap); }
   details.miss { margin-top: 10px; }
-  details.miss summary { cursor: pointer; color: var(--ap); font-weight: 700; font-size: 13px; }
-  details.miss li { font-size: 13px; color: #C9D2E6; margin: 3px 0; }
-  .action { margin-top: 10px; font-size: 13px; background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
+  details.miss summary { cursor: pointer; color: var(--ap); font-weight: 700; font-size: 14px; }
+  details.miss li { font-size: 14px; color: #C9D2E6; margin: 3px 0; }
+  .action { margin-top: 10px; font-size: 14px; background: var(--panel2); border-radius: 10px; padding: 8px 10px; }
   .action b { color: var(--teal); }
-  table.yr { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  table.yr { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; }
   table.yr th, table.yr td { padding: 6px 3px; text-align: center; border-bottom: 1px solid var(--line); }
   table.yr th { color: var(--muted); font: 600 10px 'JetBrains Mono', monospace; }
   table.yr td.nm { text-align: left; font-weight: 700; white-space: nowrap; }
@@ -131,6 +131,13 @@
   .err { color: var(--ap); }
   .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--teal); color: var(--navy);
            padding: 8px 14px; border-radius: 10px; font-weight: 700; display: none; }
+  .btn { min-height: 48px; } a.btn.ghost { display: inline-flex !important; align-items: center; min-height: 44px; }
+  summary { min-height: 44px; display: list-item; padding-top: 10px !important; padding-bottom: 10px !important; } .fold > summary { display: flex; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .stats div { background: var(--panel2); border-radius: 12px; padding: 10px 6px; text-align: center; font-size: 13px; color: var(--muted); }
+  .stats b { display: block; font: 700 24px/1.2 'JetBrains Mono', monospace; color: var(--text); } .stats div:first-child b { color: var(--teal); }
+  .focus { border: 1px solid var(--good); border-radius: 12px; padding: 12px; margin-top: 12px; } .focus > .sub:first-child { color: var(--good); font-weight: 700; }
+  @media (max-width: 480px) { #periodTabs .tab, #courseTabs .tab { min-width: 30%; padding-left: 4px; padding-right: 4px; } }
 </style>
 </head>
 <body>
@@ -138,21 +145,7 @@
   <h1>Trainer Performance</h1>
   <div class="sub" id="gen">Loading…</div>
 
-  <div class="step"><b>1</b> Choose period</div>
-  <div class="tabs" id="periodTabs">
-    <button class="tab on" data-v="last4">Last 4 weeks (rank)</button>
-    <button class="tab" data-v="week">This week</button>
-    <button class="tab" data-v="lastWeek">Last week</button>
-    <button class="tab" data-v="month">This month</button>
-    <button class="tab" data-v="lastMonth">Last month</button>
-    <button class="tab" data-v="year">This year</button>
-  </div>
-  <div class="step"><b>2</b> Choose course</div>
-  <div class="tabs" id="courseTabs">
-    <button class="tab on" data-v="all">All</button>
-    <button class="tab" data-v="beginner">Beginner</button>
-    <button class="tab" data-v="intermediate">Intermediate</button>
-  </div>
+  <div id="mine"></div>
 
   <details class="guide" id="guide">
     <summary>How do I get points?</summary>
@@ -160,7 +153,7 @@
     <div class="ptH">One student, one class</div>
     <div class="ptRow"><span>⭐ Logged + good comment</span><b>2</b></div>
     <div class="ptRow"><span>📝 Logged + weak comment, not improved in time</span><b>0</b></div>
-    <div class="ptRow"><span>❓ Came to class, but not logged</span><b>−1</b></div>
+    <div class="ptRow"><span>❓ Came to class, but not logged</span><b class="neg">−1</b></div>
     <div class="ptH">When?</div>
     <div class="ptSteps"><div><b>8pm</b><br>Write your comment</div><div><b>That night</b><br>See your grade and why</div><div><b>By Wednesday</b><br>Improve it once</div></div>
     <p class="sub">🌱 January is for learning: improve any comment until 31 January. Results and the minus point start on 1 February.</p>
@@ -209,7 +202,7 @@
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> trainers who pass come first, then the most points. Same points? More students per class ranks higher, then more Home Coach students, then alphabetical. The rank uses the last 4 weeks. Trainers on class for fewer than half of the class days are shown as part-time and not ranked, because they had fewer chances to earn points. Fewer than 10 points of tasks = not ranked yet. <b>Fair for busy trainers:</b> a class of builds is worth the same as a class of lessons, covering a class counts as your own, and Home Coach work above your student cap does not lower your tasks on time. <b>Not in your rank:</b> students per class, Readiness, and work outside class such as workshops, trial classes and making lessons.</p>
-    <p><b>Your card:</b> five tiles (Points, Students per class, Comment quality, Improvements, Readiness) with ↑/↓ against last week or last month, then <b>Do this week</b> (up to 3 actions: missed tasks first, then stopped students, overdue interviews, weak comments, quiet students), then <b>Details</b> with every line. Tap <b>?</b> on a tile for what it means. Other trainers are folded: tap a name to open. Same % = more students per class ranks higher. From Monday to Friday the page opens on Last week.</p>
+    <p><b>Your coaching card</b> is at the top and always shows the last 4 weeks: your numbers, what you do well, and one thing to work on. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 points to your rank, at most 4 a month. No suggestions = nothing lost.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
@@ -227,6 +220,23 @@
     <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and points.</p>
     <p class="sub"><b>Still testing:</b> a number looks wrong or unfair? Tap Challenge a measure. We tell you before anything new counts.</p>
   </details>
+
+  <h2 style="margin-top:32px">Team ranking and results</h2>
+  <div class="step"><b>1</b> Choose a period</div>
+  <div class="tabs" id="periodTabs">
+    <button class="tab on" data-v="last4">Last 4 weeks</button>
+    <button class="tab" data-v="week">This week</button>
+    <button class="tab" data-v="lastWeek">Last week</button>
+    <button class="tab" data-v="month">This month</button>
+    <button class="tab" data-v="lastMonth">Last month</button>
+    <button class="tab" data-v="year">This year</button>
+  </div>
+  <div class="step"><b>2</b> Choose a course</div>
+  <div class="tabs" id="courseTabs">
+    <button class="tab on" data-v="all">All</button>
+    <button class="tab" data-v="beginner">Beginner</button>
+    <button class="tab" data-v="intermediate">Intermediate</button>
+  </div>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
 </div>
@@ -924,9 +934,11 @@
     var f = it('sessionNote').total > it('sessionNote').done ? 'sessionNote' : noLog ? 'missingLog' : q && (C.weakOpen || q.pctGood < 80) ? q.next : list.length ? list[0].k : 'keep', K = COACH[f];
     var canRw = q && (q.weak || []).some(function (w) { return w.until && !w.editedSince; });
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
-      (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your coaching card</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 Until 31 January 2027 we are all learning. Try things, ask, and improve. Results count from 1 February.</div>' : '') : '') + vs +
+      (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your coaching card</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 Until 31 January 2027 we are all learning. Try things, ask, and improve. Results count from 1 February.</div>' : '') +
+        '<div class="stats"><div><b>' + r.points + '</b>points' + (r.rank ? ', rank ' + r.rank : '') + '</div><div><b>' + (C.graded ? C.gradedGood + '/' + C.graded : '–') + '</b>good comments</div><div><b>' + (r.tooFew ? '–' : Math.round(100 * r.score) + '%') + '</b>tasks on time</div></div>' +
+        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : r.tooFew ? '<div class="sub" style="margin-top:6px">Too few tasks to rate yet.</div>' : '') : '') + vs +
       '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('') +
-      '<div style="border:1px solid var(--teal);border-radius:12px;padding:12px;margin-top:12px"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'One thing to work on') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
+      '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'One thing to work on') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
       (K.ex ? '<div class="sub" style="margin-top:8px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(K.ex) + '</div>' : '') +
       (canRw ? '<button class="tab on ptGo" data-n="' + id + '" data-to="rwList" style="margin-top:10px;width:100%">Improve my comments (' + C.weakOpen + ')</button>' : '') + '</div>';
@@ -947,7 +959,7 @@
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
-    html += '<div style="margin-top:12px"><b>Points: <span class="mono" style="color:var(--teal)">' + r.points + '</span></b>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + (r.partTime ? ' · part-time, not ranked' : '') + (r.tooFew ? ' · too few tasks to rate yet' : ' · ' + Math.round(100 * r.score) + '% on time') +
+    if (!mine) html += '<div style="margin-top:12px"><b>Points: <span class="mono" style="color:var(--teal)">' + r.points + '</span></b>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + (r.partTime ? ' · part-time, not ranked' : '') + (r.tooFew ? ' · too few tasks to rate yet' : ' · ' + Math.round(100 * r.score) + '% on time') +
       '<div class="sub">' + r.taskPoints + ' from classes and tasks' + (C.good ? ' + ' + C.good + ' for good comments' : '') + (r.ideaPoints ? ' + ' + r.ideaPoints + ' for improvements' : '') + (C.weakFinal ? ' − ' + C.weakFinal : '') + (r.missingLogs ? ' − ' + r.missingLogs : '') + '</div></div>';
     if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Everything still open (' + more.length + ')</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
@@ -957,6 +969,11 @@
   function wirePts() {
     Array.prototype.forEach.call(document.querySelectorAll('.ptGo'), function (b) {
       b.onclick = function () {
+        if (b.closest('#mine') && (PERIOD !== 'last4' || COURSE !== 'all')) {
+          PERIOD = 'last4'; COURSE = 'all';
+          [['periodTabs', PERIOD], ['courseTabs', COURSE]].forEach(function (x) { [].forEach.call($(x[0]).children, function (t) { t.classList.toggle('on', t.getAttribute('data-v') === x[1]); }); });
+          render();
+        }
         var box = Array.prototype.filter.call(document.querySelectorAll('[data-trainer]'), function (x) { return x.getAttribute('data-trainer') === b.getAttribute('data-n'); })[0];
         var t = box && box.querySelector('details.' + b.getAttribute('data-to')); if (!t) return;
         for (var n = t; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
@@ -1012,7 +1029,7 @@
     if (R) mine = (R.byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
     if (prevKind && DATA.ratio && DATA.ratio[prevKind]) prevMine = (DATA.ratio[prevKind].byTrainer || []).filter(function (x) { return String(x.name).toLowerCase() === nm; })[0];
     var help2 = 'Students you logged ÷ classes on the days you were on duty (Saturday 3, Sunday 4, empty classes included). Target ' + T + '. It depends mostly on the roster.';
-    var t2 = !R ? tile('t-na', 'Students / class', 'See month tabs', 'Not on the year view', help2)
+    var t2 = !R ? tile('t-na', 'Students / class', '–', 'Tap This month to see it', help2)
       : !mine ? tile('t-na', 'Students / class', '–', 'No class days yet', help2)
       : tile('t-out', 'Students / class', Number(mine.avg).toFixed(1) + ' <small>/ ' + T + '</small>',
           (mine.avg >= T ? '✓ ' : '') + mine.pct + '% of target' + (prevMine ? arrow(mine.avg, prevMine.avg, 1) : ''), help2);
@@ -1062,19 +1079,16 @@
       }
       carry = '<div class="sub" style="margin-top:6px"><b>From last week:</b> ' + (bits.length ? bits.join(' · ') : '✓ nothing left open') + '</div>';
     }
-    var link = function (label, url) { return '<a class="btn ghost" style="width:auto;margin:0;padding:7px 12px;font-size:13px;text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>'; };
+    var link = function (label, url) { return '<a class="btn ghost" style="width:auto;margin:0;padding:7px 12px;font-size:14px;text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="' + url + '">' + label + ' ↗</a>'; };
     var cons = todo.length ? '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
       (COURSE !== 'intermediate' ? link('Open Beginner console', CONSOLE.beginner) : '') + (COURSE !== 'beginner' ? link('Open Intermediate console', CONSOLE.intermediate) : '') + '</div>' : '';
     var todoHtml = '<div class="todo"><div class="hd">Do this week' + (todo.length && weekly ? ' · by Wednesday' : '') + '</div>' + (todo.length ? todo.slice(0, 3).map(function (t, i) { return '<div>' + (i + 1) + '. ' + t + '</div>'; }).join('') +
       (extra ? '<div class="sub">+' + extra + ' more in Details</div>' : '') : '<div class="sub">✓ Nothing to do. Well done.</div>') + cons + carry + '</div>';
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
-    var head = '<div class="top"><div class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</div>' +
-      '<div class="who"><div class="nm">' + esc(r.name) + (me ? ' <span class="chip c-Excellent" style="margin-left:6px">This is you</span>' : '') + '</div><div class="meta">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div></div></div>';
     var body = '<div class="sub" style="margin-top:10px"><b>Points make your rank. Tasks on time (%) is the pass mark.</b> Students per class and Readiness are not in them.</div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    if (me) return '<div class="card me" id="myCard" data-trainer="' + esc(r.name) + '">' + head + body + '</div>';
-    return '<details class="fold" data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + '</span></span>' +
-      '<span style="text-align:right"><span class="mono" style="color:' + (r.tooFew ? 'var(--muted)' : r.passes ? 'var(--teal)' : 'var(--ap)') + ';font-weight:700">' + (r.tooFew ? '–' : r.points + ' pts') + '</span> <span class="sub">' + (r.partTime ? 'part-time' : pct(r.tooFew ? null : r.score)) + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time' : r.tooFew ? 'not rated yet' : pct(r.score) + ' on time') + '</span></span>' +
+      '<span style="text-align:right"><span class="mono" style="color:' + (r.tooFew ? 'var(--muted)' : r.passes ? 'var(--teal)' : 'var(--ap)') + ';font-weight:700">' + (r.tooFew ? '–' : r.points + ' pts') + '</span> <span class="chip ' + chipClass(r.rating) + '">' + esc(r.rating || '–') + '</span></span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
 
@@ -1125,10 +1139,11 @@
     if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1]);
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1]);
     box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks' : 'Example trainer, last 4 weeks') + '</div>' + rows.map(function (x) {
-      return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b>' + x[1] + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
+      return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b' + (x[2] < 0 ? ' class="neg"' : '') + '>' + x[1] + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
       '<div class="ptRow tot"><span>' + (own ? 'Your points' : 'Total') + '</span><b>' + r.points + '</b></div><p class="sub">Most points = rank 1. More classes and better comments always add points.' + (own && r.score != null ? ' Tasks on time: ' + Math.round(100 * r.score) + '%. The pass mark is 85%.' : ' Pass mark: 85% of tasks on time.') + '</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
+  var ME_OPEN = false;
   function render() {
     if (!DATA) return;
     if (DATA.error) { $('out').innerHTML = '<div class="card err">Could not load scores: ' + esc(DATA.error) + '</div>'; return; }
@@ -1140,20 +1155,23 @@
     var TT = p.team, team = TT ? (TT.possible ? TT.earned / TT.possible : null) : scored.length ? scored.reduce(function (a, r) { return a + r.earned; }, 0) / scored.reduce(function (a, r) { return a + r.possible; }, 0) : null;
     var rated = scored.filter(function (r) { return !r.tooFew; });
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
-    var html = '<div class="step"><b>3</b> Result</div><div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+    var html = '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:' + color(team) + '">' + pct(team) + '</span></div>' +
       '<div class="sub">' + (TT ? TT.atTarget : atTarget) + ' of ' + (TT ? TT.rated : rated.length) + ' rated trainers at target (95%+)</div>' + ratioBox() + '</div>';
     var canObs = DATA.observation && DATA.observation.canObserve;
-    var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
-    if (hasMe) html = pointsBox(rows.filter(function (r) { return r.email === DATA.me; })[0], true) + olderBox() + html;
-    html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
-      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = points over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same points = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it.' + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
+    // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
+    var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
+    var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
+    $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
+    PERIOD = keepP; COURSE = keepC;
+    html += '<h2>Ranking</h2><div class="sub">' + (PERIOD === 'last4' ? 'Most points first.' : 'For your own tracking. The rank is on the Last 4 weeks tab.') + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
-    html += '<button class="btn" id="copyBtn">Copy summary for the Lark group</button>' +
+    html += '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button>' +
       (canObs ? '<button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' : '') + '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + crSection() + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details>' : '');
     $('out').innerHTML = html;
+    if ($('myCard')) $('myCard').ontoggle = function () { ME_OPEN = this.open; };
     wireObsForm();
     wireLeave();
     if (LEAVE_NOTE && $('lvBox')) { $('lvBox').open = true; if ($('mgrBox')) $('mgrBox').open = true; }
