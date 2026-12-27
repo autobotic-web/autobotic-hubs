@@ -137,6 +137,22 @@
   .hero .k { font-size: 14px; font-weight: 700; } .hero .n { font: 700 46px/1.05 'JetBrains Mono', monospace; color: var(--teal); } .hero .n small { font: 700 18px 'DM Sans', sans-serif; }
   .hero .r { text-align: right; font-size: 14px; } .hero .r b { display: block; font: 700 26px/1.2 'JetBrains Mono', monospace; }
   .hero { flex-wrap: wrap; } .aim { flex-basis: 100%; font-size: 14px; }
+  /* Autobotic Problem-Solving Level (Kian, 27 Dec 2026): hero text, thick font */
+  .ms { border: 2px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 12px; background: var(--panel2); }
+  .ms .msK { font: 800 15px/1.25 'Sora', sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+  .ms .msN { font: 800 58px/1 'Sora', sans-serif; letter-spacing: -.02em; margin-top: 8px; }
+  .ms .msM { font: 800 20px/1.25 'Sora', sans-serif; margin-top: 4px; }
+  .ms .msT { font: 700 15px 'DM Sans', sans-serif; margin-top: 10px; }
+  .msBar { display: flex; gap: 4px; margin-top: 12px; } .msBar i { flex: 1; height: 14px; border-radius: 4px; background: var(--line); position: relative; }
+  .msBar i.flr::after { content: 'Target'; position: absolute; left: 0; top: 18px; font: 700 12px 'DM Sans', sans-serif; color: var(--teal); font-style: normal; white-space: nowrap; }
+  .msBar i.flr { outline: 2px solid var(--teal); outline-offset: 1px; }
+  .msNums { display: flex; gap: 4px; margin-top: 22px; } .msNums span { flex: 1; text-align: center; font: 700 12px 'JetBrains Mono', monospace; color: var(--muted); }
+  .msA { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); } .msA:first-of-type { margin-top: 12px; }
+  .msA .lv { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 800 24px 'Sora', sans-serif; color: var(--navy); }
+  .msA b { font: 800 16px 'Sora', sans-serif; }
+  .L1, .L2 { color: var(--ap); } .L3 { color: var(--good); } .L4 { color: var(--teal); } .L5, .L6 { color: #7FB6FF; }
+  .B1, .B2 { background: var(--ap); } .B3 { background: var(--good); } .B4 { background: var(--teal); } .B5, .B6 { background: #7FB6FF; } .B0 { background: var(--grey); color: var(--text) !important; }
+  .msTbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; } .msTbl td, .msTbl th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; } .msTbl td:first-child { font: 800 18px 'Sora', sans-serif; }
   .aim .track { position: relative; height: 12px; border-radius: 99px; background: var(--panel2); margin: 6px 0 4px; } .aim .track i { display: block; height: 100%; border-radius: 99px; background: var(--teal); } .aim.Growing .track i { background: var(--good); }
   .aim .track u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--text); border-radius: 2px; } .aim .ends { display: flex; justify-content: space-between; color: var(--muted); } .aim .say { margin-top: 6px; }
   .c-Growing { color: var(--good); background: rgba(245,197,66,.15); } .c-Good { color: var(--ex); background: rgba(0,201,167,.15); } .c-Excellent { color: var(--navy); background: var(--ex); }
@@ -240,6 +256,10 @@
     <div class="ptRow"><span>✍️ Comment on every finished lesson, and help students finish the quiz, by Wednesday.</span></div>
     <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and score.</p>
     <p class="sub"><b>Still testing:</b> a number looks wrong or unfair? Tap Challenge a measure. We tell you before anything new counts.</p>
+  </details>
+  <details class="guide" id="msGuide">
+    <summary>Autobotic Problem-Solving Level: the 6 levels</summary>
+    <div id="msGuideBody" class="sub">Loading…</div>
   </details>
 
   <h2 style="margin-top:32px">Team ranking</h2>
@@ -1117,7 +1137,7 @@
     var wellHtml = '<div style="font-weight:700;color:var(--teal);margin-top:10px">⭐ What ' + (mine ? 'you do' : 'they do') + ' well</div>' + well.slice(0, 3).map(function (t) { return '<div style="padding:3px 0">✓ ' + esc(t) + '</div>'; }).join('');
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
       (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
-        '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) +
+        '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) + mindsetBox(r, true) +
         (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
       (mine ? '' : wellHtml) +
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'Do this next') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
@@ -1143,13 +1163,54 @@
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
-    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + stuckBox(r, false) + growthBox(r, false) + traceList(r);
+    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + stuckBox(r, false) + mindsetBox(r, false) + growthBox(r, false) + traceList(r);
     if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">What is still open</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
       (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss" style="margin-top:8px">See each one by name</button>' : '') + '</details>';
     return html + (mine ? '</details>' : '') + '</div>';
   }
   var MINE_MORE = false, SHOW_AWARDS = false;
+  /* Autobotic Problem-Solving Level (Kian, 27 Dec 2026): "easy to be seen", "bold it and make it hero text with thick font".
+     One level per area from the backend (mindsetCore.js). The headline is the lowest area: the mindset file says
+     "below level 4 in any area that matters, you need a plan to move". Never part of the score. */
+  function msOf(r) { var M = DATA.mindset; return M && M.by ? M.by[r.name] : null; }
+  function msMode(n) { var L = ((DATA.mindset || {}).levels || []).filter(function (x) { return x.n === n; })[0]; return L || { mode: '', status: '' }; }
+  function mindsetBox(r, mine) {
+    var m = msOf(r), M = DATA.mindset; if (!m || !M) return '';
+    var fl = M.floor || 4, lv = m.lowest, who = mine ? 'You are' : esc(r.name) + ' is';
+    var head = '<div class="msK">Autobotic Problem-Solving Level</div>';
+    if (lv == null) return '<div class="ms" id="' + (mine ? 'msMine' : '') + '">' + head + '<div class="msM" style="color:var(--muted)">No level yet</div><div class="sub" style="margin-top:6px">Not enough classes in the last 4 weeks. Our target for every trainer: <b>Level ' + fl + ' or higher</b>.</div></div>';
+    var gap = fl - lv, tgt = gap > 0 ? '<span class="L' + lv + '">' + gap + ' level' + (gap === 1 ? '' : 's') + ' below our target.</span>' : lv === fl ? '<span class="L4">On target. Next: Level ' + (M.aim || 5) + ', where we aim.</span>' : '<span class="L5">Above target. This is where we aim.</span>';
+    var bar = '<div class="msBar">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= lv ? 'B' + lv : '') + (n === fl ? ' flr' : '') + '"></i>'; }).join('') + '</div><div class="msNums">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
+    var areas = m.areas.map(function (a) {
+      var n = a.level, md = n == null ? '' : msMode(n).mode;
+      return '<div class="msA"><div class="lv B' + (n == null ? 0 : n) + '">' + (n == null ? '–' : n) + '</div><div><b>' + esc(a.label) + '</b>' + (md ? ' <span class="sub">· ' + esc(md) + '</span>' : '') + (a.key === m.focus ? ' <span class="chip c-Growing">Start here</span>' : '') +
+        '<div class="sub" style="margin-top:2px">' + esc(a.why) + '</div>' + (a.next && (n == null || n < (M.aim || 5)) ? '<div style="margin-top:2px;font-size:14px"><b style="font:700 14px \'DM Sans\',sans-serif">To move up:</b> ' + esc(a.next) + '</div>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="ms"' + (mine ? ' id="msMine"' : '') + '>' + head + '<div class="msN L' + lv + '">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div>' +
+      '<div class="msT">Our target: <b>Level ' + fl + ' or higher</b>, in every area. ' + tgt + '</div>' + bar +
+      '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level.</div>' + areas +
+      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score.</div></div>';
+  }
+  function msGuide() {
+    var M = DATA.mindset, b = $('msGuideBody'); if (!b) return; if (!M || !M.levels) { $('msGuide').style.display = 'none'; return; }
+    b.innerHTML = '<div class="focus" style="margin-top:4px"><b>Level ' + M.floor + ' is the floor.</b> It is not a bar for a promotion. It is the least we expect from everyone on this team.</div>' +
+      '<table class="msTbl"><tr><th>Lvl</th><th>What it looks like</th></tr>' + M.levels.map(function (l) { return '<tr><td class="L' + l.n + '">' + l.n + '</td><td><b>' + esc(l.mode) + '</b> <span class="chip" style="background:var(--panel2)"><span class="L' + l.n + '">' + esc(l.status) + '</span></span><br>' + esc(l.looks) + '</td></tr>'; }).join('') + '</table>' +
+      '<p><b>We reward</b> the absence of problems, not just the resolution of them. Prevention is harder to see than firefighting, which is why we look for it on purpose.</p>' +
+      '<p><b>We do not accept</b> Level 3 activity dressed as results: repeated patches on the same problem, busy work that changes nothing for good.</p>' +
+      '<p><b>We expect:</b> if you are below Level ' + M.floor + ' in any area, you need a plan to move. Not eventually. Now.</p>' +
+      '<p><b>Ask yourself before any fix:</b> am I solving this, or just postponing it?</p>' +
+      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons.</p>';
+  }
+  // Managers: every trainer's level in each area, lowest first
+  function mindsetAllBox() {
+    var M = DATA.mindset; if (!M || !M.by) return '';
+    var names = Object.keys(M.by).filter(function (n) { return M.by[n].rated; }).sort(function (a, b) { return M.by[a].lowest - M.by[b].lowest || a.localeCompare(b); }); if (!names.length) return '';
+    var cell = function (a) { return '<td style="text-align:center"><span class="L' + (a.level || 0) + '" style="font:800 18px \'Sora\',sans-serif">' + (a.level == null ? '–' : a.level) + '</span></td>'; };
+    return '<div class="card" id="msAll" style="margin-top:12px"><b>Autobotic Problem-Solving Level, by trainer</b><div class="sub">Only Kian and Max see this table. Target: Level ' + M.floor + ' or higher in every area. Last 4 weeks.</div>' +
+      '<table class="msTbl"><tr><th>Trainer</th><th>Log</th><th>Comments</th><th>Stuck</th><th>Improve</th></tr>' + names.map(function (n) { var m = M.by[n]; return '<tr><td style="font:700 15px \'DM Sans\',sans-serif">' + esc(n) + '</td>' + m.areas.map(cell).join('') + '</tr>'; }).join('') + '</table>' +
+      '<div class="sub" style="margin-top:6px">– means not enough data yet. Use it in the coaching talk: start with the lowest area.</div></div>';
+  }
   /* Stuck plan (Kian, 27 Dec 2026). A student at the limit keeps the trainer's 2 points when the
      trainer writes what they will try next and tells the parent, within 7 days. */
   var SP_KEY = '', SP_TEXT = '', SP_HOW = '', SP_ON = '', SP_MSG = '', MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -1395,7 +1456,7 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + mindsetAllBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
@@ -1418,6 +1479,7 @@
     wireRw();
     wirePts();
     wireSp();
+    msGuide();
     wireOld();
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
