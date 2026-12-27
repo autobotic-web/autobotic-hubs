@@ -124,6 +124,11 @@
             border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
   .result .big { font: 800 20px 'Sora', sans-serif; }
   .btn { background: var(--teal); color: var(--navy); border: 0; border-radius: 10px; padding: 10px 14px; font: 700 14px 'Sora', sans-serif; cursor: pointer; width: 100%; margin-top: 14px; }
+  .mbBox { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
+  .mbH { font: 700 18px 'Sora', sans-serif; margin-bottom: 6px; } .mbT { font: 700 15px 'Sora', sans-serif; color: var(--teal); margin: 18px 0 4px; }
+  .mbWarn { border-left: 4px solid var(--ni); background: #2A2130; border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .mbGap { color: var(--ni); font-weight: 700; }
+  .mbF, .mbSay { padding-left: 20px; margin: 6px 0; } .mbF li { margin: 4px 0; } .mbSay li { margin: 10px 0; } .mbL { display: block; margin-top: 12px; font-weight: 700; } .mbL textarea { margin-top: 4px; font-weight: 400; }
+  .mbMsg { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--navy); border-radius: 8px; padding: 10px; font: 14px/1.5 'DM Sans', sans-serif; } .mbBox details { margin-top: 10px; } .mbBox summary { cursor: pointer; min-height: 32px; font-weight: 700; } .mbBox .btn:disabled { opacity: .4; cursor: not-allowed; }
   .btn:active { transform: scale(.98); opacity: .75; }
   .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
   .disabled { opacity: .45; pointer-events: none; }
@@ -768,12 +773,14 @@
       if (open === 'meeting') {
         var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
         html += '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
+          '<button class="btn ghost" data-brief="' + esc(k) + '">Prepare for this meeting: summary and what to say</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' +
           '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
           '<div class="sub" style="margin-top:8px">Only if the parent could not be reached: choose "parent not reachable" above and give two tries on two different days.<br>If the parent said no: choose "parent declined", with the date you asked, and write what the parent said. It counts as done. Kian sees how often each trainer uses these two.</div>' +
           '<div style="display:flex;gap:8px"><label class="sub" style="flex:1">1st try<input type="date" data-f="try1" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="flex:1">2nd try<input type="date" data-f="try2" max="' + today + '" style="width:100%;' + SEL + '"></label></div>' +
           '<label class="sub" style="display:block;margin-top:8px">What you told the parent: strengths, what to improve, next step. If not reachable: how you tried each time and what happened. If declined: what the parent said.<textarea rows="3" maxlength="1500" data-f="notes" style="width:100%;' + SEL + '"></textarea></label>' +
+          '<label class="sub" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" data-f="groupOpened" style="width:22px;height:22px"> The parent logged in and opened the private group during the meeting</label>' +
           '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
       }
       html += '</div>';
@@ -809,7 +816,110 @@
     }
     return html;
   }
+  /* ---- Prepare for this meeting (27 Dec 2026) ----
+     The four parts are written beforehand from the class records and checked by the trainer. An empty part shows
+     "Not recorded": the page never guesses. What to say and the WhatsApp message follow the four boxes as they are typed. */
+  var MB = {};
+  var MB_PARTS = [['done', 'What the child has done'], ['stuck', 'Where the child gets stuck'], ['help', 'What helps the child'], ['next', 'Next step']];
+  var MB_KIND = ['lazy', 'naughty', 'slow', 'weak', 'stupid', 'impatient', 'gives up', 'giving up', 'careless', 'problem child'];
+  var MB_ASK = [
+    ['"How much is it?"', 'Only give prices you have checked on the website. "I\'ll send you the current plans today."'],
+    ['"We need to think about it."', '"Of course. May I message you on [day]?" Agree the day. Don\'t push.'],
+    ['"Is my child really learning, or just playing?"', 'Show the build or the code. "Let me show you what this does, and what your child wrote."'],
+    ['"Will this help at school?"', '"It practises logical thinking and problem solving. I can\'t promise better exam marks."'],
+    ['"My child says it\'s boring or hard."', '"Thank you for telling me. Which part?" Write it down, then say what you will change next class.'],
+    ['You don\'t know the answer', '"Good question. I\'ll check and reply by tomorrow."']];
+  function mbFull(b) { return MB_PARTS.every(function (q) { return String(b.v[q[0]] || '').trim().length > 5; }); }
+  function mbLow(t) { t = String(t || '').trim().replace(/[.]+$/, ''); return t; }
+  function mbSay(b) {
+    var v = function (k, h) { return String(b.v[k] || '').trim() ? esc(mbLow(b.v[k])) + '.' : '<span class="mbGap">[' + h + ']</span>'; }, n = esc(b.name), st = b.milestone === 'starter';
+    var out = [
+      ['Ask first, then listen', '"Thank you for your time. First, what does ' + n + ' tell you about class?"'],
+      [st ? 'Show what the child has done' : 'Show what is new in the last 12 sessions', '"Let me show you what ' + n + (st ? ' has done with us so far. ' : ' has done in the last 12 sessions. ') + v('done', 'what the child did') + '"<br><span class="sub">Show the real build, or a photo or video, while you talk.</span>'],
+      ['Be honest about what is hard', '"This is the part we are working on. ' + v('stuck', 'what is still hard') + ' What helps: ' + v('help', 'what helps the child') + '"'],
+      ['Give the next step', '"The next step is: ' + v('next', 'one clear next step') + ' At home, ask ' + n + ' to show you and explain how it works."']];
+    if (st && !(b.brief && b.brief.signed)) out.push(['Offer the way to continue', '"I suggest <span class="mbGap">[level]</span>, because <span class="mbGap">[reason]</span>. There are two ways to continue: the Joining plan or the Full Stage plan. I\'ll send you both today. Which would suit your family?"<br><span class="sub">Prices only from the website. If they need time, agree the day you will message them.</span>']);
+    else out.push(['Agree one goal', '"For the next 12 sessions, I would like ' + n + ' to reach this step. Is there anything else you hope to see?"<br><span class="sub">Write down the answer. Then check the sessions left and tell the PIC if they are running low.</span>']);
+    return out;
+  }
+  function mbMsg(b) {
+    var v = function (k) { return mbLow(b.v[k]) + '.'; }, l = b.links || {}, st = b.milestone === 'starter';
+    return 'Hi, thank you for your time today. Here is a short summary for ' + b.name + ':\n\n' +
+      (st ? '1. What ' + b.name + ' has done so far: ' : '1. New in the last 12 sessions: ') + v('done') + '\n\n2. What we are working on: ' + v('stuck') + '\n\n3. What helps: ' + v('help') + '\n\n4. Next step: ' + v('next') +
+      '\n\nAt home, please ask ' + b.name + ' to show you and explain how it works.' +
+      (l.update ? '\n\nParent Update (lessons, our comments and certificates). This link is only for your family, so please don\'t share it:\n' + l.update : '') +
+      (l.qr ? '\n\nPhotos, videos and certificates: open this link or scan the QR code on the student card, then log in with ' + b.name + '\'s account:\n' + l.qr : '') +
+      '\n\nThank you,\nAutobotic AI and Robotics Education';
+  }
+  function mbLive(k) {
+    var b = MB[k], full = mbFull(b), all = MB_PARTS.map(function (q) { return b.v[q[0]]; }).join(' ').toLowerCase();
+    var bad = MB_KIND.filter(function (w) { return new RegExp('\\b' + w + '\\b').test(all); });
+    return (bad.length ? '<div class="mbWarn">Say this more kindly: "' + bad.join('", "') + '". Say what you saw, not what the child is.</div>' : '') +
+      '<div class="mbT">3. What to say</div><div class="sub">Use your own words. Do not read it out.</div><ol class="mbSay">' + mbSay(b).map(function (x) { return '<li><b>' + x[0] + '</b><br>' + x[1] + '</li>'; }).join('') + '</ol>' +
+      '<div class="mbT">4. Show the parent where to see everything (3 minutes)</div>' + mbShow(b) +
+      '<details><summary>If the parent asks a hard question</summary>' + MB_ASK.map(function (q) { return '<p><b>' + q[0] + '</b><br>' + q[1] + '</p>'; }).join('') + '</details>' +
+      '<div class="mbT">5. WhatsApp message, on the same day</div>' + (full ? '<pre class="mbMsg">' + esc(mbMsg(b)) + '</pre>' : '<div class="sub">Fill in all four parts first. The message then appears here.</div>') +
+      '<button class="btn" data-mbcopy="' + esc(k) + '"' + (full && b.ok ? '' : ' disabled') + '>Copy the WhatsApp message</button>' +
+      '<button class="btn ghost" data-mbuse="' + esc(k) + '"' + (full && b.ok ? '' : ' disabled') + '>Put the four parts in my meeting record</button>' +
+      (full && !b.ok ? '<div class="sub">Tick "I checked" above first.</div>' : '');
+  }
+  function mbShow(b) {
+    var l = b.links || {}, n = esc(b.name), w = (l.notes || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
+    if (!l.qr) return w + (l.update ? '<p>For now, open the Parent Update link together: it shows the lessons, our comments and the certificates.</p>' : '');
+    return w + '<ol class="mbSay"><li>Ask the parent to scan the QR code on the student card <b>with their own phone</b>.</li><li>They log in with ' + n + '\'s account. Help them if they forgot the password. Never send a password by WhatsApp.</li>' +
+      '<li>In the private group, look at one photo or video together.</li><li>Open the <b>Report &amp; Certificate</b> tab, and read one of our comments together.</li></ol>' +
+      '<p>"This is ' + n + '\'s private group. We post photos and videos from class here, and the reports and certificates are here too."</p>';
+  }
+  function briefHtml(k) {
+    var b = MB[k]; if (!b) return '';
+    if (b.loading) return '<div class="sub" style="margin-top:8px">Loading the records…</div>';
+    if (!b.okData) return '<div class="mbWarn">' + esc(b.error || 'Could not load.') + '</div>';
+    var f = b.facts, li = function (a, t) { return '<li><b>' + a + ':</b> ' + t + '</li>'; }, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : (/s$/.test(w) ? 'es' : 's')); };
+    var h = '<div class="mbBox"><div class="mbH">' + esc(b.name) + (b.milestone === 'starter' ? ' · after Starter' : ' · last 12 sessions') + '</div>';
+    h += ((b.brief && b.brief.flags) || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
+    if (f.quietDays > 21) h += '<div class="mbWarn">The last logged class was ' + f.quietDays + ' days ago. Ask the parent how the child is before you talk about the next step.</div>';
+    h += '<div class="mbT">1. The facts</div><ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + esc(f.from) + ' to ' + esc(f.to) + '), with ' + esc(f.trainers.join(', '))) +
+      li('Lessons finished', f.finished.length ? f.finished.map(esc).join(', ') : 'none recorded') +
+      li('Quizzes', f.quizAverage == null ? 'no score recorded' : 'average ' + f.quizAverage + '%' + (f.quizHard.length ? '. Hard ones: ' + f.quizHard.map(function (q) { return esc(q.title) + ' (' + q.right + '/' + q.of + (q.fails ? ', ' + q.fails + ' failed tries' : '') + ')'; }).join('; ') : '')) +
+      (f.videos ? li('Showcase videos', String(f.videos)) : '') + (f.certificates.length ? li('Certificates', f.certificates.map(esc).join(', ')) : '') +
+      (f.upNext.length ? li('Not finished yet in this level', f.upNext.map(esc).join(', ')) : '') + '</ul>' +
+      (b.interview ? '<details><summary>The student\'s own words (interview)</summary>' + b.interview.map(function (q) { return '<p><b>' + esc(q.label) + '</b><br>' + esc(q.answer) + '</p>'; }).join('') + '</details>'
+        : '<div class="mbWarn">The student interview is not recorded yet. Do it first: it tells you what the child likes and what to improve.</div>') +
+      '<details><summary>All class comments (' + f.comments.length + ')</summary>' + f.comments.map(function (c) { return '<p><b>' + esc(c.on) + ' · ' + esc(c.item) + ' · ' + esc(c.by) + '</b><br>' + (c.note ? esc(c.note) : 'No comment') + '</p>'; }).join('') + '</details>';
+    h += '<div class="mbT">2. The summary: check every line</div><div class="sub">' + (b.brief ? 'Written by Claude from the class records' + (b.brief.upTo ? ' up to ' + esc(b.brief.upTo) : '') + '. Change anything that is not right.' : 'Not written yet. Fill in the four parts from the comments above.') + '</div>';
+    h += MB_PARTS.map(function (q) { var e = !String(b.v[q[0]] || '').trim();
+      return '<label class="mbL">' + q[1] + (e ? ' <span class="mbGap">Not recorded. Ask the child or the last trainer, then write it.</span>' : '') + '<textarea rows="3" maxlength="500" data-mbp="' + q[0] + '" data-mbk="' + esc(k) + '" style="width:100%;' + SEL + ';font-size:16px">' + esc(b.v[q[0]] || '') + '</textarea></label>'; }).join('');
+    h += '<label class="mbL" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-mbok="' + esc(k) + '"' + (b.ok ? ' checked' : '') + ' style="width:22px;height:22px"> I checked the four parts. They are true for ' + esc(b.name) + '.</label>';
+    return h + '<div data-mblive="' + esc(k) + '">' + mbLive(k) + '</div></div>';
+  }
+  function mbDraw(k) { var e = document.querySelector('[data-mb="' + k + '"]'); if (e) { e.innerHTML = briefHtml(k); mbWire(e); } }
+  function mbCopy(txt, btn) {
+    var label = btn.textContent, ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();   // execCommand first: see copyOut
+    btn.textContent = ok ? '✓ Copied. Paste it in WhatsApp' : 'Could not copy. Select the text above'; setTimeout(function () { btn.textContent = label; }, 3000);
+  }
+  function mbWire(root) {
+    var each = function (q, fn) { Array.prototype.forEach.call(root.querySelectorAll(q), fn); };
+    var live = function (k) { var e = document.querySelector('[data-mblive="' + k + '"]'); if (e) { e.innerHTML = mbLive(k); mbWire(e); } };
+    each('[data-mbp]', function (t) { t.oninput = function () { var k = t.getAttribute('data-mbk'), b = MB[k]; b.v[t.getAttribute('data-mbp')] = t.value; if (b.ok) { b.ok = false; var c = document.querySelector('[data-mbok="' + k + '"]'); if (c) c.checked = false; } live(k); }; });
+    each('[data-mbok]', function (c) { c.onchange = function () { MB[c.getAttribute('data-mbok')].ok = c.checked; live(c.getAttribute('data-mbok')); }; });
+    each('[data-mbcopy]', function (b) { b.onclick = function () { mbCopy(mbMsg(MB[b.getAttribute('data-mbcopy')]), b); }; });
+    each('[data-mbuse]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mbuse'), m = MB[k], t = document.querySelector('.careForm[data-k="' + k + '"] [data-f="notes"]');
+      if (t) { t.value = MB_PARTS.map(function (q) { return q[1].replace('the child', m.name).replace('The child', m.name) + ': ' + m.v[q[0]].trim(); }).join('\n').slice(0, 1500); t.scrollIntoView({ block: 'center' }); b.textContent = '✓ Added below. Now save the parent meeting'; } }; });
+  }
+  function briefData(d) {
+    var b = MB[d.key]; if (!b) return;
+    var v = {}; MB_PARTS.forEach(function (q) { v[q[0]] = (d.brief && d.brief[q[0]]) || ''; });
+    MB[d.key] = Object.assign({}, d, { okData: d.ok, ok: false, loading: false, v: v });
+    mbDraw(d.key);
+  }
+
   function wireCare() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-brief]'), function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-brief'), q = k.split('|'); if (MB[k] && MB[k].okData) { delete MB[k]; mbDraw(k); return; }
+        MB[k] = { loading: true }; mbDraw(k); try { parent.postMessage({ source: 'care-brief', payload: { memberId: q[0], milestone: q[1] } }, '*'); } catch (e) {} };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mb]'), mbWire);
     Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
       b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; render(); };
     });
@@ -818,7 +928,7 @@
         var f = b.parentNode, k = f.getAttribute('data-k').split('|'), part = f.getAttribute('data-part');
         var payload = { memberId: k[0], milestone: k[1], part: part };
         if (part === 'interview') { payload.answers = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-q]'), function (t) { payload.answers[t.getAttribute('data-q')] = t.value; }); }
-        else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.value; });
+        else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.type === 'checkbox' ? t.checked : t.value; });
         b.disabled = true; b.textContent = 'Saving…';
         try { parent.postMessage({ source: 'care-save', payload: payload }, '*'); } catch (e) {}
       };
@@ -1551,6 +1661,7 @@
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
     if (d && d.source === 'care-open') return careGo(d.memberId);
+    if (d && d.source === 'care-brief-data') return briefData(d);
     if (d && d.source === 'care-saved') return careSaved(d);
     if (d && d.source === 'content-reports') { CR = d; if (CR_MSG && /Refreshing/.test(CR_MSG)) CR_MSG = 'Saved.'; if (DATA) render(); return; }
     if (d && d.source === 'cr-saved') return crSaved(d);
