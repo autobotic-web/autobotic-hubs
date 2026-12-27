@@ -830,6 +830,7 @@
     ['"My child says it\'s boring or hard."', '"Thank you for telling me. Which part?" Write it down, then say what you will change next class.'],
     ['You don\'t know the answer', '"Good question. I\'ll check and reply by tomorrow."']];
   function mbFull(b) { return MB_PARTS.every(function (q) { return String(b.v[q[0]] || '').trim().length > 5; }); }
+  function mbDay(k) { return k ? new Date(k + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
   function mbLow(t) { t = String(t || '').trim().replace(/[.]+$/, ''); return t; }
   function mbSay(b) {
     var v = function (k, h) { return String(b.v[k] || '').trim() ? esc(mbLow(b.v[k])) + '.' : '<span class="mbGap">[' + h + ']</span>'; }, n = esc(b.name), st = b.milestone === 'starter';
@@ -876,16 +877,19 @@
     if (!b.okData) return '<div class="mbWarn">' + esc(b.error || 'Could not load.') + '</div>';
     var f = b.facts, li = function (a, t) { return '<li><b>' + a + ':</b> ' + t + '</li>'; }, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : (/s$/.test(w) ? 'es' : 's')); };
     var h = '<div class="mbBox"><div class="mbH">' + esc(b.name) + (b.milestone === 'starter' ? ' · after Starter' : ' · last 12 sessions') + '</div>';
+    var id = b.identity || {};
+    h += '<div class="sub">Check that this is the right child: <b>' + esc(b.name) + '</b>, ' + esc(b.course || '') + (id.card ? ', student card ' + esc(id.card) : '') + (id.coach ? ', Home Coach ' + esc(id.coach) : '') + '.</div>';
+    h += (id.warn || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
     h += ((b.brief && b.brief.flags) || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
     if (f.quietDays > 21) h += '<div class="mbWarn">The last logged class was ' + f.quietDays + ' days ago. Ask the parent how the child is before you talk about the next step.</div>';
-    h += '<div class="mbT">1. The facts</div><ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + esc(f.from) + ' to ' + esc(f.to) + '), with ' + esc(f.trainers.join(', '))) +
+    h += '<div class="mbT">1. The facts</div><ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + mbDay(f.from) + ' to ' + mbDay(f.to) + '), with ' + esc(f.trainers.join(', '))) +
       li('Lessons finished', f.finished.length ? f.finished.map(esc).join(', ') : 'none recorded') +
-      li('Quizzes', f.quizAverage == null ? 'no score recorded' : 'average ' + f.quizAverage + '%' + (f.quizHard.length ? '. Hard ones: ' + f.quizHard.map(function (q) { return esc(q.title) + ' (' + q.right + '/' + q.of + (q.fails ? ', ' + q.fails + ' failed tries' : '') + ')'; }).join('; ') : '')) +
+      li('Quizzes', f.quizAverage == null ? 'no score recorded' : 'average ' + f.quizAverage + '%' + (f.quizHard.length ? '. Hard ones: ' + f.quizHard.map(function (q) { return esc(q.title) + ' (' + q.right + '/' + q.of + (q.fails ? ', ' + q.fails + (q.fails === 1 ? ' failed try' : ' failed tries') : '') + ')'; }).join('; ') : '')) +
       (f.videos ? li('Showcase videos', String(f.videos)) : '') + (f.certificates.length ? li('Certificates', f.certificates.map(esc).join(', ')) : '') +
       (f.upNext.length ? li('Not finished yet in this level', f.upNext.map(esc).join(', ')) : '') + '</ul>' +
       (b.interview ? '<details><summary>The student\'s own words (interview)</summary>' + b.interview.map(function (q) { return '<p><b>' + esc(q.label) + '</b><br>' + esc(q.answer) + '</p>'; }).join('') + '</details>'
         : '<div class="mbWarn">The student interview is not recorded yet. Do it first: it tells you what the child likes and what to improve.</div>') +
-      '<details><summary>All class comments (' + f.comments.length + ')</summary>' + f.comments.map(function (c) { return '<p><b>' + esc(c.on) + ' · ' + esc(c.item) + ' · ' + esc(c.by) + '</b><br>' + (c.note ? esc(c.note) : 'No comment') + '</p>'; }).join('') + '</details>';
+      '<details><summary>All class comments (' + f.comments.length + ')</summary>' + f.comments.map(function (c) { return '<p><b>' + mbDay(c.on) + ' · ' + esc(c.item) + ' · ' + esc(c.by) + '</b><br>' + (c.note ? esc(c.note) : 'No comment') + '</p>'; }).join('') + '</details>';
     h += '<div class="mbT">2. The summary: check every line</div><div class="sub">' + (b.brief ? 'Written by Claude from the class records' + (b.brief.upTo ? ' up to ' + esc(b.brief.upTo) : '') + '. Change anything that is not right.' : 'Not written yet. Fill in the four parts from the comments above.') + '</div>';
     h += MB_PARTS.map(function (q) { var e = !String(b.v[q[0]] || '').trim();
       return '<label class="mbL">' + q[1] + (e ? ' <span class="mbGap">Not recorded. Ask the child or the last trainer, then write it.</span>' : '') + '<textarea rows="3" maxlength="500" data-mbp="' + q[0] + '" data-mbk="' + esc(k) + '" style="width:100%;' + SEL + ';font-size:16px">' + esc(b.v[q[0]] || '') + '</textarea></label>'; }).join('');
@@ -908,7 +912,8 @@
       if (t) { t.value = MB_PARTS.map(function (q) { return q[1].replace('the child', m.name).replace('The child', m.name) + ': ' + m.v[q[0]].trim(); }).join('\n').slice(0, 1500); t.scrollIntoView({ block: 'center' }); b.textContent = '✓ Added below. Now save the parent meeting'; } }; });
   }
   function briefData(d) {
-    var b = MB[d.key]; if (!b) return;
+    var b = MB[d.key]; if (!b || !b.loading) return;   // closed again, or an old answer
+    if (d.ok && d.memberId + '|' + d.milestone !== d.key) d = { key: d.key, ok: false, error: 'The records did not match this child, so nothing is shown. Please try again.' };
     var v = {}; MB_PARTS.forEach(function (q) { v[q[0]] = (d.brief && d.brief[q[0]]) || ''; });
     MB[d.key] = Object.assign({}, d, { okData: d.ok, ok: false, loading: false, v: v });
     mbDraw(d.key);
