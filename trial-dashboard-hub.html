@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Trial Class Dashboard</title>
+<!-- fonts for the student card picture (15 Dec 2026) -->
+<meta name="robots" content="noindex"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@14,400;14,500;14,600&family=Sora:wght@700;800&display=swap"/>
+<style>
+  :root{--brand:#1b9aaa;--brand2:#0b6e7c;--ink:#15323a;--bg:#f4fafb;--card:#fff;--line:#dbe7ea;--muted:#7a949a;
+    --beg:#5b5bd6;--int:#8a6d56;--good:#1f8a4c;--warn:#d6492f;}
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  body{margin:0;background:var(--bg);color:var(--ink);padding:18px}
+  .wrap{max-width:1000px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(20,60,70,.06);margin-bottom:16px}
+  h1{font-size:22px;margin:0 0 2px} h2{font-size:15px;margin:0 0 12px;color:var(--brand2)}
+  .sub{color:var(--muted);font-size:13px;margin:0}
+  .pill{display:inline-block;background:#e7f5f7;color:var(--brand2);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800;margin-bottom:8px}
+  /* controls */
+  .ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:none;background:#fff;padding:9px 14px;font-size:13px;font-weight:700;color:var(--brand2);cursor:pointer}
+  .seg button.on{background:var(--brand);color:#fff}
+  .ctrls input{padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px}
+  .lab{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;font-weight:700}
+  /* KPIs */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:14px;overflow:hidden}
+  .kpi .v{font-size:24px;font-weight:800;line-height:1.1;word-break:break-word} .kpi .l{font-size:12px;color:var(--muted);margin-top:3px;font-weight:600}
+  .kpi.beg .v{color:var(--beg)} .kpi.int .v{color:var(--int)} .kpi.money .v{color:var(--good)}
+  table{width:100%;border-collapse:collapse;font-size:13px} th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  .right{text-align:right}.num{font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+  .tag.beg{background:#eef0ff;color:#3e3ea8} .tag.int{background:#f6efe8;color:#6b513e}
+  .tag.yes{background:#e7f6ec;color:var(--good)} .tag.no{background:#f1f1f1;color:#999}
+  .tag.starter{background:#fff3d6;color:#8a5a00}
+  .kpi.starter .v{color:#b97700}
+  .since{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+  .bars{display:flex;align-items:flex-end;gap:10px;height:140px;padding-top:8px}
+  .bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+  .bar .col{width:70%;background:linear-gradient(180deg,var(--brand),var(--brand2));border-radius:6px 6px 0 0;min-height:2px}
+  .bar .bl{font-size:10px;color:var(--muted)} .bar .bv{font-size:11px;font-weight:700}
+  .ins{display:flex;gap:9px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.45} .ins:first-child{border-top:none}
+  .dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;margin-top:5px}
+  .dot.good{background:var(--good)} .dot.warn{background:var(--warn)} .dot.info{background:var(--brand)}
+  .btn{background:var(--brand);color:#fff;border:none;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap} .btn:hover{background:var(--brand2)}
+  .btn.sm{padding:5px 9px;font-size:12px} .btn.sec{background:#eef5f6;color:var(--brand2)} .btn.gray{background:#f1f1f1;color:#777}
+  .hide{display:none} .muted{color:var(--muted)} .lock{text-align:center;padding:40px;color:var(--muted)}
+  details summary{cursor:pointer;font-weight:700;color:var(--brand2);font-size:14px}
+  .enrolDate{padding:5px;border:1px solid var(--line);border-radius:7px;font-size:12px}
+  /* Mark sign-ups (11 Dec 2026): with the Starter mentor + Refund columns the table was 1241px
+     in a 998px card, pushing Refund and Save/Undo past the card edge. Related controls are now
+     stacked in one cell (.stack), and the table scrolls inside the card if it ever is too wide. */
+  .stack{display:inline-flex;flex-direction:column;gap:4px;align-items:flex-start}
+  .mini{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .tblwrap{overflow-x:auto}
+  .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+  .filters{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .tag.ok{background:#e7f6ec;color:var(--good)} .tag.soon{background:#fff0d9;color:#a35a00}
+  .tag.done{background:#fde8e4;color:var(--warn)} .tag.unl{background:#f1f1f1;color:#777}
+  .tag.late{background:#fde8e4;color:var(--warn)}
+  tr.rowSoon{background:#fffaf1} tr.rowDone{background:#fff5f3}
+  .lvlSel{padding:6px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:#fff;max-width:200px}
+  .lvlNote{padding:6px;border:1px solid var(--line);border-radius:8px;font-size:12px;width:100%;min-width:160px}
+
+  /* "Help me choose" panel under the level table (27 Dec 2026) */
+  .hfrom{background:#eef6ff;border-left:4px solid var(--brand);border-radius:8px;padding:8px 10px;margin:0 0 8px;font-size:13px}
+  #helpPanel:not(:empty){border:2px solid var(--brand);border-radius:14px;padding:16px;margin-top:14px;max-width:680px}
+  .hq{border-top:1px solid var(--line);padding:12px 0} .hq b{font-size:14px} .hq p{margin:4px 0 8px;font-size:13px}
+  .hq pre{margin:0 0 8px;padding:10px;background:#0f2a30;color:#e9f7f9;border-radius:9px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+  .hopt{display:block;width:100%;text-align:left;min-height:42px;padding:9px 11px;margin-bottom:6px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
+  .hopt.on{border-color:var(--brand);background:#e7f5f7;font-weight:700}
+  .hin{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
+  .hwarn{border-left:4px solid #e0a030;background:#fff6e2;border-radius:7px;padding:8px 11px;margin:6px 0;font-size:13px}
+  .hlab{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+
+  /* student card panel under the Starter table (15 Dec 2026) */
+  .scPanel{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:#fafdfd}
+  .scGrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+  .scImg{display:block;width:100%;height:auto;aspect-ratio:2022/1276;border-radius:12px;background:#0b1120}
+  .scPanel label{font-size:12px;color:#4d6a71;display:block;margin:0 0 3px;font-weight:700}
+  .scPanel input,.scPanel select,.scPanel textarea{width:100%;padding:9px;border:1px solid #b9cdd2;border-radius:9px;font-size:14px;background:#fff;color:var(--ink)}
+  .scPanel input:disabled,.scPanel select:disabled{background:#eef3f4;color:#4d6a71}
+  .scPanel textarea{min-height:150px;resize:vertical;line-height:1.45}
+  .scF{margin-bottom:11px}
+  .scTop{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px} .scTop h3{margin:0;font-size:16px;overflow-wrap:anywhere} .scTop h3:focus{outline:none}
+  .scPick{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line)} .scPick>span{min-width:0;overflow-wrap:anywhere}
+  .scRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .scNote{font-size:12px;color:#4d6a71;margin:4px 0 0;line-height:1.45} .scNote.bad{color:#b0351d;font-weight:700} .scNote.good{color:#1a7a43;font-weight:700}
+  #starters td:last-child .tag{white-space:normal;border-radius:10px} #starters th,#starters td{padding-left:4px;padding-right:4px}   /* 11 columns: keep Action inside the card */
+  .fuBox{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff} .fuBox h4{margin:0 0 10px;font-size:14px}
+  .lnk{background:none;border:none;padding:0;font:inherit;font-size:12px;color:#4d6a71;text-decoration:underline;text-underline-offset:2px;cursor:pointer;text-align:left}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .btn.wa{background:#0b6e7c} .btn.wa:hover{background:#095a66} .btn[disabled],.btn.off{background:#dfe8ea;color:#4d6a71;pointer-events:none;cursor:default}
+
+  /* ---------- phones: every table becomes a stack of cards, controls get finger-sized */
+  @media (max-width:700px){
+    body{padding:10px}
+    .card{padding:14px;border-radius:14px;margin-bottom:12px}
+    h1{font-size:19px}
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi{padding:11px} .kpi .v{font-size:20px}
+    .seg{display:flex;width:100%} .seg button{flex:1;padding:11px 6px}
+    #customWrap{flex-wrap:wrap;width:100%} #customWrap>div{flex:1 1 130px} #customWrap input{width:100%}
+    input,select,.enrolDate{font-size:16px !important;min-height:42px}   /* 16px stops iPhone zoom-on-focus */
+    .btn,.btn.sm{min-height:42px;padding:10px 14px;font-size:14px}
+    .filters>*{flex:1 1 100% !important;min-width:0 !important}
+    .filters input[type=date]{flex:1 1 calc(50% - 4px) !important}
+    .fgrid{grid-template-columns:1fr}
+    .bars{gap:4px;height:130px} .bar .bv{font-size:9px} .bar .bl{font-size:9px}
+
+    table,tbody,tr,td{display:block;width:100%}
+    thead{display:none}
+    tr{border:1px solid var(--line);border-radius:12px;padding:6px 12px;margin-bottom:10px;background:#fff}
+    td{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line);text-align:right}
+    td:last-child{border-bottom:none}
+    td::before{content:attr(data-l);flex:0 0 38%;text-align:left;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+    td:not([data-l])::before{display:none}
+    td:not([data-l]){justify-content:flex-start;text-align:left}
+    td.name{font-size:15px;font-weight:700;justify-content:flex-start;text-align:left;flex-wrap:wrap}
+    td.name::before{display:none}
+    td select,td input{flex:1;width:auto !important;max-width:62%}
+    td.act{justify-content:flex-end;gap:8px} td.act::before{display:none}
+    td.act .btn{flex:1}
+    #checks td.act{flex-wrap:wrap} #checks td.act select{flex:1 1 100%;max-width:none!important;min-height:42px}   /* three buttons: the picker gets its own line */
+    #starters .tag{white-space:normal}   /* the long "1 left" tag was 5px too wide on phones */
+    .lnk{min-height:42px}
+    .scGrid{grid-template-columns:minmax(0,1fr)} .scPanel{padding:12px} .scRow .btn{flex:1}
+    .stack{flex:1;max-width:62%;align-items:stretch}
+    .stack select,.stack input{width:100% !important;max-width:100% !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="locked" class="card hide"><div class="lock"><h1>🔒 Staff only</h1><p>Sign in with a facilitator or head-facilitator account to view the dashboard.</p></div></div>
+
+  <div id="app" class="hide">
+    <div class="card">
+      <span class="pill">Trial Class Dashboard</span>
+      <h1>Trial → Sign-up & Commission</h1>
+      <p class="sub" id="rangeLabel">Loading…</p>
+      <div class="ctrls" style="margin-top:14px">
+        <div class="seg" id="seg">
+          <button data-r="month" class="on">This month</button>
+          <button data-r="lastmonth">Last month</button>
+          <button data-r="year">This year</button>
+          <button data-r="custom">Custom</button>
+        </div>
+        <div id="customWrap" class="hide" style="display:flex;gap:8px">
+          <div><span class="lab">From</span><input id="from" type="date" oninput="setMode('custom')"/></div>
+          <div><span class="lab">To</span><input id="to" type="date" oninput="setMode('custom')"/></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn" onclick="applyCustom()">Apply</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="card">
+      <div class="kpis" id="kpis"></div>
+    </div>
+
+    <!-- Starter sessions left (8 Dec 2026) -->
+    <div class="card" id="startersCard">
+      <h2>⏳ Starter students — sessions left <span id="startersBadge"></span></h2>
+      <p class="sub" style="margin-bottom:10px">Starter Month = 4 sessions. <b>🟠 1 left:</b> talk to the parent now and book the progress meeting (Zoom) for after class 4. <b>🔴 0 left:</b> follow up today. Counted from confirmed Wix bookings since the Starter date. When the parent buys the next plan, the student moves to <b>Signed up</b> automatically. <b>Starter trainer</b> = who logged the child's classes in the teacher console. <b>After class 4:</b> interview the child and write a summary, then meet the parent online. <b>Card</b> = make the student card and send it to the parent on WhatsApp.</p>
+      <div class="filters" id="starterFilters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
+        <label for="stMonth" class="muted" style="font-size:12px;font-weight:700">Started</label>
+        <select id="stMonth" onchange="drawStarters()" style="min-width:150px"><option value="all">All months</option></select>
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="stLow" onchange="drawStarters()"/> Only 1 or 0 left (weekend check)</label>
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;cursor:pointer"><input type="checkbox" id="stTodo" onchange="drawStarters()"/> Interview or meeting to do</label>
+        <span id="stCount" class="muted" style="font-size:12px"></span>
+      </div>
+      <div id="starters" class="tblwrap"><div class="muted" style="font-size:13px">Loading…</div></div>
+      <div id="fuPanel"></div>
+      <div id="cardPanel"></div>
+      <div id="finished" style="margin-top:14px"></div>
+    </div>
+
+    <!-- Recommended level for every trial student (8 Dec 2026) -->
+    <div class="card" id="levelsCard">
+      <h2>🎯 Recommended level — every trial student <span id="levelsBadge"></span></h2>
+      <p class="sub" style="margin-bottom:10px">Trial trainer: give <b>every</b> child a level and one line on why, <b>by 8pm on the trial day</b> — including children who did not take the placement assessment. Tell the PIC before the parents leave. Not sure? Tap <b>Help me choose</b>: six quick checks, then a suggested level and a reason for the parent.</p>
+      <div class="filters">
+        <select id="levelShow" onchange="drawLevels()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff">
+          <option value="missing">Missing a level</option>
+          <option value="all">All trials (last 60 days)</option>
+        </select>
+      </div>
+      <div id="levels"><div class="muted" style="font-size:13px">Loading…</div></div>
+      <div id="helpPanel"></div>
+    </div>
+
+    <!-- conversion + monthly commission -->
+    <div class="card">
+      <h2>Conversion & commission trend</h2>
+      <div id="convLine" class="sub" style="margin-bottom:12px"></div>
+      <div class="bars" id="bars"></div>
+      <p class="muted" style="font-size:11px;margin-top:8px">Monthly commission earned (all time), by enrolment month. Hover a bar for detail.</p>
+    </div>
+
+    <!-- trainers -->
+    <div class="card">
+      <h2>By trainer / sales agent</h2>
+      <p class="sub" style="margin:-6px 0 10px">Until 31 Mar 2027 the old rate (Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>) is paid to the sales agent when one is named, otherwise to the trial trainer. From 1 Apr 2027: Beginner <span data-rate="nb">…</span> + <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span> + <span data-rate="ni">…</span> — the trial half goes to the sales agent or trial trainer, the mentor half to the Starter mentor once the end-of-Starter report is recorded. "New rule" shows what this period would pay on the new rule. Trials always stay with the trainer who ran them.</p>
+      <table><thead><tr><th>Trainer / Sales</th><th class="right">Trials</th><th class="right">Beg</th><th class="right">Int</th><th class="right">Starter</th><th class="right">Signed up</th><th class="right">Conv.</th><th class="right">Commission (period)</th><th class="right" id="thPreview">New rule (period)</th><th class="right">Commission (all-time)</th></tr></thead><tbody id="trainers"></tbody></table>
+    </div>
+
+    <!-- students -->
+    <div class="card">
+      <details>
+        <summary id="studSummary">Students in this period</summary>
+        <table style="margin-top:12px"><thead><tr><th>Student</th><th>Screening</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Status</th><th>Course</th><th>Date</th></tr></thead><tbody id="students"></tbody></table>
+      </details>
+    </div>
+
+    <!-- "Recent first service bookings" card removed 11 Dec 2026: the Starter card, auto-marking
+         and Needs check cover it. The backend listFirstServiceBookings is kept, unused. -->
+
+    <!-- add trial student -->
+    <div class="card">
+      <h2>Add trial student (earlier students without records)</h2>
+      <p class="sub" style="margin-bottom:10px">Teachers can manually add trial students who attended earlier but don't have records yet.</p>
+      <div class="fgrid">
+        <div><span class="lab">Student name</span><input id="newStudentName" type="text" placeholder="e.g. John Doe" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Trainer</span><input id="newTrainer" type="text" placeholder="e.g. Fatemeh" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Plan</span><select id="newPlan" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="">— choose —</option><option value="starter">Starter plan (no commission)</option><option value="signed">Signed up (commission)</option></select></div>
+        <div><span class="lab">Starter start date / date paid</span><input id="newSignUpDate" type="date" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/></div>
+        <div><span class="lab">Track</span><select id="newTrack" style="width:100%;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff"><option value="beginner">Beginner</option><option value="intermediate">Intermediate</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" onclick="addTrialStudent()" style="width:100%">Add student</button></div>
+      </div>
+    </div>
+
+    <!-- auto-marking: purchases that need a human (15 Nov 2026) -->
+    <div class="card" id="checksCard">
+      <h2>🔎 Needs check — plan purchases</h2>
+      <p class="sub" style="margin-bottom:10px">Starter and Signed-up marks are now set <b>automatically</b> when a parent buys a Flexi plan (Group plans are still marked by hand). Purchases the site could not match to exactly one trial student appear here. Pick the right student and press <b>Mark</b>. Press <b>Already a student</b> for an older student who has already signed up: the site remembers the child, so later payments stop appearing here. Press <b>Not a trial</b> to dismiss this one payment only.</p>
+      <div id="checks"><div class="muted" style="font-size:13px">Loading…</div></div>
+      <div id="handled"></div>
+    </div>
+
+    <!-- enrolment management -->
+    <div class="card">
+      <h2>Mark sign-ups (drives conversion & commission)</h2>
+      <p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: until 31 Mar 2027 Beginner <span data-rate="ob">…</span> / Intermediate <span data-rate="oi">…</span> to the sales agent or trial trainer; from 1 Apr 2027 a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a mentor half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the <b>Starter mentor</b> once their <b>end-of-Starter report date</b> is recorded. Skipped Starter (straight to a full plan) = the mentor half goes to the trial trainer. Did Starter but no mentor named = mentor half not paid. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p>
+      <div id="enrolNote" class="muted" style="font-size:12px;margin-bottom:8px"></div>
+      <div class="filters">
+        <input id="enrolFilter" type="text" placeholder="Filter by student or trainer name…" oninput="filterEnrol()" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/>
+        <select id="enrolStatus" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff">
+          <option value="all">All students</option>
+          <option value="starter">Starter plan</option>
+          <option value="yes">Signed up ✓</option>
+          <option value="no">Not yet</option>
+        </select>
+        <select id="enrolCourse" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px;background:#fff">
+          <option value="all">All courses</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+        </select>
+        <input id="enrolDateFrom" type="date" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px" title="From date"/>
+        <input id="enrolDateTo" type="date" onchange="filterEnrol()" style="padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px" title="To date"/>
+      </div>
+      <div class="tblwrap"><table><thead><tr><th>Student</th><th>Trial Trainer</th><th>Sales</th><th>Trial Date</th><th>Plan · course</th><th>Date paid · refund</th><th>Starter mentor · report</th><th class="right">Action</th></tr></thead><tbody id="enrol"></tbody></table></div>
+    </div>
+
+    <!-- insights -->
+    <div class="card">
+      <h2>📌 What you should know</h2>
+      <div id="insights"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let ROLE=null, DATA=null, ENROL=[], ENROL_ROLE=null, TRAINERS=[], SALES=[];
+function post(o){ window.parent.postMessage(o,"*"); }
+function rm(n){ return 'RM'+(Math.round((Number(n)||0)*100)/100).toFixed(2); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtDate(d){ if(!d) return '—'; const x=new Date(d); return isNaN(x)?'—':x.toLocaleDateString(); }
+function isoDate(d){ const x=new Date(d); const p=n=>String(n).padStart(2,'0'); return x.getFullYear()+'-'+p(x.getMonth()+1)+'-'+p(x.getDate()); }
+
+/* ---- range ---- */
+let mode='month';
+function rangeFor(m){
+  const now=new Date();
+  // Last month (11 Dec 2026): the whole previous calendar month, 1st 00:00 to last day 23:59:59.
+  if(m==='lastmonth'){
+    const f=new Date(now.getFullYear(),now.getMonth()-1,1), t=new Date(now.getFullYear(),now.getMonth(),0,23,59,59);
+    return { from:f, to:t, label:f.toLocaleString(undefined,{month:'long',year:'numeric'}) };
+  }
+  if(m==='year') return { from:new Date(now.getFullYear(),0,1), to:now, label:'This year ('+now.getFullYear()+')' };
+  if(m==='custom'){
+    const f=document.getElementById('from').value, t=document.getElementById('to').value;
+    return { from:f?new Date(f+'T00:00:00'):null, to:t?new Date(t+'T23:59:59.999'):null, label:'Custom: '+(f||'…')+' → '+(t||'…') };
+  }
+  const first=new Date(now.getFullYear(),now.getMonth(),1);
+  return { from:first, to:now, label:now.toLocaleString(undefined,{month:'long',year:'numeric'}) };
+}
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.r===m));
+  document.getElementById('customWrap').classList.toggle('hide', m!=='custom');
+  // Sync date inputs to show actual range being used (use local dates, not UTC)
+  const r=rangeFor(m);
+  const fmtLocal=d=>d?String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';
+  if(r.from) document.getElementById('from').value=fmtLocal(r.from);
+  if(r.to) document.getElementById('to').value=fmtLocal(r.to);
+  if(m!=='custom') load();
+}
+function applyCustom(){ load(); }
+function addTrialStudent(){
+  const name=(document.getElementById('newStudentName').value||'').trim();
+  const trainer=(document.getElementById('newTrainer').value||'').trim();
+  const signUpDate=document.getElementById('newSignUpDate').value;
+  const track=document.getElementById('newTrack').value;
+  const plan=document.getElementById('newPlan').value;
+  if(!name){ alert('Please enter student name.'); return; }
+  if(!trainer){ alert('Please enter trainer name.'); return; }
+  if(!plan){ alert('Please choose a plan: Starter plan or Signed up.'); return; }
+  if(!signUpDate){ alert('Please select the Starter start date, or the date they paid (Signed up).'); return; }
+  post({type:'DASH_ADD_TRIAL',payload:{studentName:name,trainerName:trainer,enrolmentDate:new Date(signUpDate).toISOString(),track,plan}});
+}
+function load(){
+  const r=rangeFor(mode);
+  document.getElementById('rangeLabel').textContent='Showing: '+r.label;
+  post({type:'DASH_LOAD', range:{ from:r.from?r.from.toISOString():null, to:r.to?r.to.toISOString():null }});
+}
+
+/* ---- render ---- */
+function render(d){
+  DATA=d;
+  const c=d.counts, cv=d.conversion, t=d.totals;
+  document.getElementById('kpis').innerHTML=`
+    <div class="kpi beg"><div class="v">${c.beginner}</div><div class="l">Beginner trial students</div></div>
+    <div class="kpi int"><div class="v">${c.intermediate}</div><div class="l">Intermediate trial students</div></div>
+    <div class="kpi"><div class="v">${c.total}</div><div class="l">Total trials (period)</div></div>
+    <div class="kpi starter"><div class="v">${cv.starterCount||0}</div><div class="l">Starter plan (period)</div></div>
+    <div class="kpi good"><div class="v">${cv.enrolledCount}</div><div class="l">Signed up (period)</div></div>
+    <div class="kpi"><div class="v">${cv.overall}%</div><div class="l">Conversion rate</div></div>
+    <div class="kpi money"><div class="v">${rm(t.commissionInRange)}</div><div class="l">Commission this period</div></div>
+    <div class="kpi money"><div class="v">${rm(t.commissionAllTime)}</div><div class="l">Commission all-time</div></div>
+    ${t.newRuleActive?'':`<div class="kpi"><div class="v">${rm(t.previewInRange)}</div><div class="l">New rule preview (period, incl. mentor half) — pays from 1 Apr 2027</div></div>`}`;
+
+  document.getElementById('convLine').innerHTML=
+    `<b>${cv.enrolledCount}</b> of <b>${c.total}</b> trial students signed up &nbsp;·&nbsp; `+
+    `Beginner <b>${cv.beginner}%</b> &nbsp;·&nbsp; Intermediate <b>${cv.intermediate}%</b>`+
+    ` &nbsp;·&nbsp; <b>${cv.starterCount||0}</b> on Starter plan (not counted, no commission)`;
+
+  // bars
+  const series=d.monthlySeries||[]; const max=Math.max(1,...series.map(s=>s.amount));
+  document.getElementById('bars').innerHTML = series.length ? series.slice(-12).map(s=>{
+    const h=Math.round((s.amount/max)*120);
+    return `<div class="bar" title="${s.month}: ${rm(s.amount)} paid${s.preview?' · new rule would be '+rm(s.preview):''} · ${s.students} sign-up(s)"><div class="bv">${rm(s.amount).replace('RM','')}</div><div class="col" style="height:${h}px"></div><div class="bl">${s.month.slice(2)}</div></div>`;
+  }).join('') : '<div class="muted" style="font-size:13px">No commission recorded yet — mark sign-ups below.</div>';
+
+  // trainers
+  document.getElementById('trainers').innerHTML = d.trainers.length ? d.trainers.map(tr=>`
+    <tr><td class="name"><b>${esc(tr.trainerName)}</b></td>
+      <td class="right num" data-l="Trials">${tr.trials}</td><td class="right num" data-l="Beginner">${tr.beginnerTrials}</td><td class="right num" data-l="Intermediate">${tr.intermediateTrials}</td>
+      <td class="right num" data-l="Starter">${tr.starter||0}</td>
+      <td class="right num" data-l="Signed up">${tr.enrolled}</td><td class="right num" data-l="Conversion">${tr.conversion}%</td>
+      <td class="right num" data-l="Commission (period)">${rm(tr.commissionInRange)}</td>
+      <td class="right num muted" data-l="New rule (period)">${t.newRuleActive?'—':rm(tr.previewInRange)}${tr.pendingMentor?`<span class="since">${tr.pendingMentor} mentor half on hold</span>`:''}</td>
+      <td class="right num" data-l="Commission (all-time)">${rm(tr.commissionAllTime)}</td></tr>`).join('')
+    : '<tr><td colspan="10" class="muted">No trials in this period.</td></tr>';
+
+  // students
+  document.getElementById('studSummary').textContent='Students in this period ('+d.students.length+')';
+  document.getElementById('students').innerHTML = d.students.length ? d.students.map(s=>`
+    <tr><td class="name">${esc(s.name)}</td><td data-l="Screening"><span class="tag ${s.track==='intermediate'?'int':'beg'}">${s.track}</span></td>
+      <td data-l="Trial trainer">${esc(s.trainer)}</td><td data-l="Sales">${s.salesAgent?esc(s.salesAgent):'—'}</td><td data-l="Trial date">${fmtDate(s.trialDate)}</td>
+      <td data-l="Status">${planTag(s)}</td>
+      <td data-l="Course">${s.enrolledCourse?esc(s.enrolledCourse):'—'}</td><td data-l="${s.starter?'Starter since':'Sign-up date'}">${fmtDate(s.enrolled?s.enrolmentDate:s.starterDate)}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="muted">No trials in this period.</td></tr>';
+
+  // insights
+  document.getElementById('insights').innerHTML = (d.insights||[]).map(i=>
+    `<div class="ins"><span class="dot ${i.level==='good'?'good':i.level==='warn'?'warn':'info'}"></span><span>${esc(i.text)}</span></div>`).join('')
+    || '<div class="muted">No notes yet.</div>';
+}
+
+// One tag for the three states. Starter = on the 4-session Starter Month, no commission yet.
+function planTag(r){
+  if(r.enrolled) return '<span class="tag yes">Signed up</span>';
+  if(r.starter) return '<span class="tag starter">Starter plan</span>';
+  return '<span class="tag no">Not yet</span>';
+}
+
+
+/* ---- enrolment panel ---- */
+function renderEnrol(rows, role, trainers, salesAgents){
+  ENROL=rows||[]; ENROL_ROLE=role;
+  if(trainers && trainers.length) TRAINERS=trainers;
+  if(salesAgents) SALES=salesAgents;
+  drawEnrol();
+}
+function filterEnrol(){ drawEnrol(); }
+function drawEnrol(){
+  const head = ENROL_ROLE==='head';
+  const q=(document.getElementById('enrolFilter').value||'').toLowerCase().trim();
+  const st=document.getElementById('enrolStatus').value;
+  const course=document.getElementById('enrolCourse').value;
+  // Local dates: "YYYY-MM-DD" alone is read as UTC midnight (8am in Malaysia), which cut off
+  // sign-ups after 8am on the To day and before 8am on the From day.
+  const dateFrom=document.getElementById('enrolDateFrom').value ? new Date(document.getElementById('enrolDateFrom').value+'T00:00:00').getTime() : null;
+  const dateTo=document.getElementById('enrolDateTo').value ? new Date(document.getElementById('enrolDateTo').value+'T23:59:59.999').getTime() : null;
+  const list=ENROL.filter(r=>{
+    if(st==='yes' && !r.enrolled) return false;
+    if(st==='starter' && !r.starter) return false;
+    if(st==='no' && (r.enrolled || r.starter)) return false;
+    if(course!=='all' && r.enrolledCourse !== course) return false;
+    if(q && !((r.name||'')+' '+(r.trainer||'')).toLowerCase().includes(q)) return false;
+    const planDate = r.enrolled ? r.enrolmentDate : (r.starter ? r.starterDate : null);
+    if(planDate){
+      const d=new Date(planDate).getTime();
+      if(dateFrom && d < dateFrom) return false;
+      if(dateTo && d > dateTo) return false;
+    }else{
+      if(dateFrom || dateTo) return false; // exclude no-date if filtering by date
+    }
+    return true;
+  });
+  document.getElementById('enrolNote').textContent = head ? 'Tip: find the student, choose the plan and course, set the date, then press Save.' : 'Only the head facilitator can change sign-ups. You can view the current status.';
+  document.getElementById('enrol').innerHTML = list.length ? list.map(r=>{
+    // A Starter row is waiting to be converted: its date box starts EMPTY on purpose, so the
+    // head must type the day the student actually paid for a level / full stage. That date
+    // decides the commission month — it must never silently reuse the Starter start date.
+    const suggested = r.enrolled ? r.enrolmentDate : (r.starter ? null : r.suggestedDate);
+    const dateVal = suggested ? isoDate(suggested) : '';
+    const since = r.starter ? `<span class="since">Starter since ${fmtDate(r.starterDate)}</span>` : '';
+    // Plan: a brand-new row has NO default, so nobody can pay commission by accident.
+    const planSel = r.enrolled ? 'signed' : (r.starter ? 'signed' : '');
+    const planCol = head ? `<select class="enrolDate" id="ep_${r._id}" onchange="planChanged('${r._id}')">
+           ${r.enrolled||r.starter?'':'<option value="" selected>— choose —</option>'}
+           <option value="starter">Starter plan</option>
+           <option value="signed"${planSel==='signed'?' selected':''}>Signed up</option>
+         </select>` : planTag(r);
+    // Trial trainer is editable by the head — this is who gets paid, so a mis-keyed name
+    // must be correctable. A DROPDOWN, not free text: a typo here silently splits one
+    // trainer's commission across two spellings. "(pending feedback)" is a placeholder,
+    // never a real name, so it must not be written back to the record.
+    const trainerRaw = (r.trainer && r.trainer !== '(pending feedback)') ? r.trainer : '';
+    const opts = TRAINERS.map(n=>`<option value="${esc(n)}"${n===trainerRaw?' selected':''}>${esc(n)}</option>`).join('');
+    const trainerCol = head
+      ? `<select class="enrolDate" id="et_${r._id}" onchange="saveTrainer('${r._id}')" style="width:130px">
+           <option value=""${trainerRaw?'':' selected'}>— pending —</option>${opts}
+           <option value="__other__">Other…</option>
+         </select>`
+      : esc(r.trainer);
+    // Sales agent. When set, THIS person is paid instead of the trial trainer (100%,
+    // no split) and the sign-up counts toward them. Dropdown, same anti-typo reason.
+    // "— none —" clears it and hands the commission back to the trial trainer.
+    const salesRaw = r.salesAgent || '';
+    const sOpts = SALES.map(n=>`<option value="${esc(n)}"${n===salesRaw?' selected':''}>${esc(n)}</option>`).join('');
+    const salesCol = head
+      ? `<select class="enrolDate" id="es_${r._id}" onchange="saveSales('${r._id}')" style="width:120px">
+           <option value=""${salesRaw?'':' selected'}>— none —</option>${sOpts}
+           <option value="__other__">Other…</option>
+         </select>`
+      : (salesRaw ? esc(salesRaw) : '—');
+    const courseCol = head ? `<select class="enrolDate" id="ec_${r._id}"><option value="beginner"${r.enrolledCourse==='beginner'?' selected':''}>Beginner</option><option value="intermediate"${r.enrolledCourse==='intermediate'?' selected':''}>Intermediate</option></select>` : (r.enrolledCourse ? esc(r.enrolledCourse) : '—');
+    const dateCol = head ? `<input class="enrolDate" id="ed_${r._id}" type="date" value="${dateVal}"/>` : (r.enrolmentDate ? fmtDate(r.enrolmentDate) : '—');
+    const action = head ? `<button class="btn sm" onclick="markEnrol('${r._id}',true)">${r.enrolled?'Update':(r.starter?'Convert ✓':'Save ✓')}</button>
+        ${r.enrolled||r.starter?`<button class="btn sm gray" onclick="markEnrol('${r._id}',false)">Undo</button>`:''}` : '';
+    // Screening track sits beside the name (was its own column); Plan + Course, Date paid +
+    // Refund, and Mentor + report date + Save are each stacked in one cell so the table fits.
+    const screenTag = `<span class="tag ${r.track==='intermediate'?'int':'beg'}" title="Screening track">${r.track}</span>`;
+    const paidLabel = head && r.enrolled ? '<span class="mini">Date paid</span>' : '';
+    return `<tr><td class="name">${esc(r.name)} ${screenTag} ${head?planTag(r):''}${since}</td>
+      <td data-l="Trial trainer">${trainerCol}</td><td data-l="Sales">${salesCol}</td><td data-l="Trial date">${fmtDate(r.trialDate)}</td>
+      <td data-l="Plan · course"><span class="stack">${planCol}${courseCol}</span></td>
+      <td data-l="Date paid · refund"><span class="stack">${paidLabel}${dateCol}${refundCol(r, head)}</span></td>
+      <td data-l="Starter mentor"><span class="stack">${mentorCol(r, head)}</span></td>
+      <td class="right act">${action}</td></tr>`;
+  }).join('') : `<tr><td colspan="8" class="muted">${ENROL.length?'No students match the filter.':'No trial students yet.'}</td></tr>`;
+}
+// Set / clear the sales agent. Confirms when the student is already signed up, because
+// this moves the whole commission between people.
+// ---- commission rule helpers (final rule 10 Dec 2026; new rule from 1 Apr 2027 MYT) ----
+const NEW_RULE_FROM = new Date('2027-04-01T00:00:00+08:00').getTime();
+function onNewRule(r){ return r && r.enrolmentDate && new Date(r.enrolmentDate).getTime() >= NEW_RULE_FROM; }
+// The amounts come from the website (commissionRules.js), never typed here: this file is public on GitHub.
+function rate(k){
+  const r=DATA&&DATA.totals&&DATA.totals.rates; if(!r) return 'the';
+  return 'RM'+{ob:r.old.beginner, oi:r.old.intermediate, nb:r.new.beginner.trial, ni:r.new.intermediate.trial}[k];
+}
+function drawRates(){ document.querySelectorAll('[data-rate]').forEach(e=>{ e.textContent=rate(e.dataset.rate); }); }
+// What moves when the trial-side person changes: the whole old rate, or only the trial half.
+function trialSideLabel(r){
+  const i = r.enrolledCourse==='intermediate';
+  return onNewRule(r) ? rate(i?'ni':'nb')+' trial half' : rate(i?'oi':'ob');
+}
+function mentorCol(r, head){
+  const m = r.starterMentor || '';
+  const rep = r.mentorReportDate ? isoDate(r.mentorReportDate) : '';
+  if(!head){
+    if(!m) return '—';
+    return esc(m)+'<span class="since">'+(rep?'report '+fmtDate(r.mentorReportDate):'report not recorded')+'</span>';
+  }
+  const opts = TRAINERS.map(n=>`<option value="${esc(n)}"${n===m?' selected':''}>${esc(n)}</option>`).join('');
+  return `<select class="enrolDate" id="em_${r._id}" style="width:120px"><option value=""${m?'':' selected'}>— none —</option>${opts}</select>
+    <input class="enrolDate" id="emr_${r._id}" type="date" value="${rep}" title="End-of-Starter report date"/>
+    <button class="btn sm sec" onclick="saveMentor('${r._id}')">Save</button>`;
+}
+function refundCol(r, head){
+  const d = r.refundDate ? isoDate(r.refundDate) : '';
+  if(!head) return d ? '<span class="since">Refunded '+fmtDate(r.refundDate)+'</span>' : '';
+  if(!r.enrolled) return '';          // nothing paid yet = nothing to refund
+  return `<span class="mini">Refund date</span><input class="enrolDate" id="erf_${r._id}" type="date" value="${d}" title="Refund date"/>
+    <button class="btn sm gray" onclick="saveRefund('${r._id}')">${d?'Update refund':'Refund'}</button>`;
+}
+function saveMentor(id){
+  const row=ENROL.find(r=>r._id===id);
+  const mentor=(document.getElementById('em_'+id).value||'').trim();
+  const reportDate=document.getElementById('emr_'+id).value||null;
+  if(reportDate && !mentor){ alert('Pick the mentor first, then the report date.'); return; }
+  if(row && row.enrolled && onNewRule(row) && (row.starterMentor||'')!==mentor){
+    const half=rate(row.enrolledCourse==='intermediate'?'ni':'nb');
+    // No mentor: a child who skipped Starter (no Starter date) pays the mentor half to the trial
+    // trainer; a child who did Starter pays it to nobody. Say which, so the question matches the money.
+    const tt=(row.trainer && row.trainer!=='(pending feedback)') ? row.trainer : 'the trial trainer';
+    const gone=row.starterDate ? `The ${half} mentor half will not be paid.` : `This child skipped Starter, so the ${half} mentor half goes to ${tt}.`;
+    if(!confirm(mentor?`Pay the ${half} mentor half to ${mentor}${reportDate?'':' once the report date is recorded'}?`:`Remove the mentor? ${gone}`)) return;
+  }
+  post({type:'DASH_SET_MENTOR', payload:{ id, mentorName:mentor, reportDate: reportDate?new Date(reportDate+'T12:00:00').toISOString():null }});
+}
+function saveRefund(id){
+  const row=ENROL.find(r=>r._id===id);
+  const v=document.getElementById('erf_'+id).value||null;
+  if(v && row && row.enrolmentDate){
+    // Calendar days in Malaysia time, the same way commissionRules.js counts them. Hours must
+    // not matter: a parent who paid at 3pm and is refunded the same day is day 0, not "before".
+    const dayMYT=x=>Math.floor((new Date(x).getTime()+8*36e5)/864e5);
+    const days=dayMYT(v+'T12:00:00+08:00')-dayMYT(row.enrolmentDate);
+    if(days<0){ alert('The refund date is before the day they paid ('+fmtDate(row.enrolmentDate)+'). Check the date.'); return; }
+    const msg = days<=30 ? `Refund ${row.name} on ${v}? This is within 30 days of payment, so their commission comes off ${v.slice(0,7)} as a minus.` : `Refund ${row.name} on ${v}? This is more than 30 days after payment, so commission is NOT reversed.`;
+    if(!confirm(msg)) return;
+  } else if(!v && !confirm('Clear the refund date? Any reversed commission is counted again.')) return;
+  post({type:'DASH_SET_REFUND', payload:{ id, refundDate: v?new Date(v+'T12:00:00+08:00').toISOString():null }});
+}
+
+function saveSales(id){
+  const el=document.getElementById('es_'+id);
+  if(!el) return;
+  const row=ENROL.find(r=>r._id===id);
+  const before=(row && row.salesAgent) || '';
+  let after=(el.value||'').trim();
+  if(after==='__other__'){
+    const typed=(prompt('New sales agent name:','')||'').trim();
+    if(!typed){ el.value=before; return; }
+    const known=SALES.find(n=>n.toLowerCase()===typed.toLowerCase());
+    after = known || typed;                       // reuse existing spelling if it matches
+  }
+  if(after===before){ el.value=before; return; }
+  if(row && row.enrolled){
+    const rate = trialSideLabel(row);
+    const trainer = (row.trainer && row.trainer!=='(pending feedback)') ? row.trainer : 'the trial trainer';
+    const msg = after
+      ? `Pay this student's ${rate} to sales agent "${after}" instead of ${trainer}?`
+      : `Remove the sales agent and pay this student's ${rate} back to ${trainer}?`;
+    if(!confirm(msg)){ el.value=before; return; }
+  }
+  el.disabled=true;
+  post({type:'DASH_SET_SALES', payload:{ id, salesAgentName:after }});
+}
+
+// Correct a mis-keyed trial trainer. Confirms first when the student is already signed up,
+// because changing the name moves that commission from one trainer to another.
+function saveTrainer(id){
+  const el=document.getElementById('et_'+id);
+  if(!el) return;
+  const row=ENROL.find(r=>r._id===id);
+  const before=(row && row.trainer && row.trainer!=='(pending feedback)') ? row.trainer : '';
+  let after=(el.value||'').trim();
+  // "Other…" — a trainer genuinely not on the list yet. Typed once, then added to
+  // Trainers by the backend so it is a dropdown choice from then on.
+  if(after==='__other__'){
+    const typed=(prompt('New trial trainer name:','')||'').trim();
+    if(!typed){ el.value=before; return; }
+    const known=TRAINERS.find(n=>n.toLowerCase()===typed.toLowerCase());
+    after = known || typed;                        // reuse existing spelling if it matches
+  }
+  if(after===before){ el.value=before; return; }   // nothing changed
+  if(!after){ alert('Trial trainer cannot be empty.'); el.value=before; return; }
+  if(row && row.enrolled){
+    const rate = trialSideLabel(row);
+    if(!confirm(`Move this student's ${rate} commission from "${before||'(unassigned)'}" to "${after}"?`)){
+      el.value=before; return;
+    }
+  }
+  el.disabled=true;
+  post({type:'DASH_SET_TRIAL_TRAINER', payload:{ id, trainerName:after }});
+}
+
+// Switching a Starter row's plan back to "Starter plan" means "correct the start date",
+// so show the stored Starter date; switching to "Signed up" clears it for the paid date.
+function planChanged(id){
+  const row=ENROL.find(r=>r._id===id), ed=document.getElementById('ed_'+id), ep=document.getElementById('ep_'+id);
+  if(!row || !ed || !ep || !row.starter) return;
+  ed.value = (ep.value==='starter' && row.starterDate) ? isoDate(row.starterDate) : '';
+}
+
+function markEnrol(id, enrolled){
+  const payload={ id, enrolled };
+  const row0=ENROL.find(r=>r._id===id);
+  if(!enrolled && row0){
+    const what = row0.enrolled ? 'signed-up status (this removes the commission)' : 'Starter plan status';
+    if(!confirm(`Undo ${row0.name}'s ${what}?`)) return;
+  }
+  if(enrolled){
+    const plan=document.getElementById('ep_'+id).value;
+    if(!plan){ alert('Please choose a plan first: Starter plan (no commission) or Signed up (commission).'); return; }
+    payload.plan=plan;
+    payload.enrolledCourse=document.getElementById('ec_'+id).value;
+    payload.enrolmentDate=document.getElementById('ed_'+id).value || null;
+    if(!payload.enrolmentDate){
+      // Signed up always uses the PAID date, the same as auto-marking (10 Dec 2026).
+      alert(plan==='starter' ? 'Please set the date the Starter plan began.'
+        : 'Please set the date this student paid (level, full stage or Group plan). Commission is counted in that month.');
+      return;
+    }
+    // Moving a signed-up student back to Starter removes commission already counted.
+    if(plan==='starter' && row0 && row0.enrolled){
+      if(!confirm(`${row0.name} is marked Signed up. Changing to Starter plan removes the commission. Continue?`)) return;
+    }
+    // Starter never pays, so the duplicate-commission check below does not apply to it.
+    if(plan==='starter'){ post({type:'DASH_SET_ENROL', payload}); return; }
+
+    // Check for duplicate: another student with the same name already enrolled under this trainer
+    const row=ENROL.find(r=>r._id===id);
+    if(row){
+      const norm=s=>(s||'').toLowerCase().trim().replace(/\s+/g,' ');
+      const dup=ENROL.find(r=>r._id!==id && r.enrolled && r.trainer===row.trainer && norm(r.name)===norm(row.name));
+      if(dup){
+        if(!confirm(`⚠️ "${row.name}" is already marked as signed up under ${row.trainer}. This would create a duplicate commission payment.\n\nAre you sure? (Press OK only if this is a correction.)`)){
+          return;
+        }
+      }
+    }
+  }
+  post({type:'DASH_SET_ENROL', payload});
+}
+
+/* ---- Starter sessions left (8 Dec 2026) ----
+   11 Dec 2026: weekend check = "Only 1 or 0 left"; "Started" month filter;
+   Starter trainer = who logged the child's classes in the teacher console; Next class shows
+   "class N of 4 (last)" so trainers know it is the last Starter class. */
+let STARTERS=null;
+function monthKey(d){ const x=d?new Date(d):null; return x&&!isNaN(x)?x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'):''; }
+function fmtNext(d){ const x=new Date(d); if(isNaN(x)) return '—'; return x.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+', '+x.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); }
+function renderStarters(d){
+  const box=document.getElementById('starters'), badge=document.getElementById('startersBadge');
+  if(!d||d.forbidden){ box.innerHTML=''; badge.innerHTML=''; STARTERS=null; return; }
+  if(d.ok===false){ box.innerHTML='<div class="muted" style="font-size:13px">Could not count sessions ('+esc(d.error||'')+'). The rest of the dashboard is fine.</div>'; badge.innerHTML=''; STARTERS=null; return; }
+  STARTERS=d;
+  const rows=d.rows||[];
+  const soon=rows.filter(r=>r.state==='soon').length, done=rows.filter(r=>r.state==='done').length;
+  const todo=rows.filter(fuTodo).length;
+  badge.innerHTML=(todo?'<span class="tag done">'+todo+' to interview or meet</span> ':'')+(done?'<span class="tag done">'+done+' used up</span> ':'')+(soon?'<span class="tag soon">'+soon+' with 1 left</span>':'');
+  // month list from the data, newest first; keep the current choice if it still exists
+  const sel=document.getElementById('stMonth'), cur=sel.value;
+  const keys=[...new Set(rows.concat(d.olderRows||[]).map(r=>monthKey(r.starterDate)).filter(Boolean))].sort().reverse();
+  sel.innerHTML='<option value="all">All months</option>'+keys.map(k=>{ const p=k.split('-'); return '<option value="'+k+'">'+new Date(+p[0],+p[1]-1,1).toLocaleString(undefined,{month:'long',year:'numeric'})+'</option>'; }).join('');
+  sel.value=keys.includes(cur)?cur:'all';
+  drawStarters(); drawFinished();
+}
+function drawStarters(){
+  const d=STARTERS, box=document.getElementById('starters'); if(!d) return;
+  const month=document.getElementById('stMonth').value, low=document.getElementById('stLow').checked, todo=document.getElementById('stTodo').checked;
+  /* Older Starters (past the backend's window) have NO booking count — that is what keeps the
+     counts fast and complete (9 Dec 2026). 10 Dec 2026: shown in the SAME table, at the
+     bottom, marked "Older than N days". */
+  const win=d.windowDays||60;
+  const inMonth=r=>month==='all'||monthKey(r.starterDate)===month;
+  // Weekend check: 1 or 0 left, plus "Account not linked" and "Not fully counted" (could be 0).
+  const rows=(d.rows||[]).filter(r=>inMonth(r)&&(!low||r.state==='soon'||r.state==='done'||r.state==='unlinked'||r.state==='unsure')&&(!todo||fuTodo(r)));
+  const olderAll=(d.olderRows||[]).filter(inMonth);
+  const older=low||todo?[]:olderAll.map(r=>Object.assign({},r,{state:'older'}));
+  const total=(d.rows||[]).length+(d.olderRows||[]).length, all=rows.concat(older);
+  document.getElementById('stCount').textContent=(month==='all'&&!low&&!todo)?'':all.length+' of '+total+' shown';
+  const notes=[];
+  if(todo){
+    const unknown=olderAll.length+(d.rows||[]).filter(r=>inMonth(r)&&(!r.linked||r.state==='unsure')&&!r.due).length;
+    if(unknown) notes.push('+ '+unknown+' not in this list because their classes cannot be counted (older than '+win+' days, account not linked, or not fully counted). Untick the box and check them by hand.');
+  }
+  if(olderAll.length&&!low&&!todo) notes.push(olderAll.length+' of these started more than '+win+' days ago and never signed up (at the bottom, marked <b>Older than '+win+' days</b>). Their sessions are not counted — check their bookings by hand and call the parent.');
+  if(olderAll.length&&low&&!todo) notes.push('+ '+olderAll.length+' Starter'+(olderAll.length>1?'s':'')+' older than '+win+' days (not counted, so not in this check). Untick the box to see them.');
+  if(d.complete===false) notes.push('⚠️ Not every booking could be read in time. Students marked <b>Not fully counted</b> may have more classes than shown. Reload to try again.');
+  if(d.logsOk===false) notes.push('⚠️ Teacher console logs could not be read — Starter trainer is blank. Reload to try again.');
+  else if(d.logsComplete===false) notes.push('⚠️ Not every teacher console log could be read in time — Starter trainer may be incomplete.');
+  const notesHtml=notes.map(n=>'<div class="muted" style="font-size:12px;margin-bottom:6px">'+n+'</div>').join('');
+  if(!all.length){ box.innerHTML=notesHtml+'<div class="muted" style="font-size:13px">'+(total?(todo?'✅ No interviews or parent meetings to do'+(month!=='all'?' in this month':'')+'.':low?'Nobody has 1 or 0 sessions left'+(month!=='all'?' in this month':'')+'.':'No Starter students started in this month.'):'No students on the Starter plan right now.')+'</div>'; return; }
+  const label={ok:'OK',soon:'🟠 1 left — talk to parent, book Zoom',done:'🔴 Used up — follow up today',unlinked:'Account not linked',unsure:'Not fully counted',older:'Older than '+win+' days'};
+  const cls={ok:'ok',soon:'soon',done:'done',unlinked:'unl',unsure:'unl',older:'unl'};
+  const courseTag=r=>' <span class="tag '+(r.course==='intermediate'?'int':'beg')+'">'+r.course+'</span>';
+  const trainerCell=r=>{
+    if(r.starterTrainers==null) return '<span class="muted">—</span>';
+    if(!r.starterTrainers.length) return '<span class="muted" style="font-size:12px">No class logged yet</span>';
+    const t=r.starterTrainers;
+    return '<b>'+esc(t[0].name)+'</b> · '+t[0].classes+(t.length>1?'<span class="since">also '+t.slice(1).map(x=>esc(x.name)+' · '+x.classes).join(', ')+'</span>':'');
+  };
+  const bookedCell=r=>{
+    if(!r.linked) return '—'+(r.logged?'<span class="since">'+r.logged+' logged</span>':'');
+    let s=r.booked+(r.state==='unsure'?'+':'')+' / 4';
+    if(r.state==='unsure') s+='<span class="since">'+(r.logged!=null?r.logged+' logged':'not fully counted')+'</span>';
+    else if(r.logged!=null){
+      const gap=(r.pastBooked||0)-r.logged;
+      s+='<span class="since">'+r.logged+' logged'+(gap>0?' · <b style="color:var(--warn)">'+gap+' not logged</b>':'')+'</span>';
+    }
+    return s;
+  };
+  const nextCell=r=>{
+    if(r.state==='unsure') return '<span class="muted" style="font-size:12px">Reload to see</span>';
+    if(!r.nextBooked) return '<span class="muted" style="font-size:12px">'+(r.linked?(r.state==='done'?'All 4 booked':'None booked'):'—')+'</span>';
+    const n=r.nextNo, last=n===4, beyond=n>4;
+    return fmtNext(r.nextBooked)+'<span class="since">'+(beyond?'class '+n+' (after Starter)':'class '+n+' of 4')+'</span>'+(last?'<span class="tag done" style="margin-top:3px;display:inline-block">🔔 Last Starter class</span>':'');
+  };
+  box.innerHTML=notesHtml+
+    '<table><thead><tr><th>Student</th><th>Trial trainer</th><th>Starter trainer</th><th>Starter since</th><th class="right">Booked</th><th class="right">Left</th><th>Next class</th><th>Interview</th><th>Parent meeting</th><th>Card</th><th>Action</th></tr></thead><tbody>'+
+    all.map(r=>r.state==='older'?
+      '<tr><td class="name">'+esc(r.name)+courseTag(r)+'</td>'+
+      '<td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td>'+
+      '<td data-l="Starter trainer"><span class="muted">—</span></td>'+
+      '<td data-l="Starter since">'+fmtDate(r.starterDate)+'</td>'+
+      '<td class="right num muted" data-l="Booked" style="font-size:12px">not counted</td>'+
+      '<td class="right num" data-l="Left">—</td>'+
+      '<td data-l="Next class"><span class="muted">—</span></td>'+
+      fuCells(r)+
+      '<td data-l="Card"><span>'+cardCell(r)+'</span></td>'+
+      '<td data-l="Action"><span><span class="tag unl">'+label.older+'</span><span class="since">Check bookings in Wix, call parent</span></span></td></tr>'
+    :
+      '<tr class="'+(r.state==='soon'?'rowSoon':r.state==='done'?'rowDone':'')+'">'+
+      '<td class="name">'+esc(r.name)+courseTag(r)+(r.shared?'<span class="since">⚠️ account shared with a sibling — check bookings</span>':'')+'</td>'+
+      '<td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td>'+
+      '<td data-l="Starter trainer"><span>'+trainerCell(r)+'</span></td>'+
+      '<td data-l="Starter since">'+fmtDate(r.starterDate)+'</td>'+
+      '<td class="right num" data-l="Booked"><span>'+bookedCell(r)+'</span></td>'+
+      '<td class="right num" data-l="Left">'+(r.linked&&r.state!=='unsure'?'<b>'+r.left+'</b>':'?')+'</td>'+
+      '<td data-l="Next class"><span>'+nextCell(r)+'</span></td>'+
+      fuCells(r)+
+      '<td data-l="Card"><span>'+cardCell(r)+'</span></td>'+
+      '<td data-l="Action"><span><span class="tag '+cls[r.state]+'">'+label[r.state]+'</span>'+
+        (r.state==='unlinked'?'<span class="since">No Student Card with this exact name — fix the card or the trial name</span>':r.state==='unsure'?'<span class="since">Some bookings could not be read. Reload to try again</span>':'')+'</span></td></tr>').join('')+
+    '</tbody></table>';
+}
+
+/* ---- Interview + parent meeting after the 4 Starter classes (16 Dec 2026) ----
+   r.followUp = what is saved; r.due = the 4th class has started (backend/starterFollowUp.js).
+   One panel under the table holds both steps. Any staff member can fill it in. */
+let FU='', FU_WAIT=0;                                   /* FU = the student whose panel is open */
+const fuEl=id=>document.getElementById(id);
+const fuRows=()=>{ const d=STARTERS||{}; return (d.rows||[]).concat(d.olderRows||[],d.finished||[]); };
+const fuRow=id=>fuRows().find(r=>r._id===id);
+const fuDay=k=>fmtDate(k+'T12:00:00');
+const fuToday=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);   /* Malaysia day */
+function fuTodo(r){ const f=r.followUp; return !!(f&&r.due&&(!f.interview.doneAt||!f.meeting.doneAt)); }
+function fuCell(r,step){
+  const f=r.followUp; if(!f) return '<span class="muted">—</span>';
+  const iv=step==='interview', x=f[step], signed='signedUp' in r;
+  const name=iv?'interview':'parent meeting';
+  const b=(label,cls)=>'<button class="'+cls+'" data-fu="'+esc(r._id)+'" data-step="'+step+'" aria-label="'+label+', '+name+': '+esc(r.name)+'">'+label+'</button>';
+  const sm='btn sm sec';
+  if(x.doneAt) return '<span class="tag ok">✅ Done</span><span class="since">'+(iv?fmtDate(x.doneAt):fuDay(x.date))+(x.by?' · '+esc(x.by):'')+'</span>'+b('View',sm);
+  if(!iv&&x.date){
+    const late=x.date<fuToday();
+    return '<span class="tag '+(late?'done':'soon')+'">📅 '+(late?'Was ':'Booked ')+fuDay(x.date)+'</span>'+(late?'<span class="since">Done? Mark it</span>':'')+b('Update',sm);
+  }
+  if(signed) return '<span class="muted" style="font-size:12px">Not done</span><br>'+b(iv?'Write summary':'Add',sm);
+  if(r.due) return '<span class="tag done">To do</span><br>'+b(iv?'Write summary':'Set date','btn sm');
+  if(r.state==='older'||r.state==='unlinked'||r.state==='unsure') return b(iv?'Write summary':'Set date',sm);
+  return b('After class 4','lnk');
+}
+const fuCells=r=>'<td data-l="Interview"><span>'+fuCell(r,'interview')+'</span></td><td data-l="Parent meeting"><span>'+fuCell(r,'meeting')+'</span></td>';
+function drawFinished(){
+  const box=fuEl('finished'), list=(STARTERS||{}).finished;
+  if(list===null){ box.innerHTML='<div class="muted" style="font-size:12px">Finished Starters could not be read. Reload to try again.</div>'; return; }
+  if(!list||!list.length){ box.innerHTML=''; return; }
+  const open=box.querySelector('details')&&box.querySelector('details').open;
+  const missed=list.filter(r=>!r.followUp.interview.doneAt||!r.followUp.meeting.doneAt).length;
+  box.innerHTML='<details'+(open?' open':'')+'><summary>Finished Starters, now signed up ('+list.length+')'+(missed?' · '+missed+' with a step not done':'')+'</summary>'+
+    '<div class="tblwrap"><table style="margin-top:8px"><thead><tr><th>Student</th><th>Trial trainer</th><th>Signed up</th><th>Interview</th><th>Parent meeting</th></tr></thead><tbody>'+
+    list.map(r=>'<tr><td class="name">'+esc(r.name)+' <span class="tag '+(r.course==='intermediate'?'int':'beg')+'">'+r.course+'</span></td><td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td><td data-l="Signed up">'+fmtDate(r.signedUp)+'</td>'+fuCells(r)+'</tr>').join('')+
+    '</tbody></table></div></details>';
+}
+function fuDirty(step){
+  const r=FU&&fuRow(FU); if(!r||!fuEl('fuText_interview')) return false;
+  const one=k=>fuEl('fuText_'+k).value.trim()!==r.followUp[k].text||(k==='meeting'&&fuEl('fuDate').value!==r.followUp.meeting.date);
+  return step?one(step):one('interview')||one('meeting');
+}
+function fuLeave(){ return !FU||!fuDirty()||confirm('Your notes for '+fuRow(FU).name+' are not saved. Leave them anyway?'); }
+function fuClear(){ FU=''; clearTimeout(FU_WAIT); fuEl('fuPanel').innerHTML=''; }
+function openFollowUp(id,step){
+  if(id!==FU){
+    if(!fuLeave()||!leaveCard()) return;
+    SC=null; SC_OPENING=''; sc('cardPanel').innerHTML='';
+    const r=fuRow(id); if(!r) return;
+    FU=id; drawStarters();
+    fuEl('fuPanel').innerHTML='<div class="scPanel" role="region" aria-label="Interview and parent meeting">'+
+      '<div class="scTop"><h3>'+esc(r.name)+': after class 4</h3><button class="btn sm gray" id="fuClose" style="color:#555">Close</button></div>'+
+      ('signedUp' in r||r.due?'':'<p class="scNote" style="margin-bottom:12px">'+(r.state==='ok'||r.state==='soon'||r.state==='done'?'Class 4 has not started yet. You can still prepare here, for example set the meeting date.':'The site cannot count this child’s classes. Check that class 4 is done.')+'</p>')+
+      '<div class="scGrid"><div class="fuBox" id="fuBox_interview"></div><div class="fuBox" id="fuBox_meeting"></div></div></div>';
+    fuEl('fuClose').onclick=()=>{ if(!fuLeave()) return; const was=FU; fuClear(); const b=[...document.querySelectorAll('[data-fu]')].find(x=>x.dataset.fu===was); if(b) b.focus(); };
+    fuBox('interview'); fuBox('meeting');
+  }
+  fuEl('fuPanel').scrollIntoView({block:'start',behavior:'smooth'});
+  fuEl(step==='meeting'?'fuDate':'fuText_interview').focus({preventScroll:true});
+}
+function fuBox(step){
+  const r=fuRow(FU), x=r.followUp[step], iv=step==='interview';
+  fuEl('fuBox_'+step).innerHTML='<h4>'+(iv?'1. Student interview':'2. Online meeting with the parent')+(x.doneAt?' <span class="tag ok">✅ Done</span>':'')+'</h4>'+
+    (iv?'':'<div class="scF"><label for="fuDate">Meeting date</label><input type="date" id="fuDate" value="'+esc(x.date)+'"/></div>')+
+    '<div class="scF"><label for="fuText_'+step+'">'+(iv?'Summary of the interview':'Notes from the meeting (optional)')+'</label><textarea id="fuText_'+step+'" maxlength="5000" placeholder="'+(iv?'What they enjoyed, what they can do now, what was hard, what they want to learn next':'What the parent said, questions, and whether they will continue')+'">'+esc(x.text)+'</textarea></div>'+
+    '<div class="scRow">'+(x.doneAt
+      ?'<button class="btn" data-go="save">Save changes</button><button class="btn sec" data-go="undo">Undo “done”</button>'
+      :'<button class="btn" data-go="done">'+(iv?'Mark interview done':'Mark meeting done')+'</button><button class="btn sec" data-go="draft">'+(iv?'Save draft':'Save date and notes')+'</button>')+'</div>'+
+    '<p class="scNote" id="fuNote_'+step+'" role="status">'+(x.doneAt&&x.by?'By '+esc(x.by):'')+'</p>';
+  fuEl('fuBox_'+step).querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>fuSave(step,b.dataset.go));
+}
+function fuNote(step,t,cls){ const n=fuEl('fuNote_'+step); if(n){ n.textContent=t; n.className='scNote'+(cls?' '+cls:''); } }
+function fuBusy(step,on){ fuEl('fuBox_'+step).querySelectorAll('button,textarea,input').forEach(b=>b.disabled=on); }
+function fuSave(step,go){
+  const done=go==='done'||go==='save', text=fuEl('fuText_'+step).value.trim(), date=step==='meeting'?fuEl('fuDate').value:'';
+  if(step==='interview'&&done&&text.length<5){ fuNote(step,'Write a short summary of the interview first.','bad'); fuEl('fuText_interview').focus(); return; }
+  if(step==='meeting'&&done&&!date){ fuNote(step,'Set the meeting date first.','bad'); fuEl('fuDate').focus(); return; }
+  if(step==='meeting'&&done&&date>fuToday()){ fuNote(step,'The meeting date is in the future. Mark it done after the meeting.','bad'); return; }
+  if(go==='draft'&&!fuDirty(step)){ fuNote(step,'Nothing new to save.'); return; }
+  fuBusy(step,true); fuNote(step,'Saving…');
+  clearTimeout(FU_WAIT);
+  FU_WAIT=setTimeout(()=>{ ['interview','meeting'].forEach(k=>{ const n=fuEl('fuNote_'+k); if(n&&n.textContent==='Saving…'){ fuBusy(k,false); fuNote(k,'No answer from the site. Copy your text, reload the page and check if it was saved.','bad'); } }); },25000);
+  post({type:'DASH_SET_FOLLOWUP', payload:{id:FU, step, text, date, done, seen:fuRow(FU).followUp[step].seen}});
+}
+function onFollowUp(id,step,res){
+  const r=fuRow(id), ok=res.ok&&res.followUp;
+  if(ok&&r){ r.followUp[step]=res.followUp[step]; renderStarters(STARTERS); }
+  if(FU!==id||!r) return;
+  if(!ok){ fuBusy(step,false); fuNote(step,res.forbidden?'Only staff can save this.':res.error||'Could not save.','bad'); return; }
+  fuBox(step);
+  const x=r.followUp[step];
+  fuNote(step,x.doneAt?'✔ Saved. Done'+(x.by?' by '+x.by:'')+'.':'✔ Saved. Not marked done yet.','good');
+}
+
+/* ---- Recommended level for every trial student (8 Dec 2026) ---- */
+let LEVELS=null;
+function renderLevels(d){
+  const box=document.getElementById('levels'), badge=document.getElementById('levelsBadge');
+  if(!d||d.forbidden){ box.innerHTML=''; badge.innerHTML=''; return; }
+  if(d.ok===false){ box.innerHTML='<div class="muted" style="font-size:13px">Could not load levels ('+esc(d.error||'')+').</div>'; badge.innerHTML=''; return; }
+  LEVELS=d;
+  const k=d.kpi||{};
+  badge.innerHTML=k.counted?(k.missing?'<span class="tag late">'+k.missing+' missing</span> ':'<span class="tag ok">all done</span> ')+
+    '<span class="muted" style="font-size:12px;font-weight:600">on time '+k.onTime+' / '+k.counted+'</span>':'';
+  drawLevels();
+}
+function drawLevels(){
+  const d=LEVELS, box=document.getElementById('levels'); if(!d) return;
+  const show=document.getElementById('levelShow').value;
+  const rows=(d.rows||[]).filter(r=>show==='all'||(!r.given&&r.counted));
+  if(!rows.length){ box.innerHTML='<div class="muted" style="font-size:13px">'+(show==='all'?'No trials in the last 60 days.':'✅ Every trial student since '+fmtDate(d.ruleStart)+' has a level.')+'</div>'; return; }
+  const opts=(d.levels||[]);
+  box.innerHTML='<table><thead><tr><th>Student</th><th>Trial date</th><th>Trial trainer</th><th>Level</th><th>Why (one line)</th><th class="right">Save</th></tr></thead><tbody>'+
+    rows.map(r=>{
+      const cur=r.code||r.suggestedCode||'';
+      const sel='<select class="lvlSel" id="lv_'+esc(r._id)+'"><option value="">— pick level —</option>'+
+        opts.map(o=>'<option value="'+o.code+'"'+(o.code===cur?' selected':'')+'>'+esc(o.level)+(o.code===r.suggestedCode?' (quiz only)':'')+'</option>').join('')+'</select>';
+      const status=r.given?'<span class="since">✔ '+esc(r.setBy||'')+' · '+fmtDate(r.setAt)+(r.lateSave?' · after 8pm':'')+'</span>'
+        :(r.late?'<span class="since" style="color:var(--warn)">Late — past 8pm on trial day</span>':(r.counted?'':'<span class="since">before the rule — optional</span>'));
+      return '<tr><td class="name">'+esc(r.name)+'</td>'+
+        '<td data-l="Trial date">'+fmtDate(r.trialDate)+'</td>'+
+        '<td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td>'+
+        '<td data-l="Level">'+sel+status+'</td>'+
+        '<td data-l="Why"><input class="lvlNote" id="ln_'+esc(r._id)+'" maxlength="300" placeholder="e.g. coded in Scratch, got the sensor logic quickly" value="'+esc(r.note)+'"/></td>'+
+        '<td class="right act"><button class="btn sm" onclick="saveLevel(\''+esc(r._id)+'\')">'+(r.given?'Update':'Save')+'</button> <button class="btn sm sec" onclick="openHelp(\''+esc(r._id)+'\')">Help me choose</button></td></tr>';
+    }).join('')+'</tbody></table>';
+}
+function saveLevel(id){
+  const code=document.getElementById('lv_'+id).value, note=document.getElementById('ln_'+id).value.trim();
+  if(!code){ alert('Pick a level first.'); return; }
+  if(note.length<5){ alert('Write one line on why — the PIC uses it with the parent.'); return; }
+  post({type:'DASH_SET_LEVEL', payload:{id, code, note}});
+}
+
+/* ---- "Help me choose": six checks -> suggested level + reason for the parent (27 Dec 2026).
+   The rules are on the server (backend/placementCore.js); this only asks and shows. ---- */
+const HELP_Q=[
+  ['pace','Following the class','You already saw this in the trial.',['Needed help at most steps','Needed some help','Worked mostly alone']],
+  ['read','Reading and computer','Watch the child read one step on the screen and do it.',['Cannot yet, or needs me to do it','Needs some help with reading, mouse or typing','Reads the step, clicks and types alone']],
+  ['block','Block coding','Open an empty MakeCode project. Say: "When I press A, flash a heart 3 times. If it is dark, show a moon."',['No, or never tried','Did part of it, needed hints, or only says they can','Built all of it alone']],
+  ['sensor','Variables and choices','Only if check 3 was done alone. Say: "Count how many times I press A. Under 3, sad face. 3 to 5, OK face. More than 5, happy face."',['No, or not asked','Part of it, with hints, or only says they can','Built it alone']],
+  ['python','Typed Python','Show this. Ask: "What will it print? Now add an else so it prints go when x is 14 or less."',['Never typed code','Explains part of it, or needed hints','Says "stop", explains why, and adds the else alone'],'x = 12\nfor i in range(3):\n    x = x + 1\nif x > 14:\n    print("stop")'],
+  ['wire','Wiring','For ages 11 and up. Give a Pico, breadboard, LED and resistor. Say: "Wire this LED so it can light up." Younger children: tap the first answer.',['No, or not asked','With help','Alone, with the resistor, and can say why it is there']]
+];
+let HELP=null, BACK_TO_LEVELS=false;
+const hel=i=>document.getElementById(i);
+function openHelp(id){
+  const r=((LEVELS&&LEVELS.rows)||[]).find(x=>x._id===id); if(!r) return;
+  HELP={id,a:{},pre:r.prefill||{},sug:null,busy:false};
+  Object.keys(HELP.pre).forEach(k=>{ HELP.a[k]=HELP.pre[k].v; });
+  const filled=Object.keys(HELP.pre).length;
+  hel('helpPanel').innerHTML='<h2 style="font-size:17px">Choose a level for '+esc(r.name)+'</h2>'+
+    '<p class="sub">About 5 minutes. Tap what you <b>saw</b>, not what you were told. If a check is a clear no, tap the first answer for the harder ones.'+(filled?' <b>'+filled+(filled>1?' answers are':' answer is')+' filled in from the assessment.</b> Confirm or change '+(filled>1?'them':'it')+'.':r.assessed?' The assessment scores are too low or missing to fill in an answer, so please do each check.':' No assessment was taken. These checks are enough.')+'</p>'+
+    '<label class="hlab" for="hAge">Age</label><input class="hin" id="hAge" type="number" min="4" max="19" style="max-width:110px" value="'+esc(r.age||'')+'" oninput="helpStale()"/>'+
+    '<label class="hlab" for="hDid">Today the child…</label><input class="hin" id="hDid" maxlength="140" placeholder="e.g. built the robot car and fixed a wrong wire" oninput="helpStale()"/>'+
+    HELP_Q.map((q,i)=>'<div class="hq"><b>'+(i+1)+'. '+q[1]+'</b><p>'+esc(q[2])+'</p>'+(q[4]?'<pre>'+esc(q[4])+'</pre>':'')+
+      (HELP.pre[q[0]]?'<div class="hfrom" id="hf_'+q[0]+'"><b>From the assessment, please confirm:</b> '+esc(HELP.pre[q[0]].from)+'.'+(HELP.pre[q[0]].tryIt?' A quiz cannot show if the child can do it alone, so let the child try. The level may be higher.':'')+'</div>':'')+
+      q[3].map((t,v)=>'<button type="button" class="hopt'+(HELP.a[q[0]]===v?' on':'')+'" aria-pressed="'+(HELP.a[q[0]]===v)+'" data-hk="'+q[0]+'" data-hv="'+v+'" onclick="helpPick(this)">'+esc(t)+'</button>').join('')+'</div>').join('')+
+    '<button class="btn" id="hGo" onclick="helpSuggest()">Suggest the level</button> <button class="btn sec" onclick="closeHelp()">Close</button>'+
+    '<div id="hMsg" role="alert"></div><div id="hOut"></div>';
+  hel('helpPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeHelp(){ HELP=null; hel('helpPanel').innerHTML=''; }
+function helpMsg(t){ hel('hMsg').innerHTML=t?'<div class="hwarn">'+esc(t)+'</div>':''; }
+function helpStale(){ if(!HELP) return; HELP.sug=null; hel('hOut').innerHTML=''; helpMsg(''); }
+function helpPick(b){
+  if(!HELP) return; HELP.a[b.dataset.hk]=Number(b.dataset.hv);
+  if(HELP.pre[b.dataset.hk]){ delete HELP.pre[b.dataset.hk]; hel('hf_'+b.dataset.hk).innerHTML='<b>Confirmed by you.</b>'; }
+  document.querySelectorAll('[data-hk="'+b.dataset.hk+'"]').forEach(x=>{ const on=x===b; x.classList.toggle('on',on); x.setAttribute('aria-pressed',on); });
+  helpStale();
+}
+function helpSuggest(code){
+  if(!HELP) return;
+  const did=hel('hDid').value.trim();
+  if(did.length<8){ helpMsg('Write one thing the child did today. The parent needs one real example.'); return; }
+  helpMsg(''); hel('hGo').disabled=true;
+  post({type:'DASH_SUGGEST_LEVEL', payload:{id:HELP.id, age:Number(hel('hAge').value)||0, did, answers:HELP.a, code:code||'', fromAssessment:Object.keys(HELP.pre)}});
+}
+function onSuggest(id,r){
+  if(!HELP||HELP.id!==id) return;
+  hel('hGo').disabled=false;
+  if(r.forbidden){ helpMsg('Only staff can use this.'); return; }
+  if(r.error){ helpMsg(r.error); return; }
+  if(r.confirm){ helpMsg('This answer from the assessment changes the level, so please do the check and tap what you saw: '+r.confirm.map(k=>{ const i=HELP_Q.findIndex(q=>q[0]===k); return (i+1)+' '+HELP_Q[i][1]; }).join(', ')+'.'); return; }
+  if(r.missing){ helpMsg('Still needed: '+r.missing.map(k=>k==='age'?'age':(HELP_Q.findIndex(q=>q[0]===k)+1)+' '+(HELP_Q.find(q=>q[0]===k)||['',k])[1]).join(', ')+'.'); return; }
+  if(HELP.sug&&hel('hReason')){ hel('hReason').value=r.reason; return; }     // the trainer picked another level: new reason only
+  HELP.sug=r.code;
+  const second=['B3','B4','I1'].includes(r.code);
+  hel('hOut').innerHTML='<div class="hq"><span class="muted" style="font-size:13px">Suggested level</span><div style="font-size:22px;font-weight:800;color:var(--brand2)">'+esc(r.level)+'</div>'+
+    '<p>Why: '+esc(r.why)+'.</p>'+(r.checks.length?'<b>Check before you save</b>'+r.checks.map(c=>'<div class="hwarn">'+esc(c)+'</div>').join(''):'<p>The answers agree with each other.</p>')+
+    '<label class="hlab" for="hLvl">Your decision</label><select class="hin" id="hLvl" onchange="helpSuggest(this.value)">'+((LEVELS&&LEVELS.levels)||[]).map(o=>'<option value="'+o.code+'"'+(o.code===r.code?' selected':'')+'>'+esc(o.level)+'</option>').join('')+'</select>'+
+    '<label class="hlab" for="hReason">Reason for the parent. <span style="color:var(--warn)">Parents will read this on the Trial Report.</span> Edit it so every word is true.</label>'+
+    '<textarea class="hin" id="hReason" rows="8" maxlength="1000">'+esc(r.reason)+'</textarea>'+
+    '<label class="hlab" for="hSecond">Second trainer who saw it'+(second?' (needed for this level)':' (if you asked one)')+'</label><input class="hin" id="hSecond" maxlength="80"/>'+
+    '<div style="margin-top:12px"><button class="btn" id="hSave" onclick="helpSave()">Save level and reason</button></div></div>';
+  hel('hOut').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function helpSave(){
+  if(!HELP||!HELP.sug) return;
+  const code=hel('hLvl').value, reason=hel('hReason').value.trim(), second=hel('hSecond').value.trim();
+  const name=(((LEVELS&&LEVELS.levels)||[]).find(o=>o.code===code)||{}).level||'';
+  if(!reason.includes(name)){ helpMsg('The reason must name the level you picked: '+name+'.'); return; }
+  if(['B3','B4','I1'].includes(code)&&second.length<2){ helpMsg(name+' skips earlier levels. Write the second trainer who saw the proof, or pick a lower level.'); return; }
+  helpMsg(''); HELP.busy=true; hel('hSave').disabled=true;
+  post({type:'DASH_SET_LEVEL', payload:{id:HELP.id, code, note:reason, parentReason:reason, answers:HELP.a, age:Number(hel('hAge').value)||0, suggested:HELP.sug, secondTrainer:second, fromAssessment:Object.keys(HELP.pre)}});
+}
+
+/* ---- auto-marking "Needs check" box ---- */
+let CHECKS=[], CHECKS_ROLE=null, LAST_CHECKS=null;
+/* no student card on the paying account: show whose account it is (old-batch students have their own) */
+function childCell(r){
+  if(r.childNames) return esc(r.childNames);
+  if(!r.accountName) return '—';
+  return '<div>Account: '+esc(r.accountName)+(r.probably?'<br><span class="muted" style="font-size:12px">Probably '+esc(r.probably)+'</span>':'')+'</div>';
+}
+function renderChecks(d){
+  const box=document.getElementById('checks');
+  if(!d||d.forbidden){ box.innerHTML=''; renderHandled([],false); return; }
+  CHECKS=d.rows||[]; CHECKS_ROLE=d.role;
+  renderHandled(d.handled||[], d.role==='head');
+  if(d.ok===false){ box.innerHTML='<div class="muted" style="font-size:13px">Auto-marking is not set up yet ('+esc(d.error||'')+').</div>'; return; }
+  if(!CHECKS.length){ box.innerHTML='<div class="muted" style="font-size:13px">✅ Nothing to check — every purchase was matched automatically.</div>'; return; }
+  const head=CHECKS_ROLE==='head';
+  box.innerHTML='<table><thead><tr><th>Paid</th><th>Plan</th><th>Child (from registration form)</th><th>Why</th><th class="right">Action</th></tr></thead><tbody>'+
+    CHECKS.map(r=>{
+      const opts=(r.candidates||[]).map(c=>'<option value="'+esc(c._id)+'">'+esc(c.name)+' · '+esc(c.trainer||'')+' · '+fmtDate(c.trialDate)+'</option>').join('');
+      const others=ENROL.filter(x=>!x.enrolled).map(x=>'<option value="'+esc(x._id)+'">'+esc(x.name)+' · '+esc(x.trainer||'')+' · '+fmtDate(x.trialDate)+'</option>').join('');
+      const pick='<select id="ck_'+esc(r._id)+'" style="padding:6px;border:1px solid var(--line);border-radius:8px;font-size:12px;max-width:220px"><option value="">— pick student —</option>'+
+        (opts?'<optgroup label="Likely">'+opts+'</optgroup>':'')+'<optgroup label="All not signed up">'+others+'</optgroup></select>';
+      const act=head?pick+' <button class="btn sm" onclick="resolveCheck(\''+esc(r._id)+'\',\'apply\')">Mark</button>'+(r.childNames||r.accountName?' <button class="btn sm sec" onclick="resolveCheck(\''+esc(r._id)+'\',\'existing\')">Already a student</button>':'')+' <button class="btn sm gray" onclick="resolveCheck(\''+esc(r._id)+'\',\'ignore\')">Not a trial</button>':'<span class="muted">Head facilitator</span>';
+      return '<tr><td>'+fmtDate(r.paidDate)+'</td><td>'+esc(r.planName)+'<br><span class="muted" style="font-size:11px">→ '+(r.plan==='starter'?'Starter':'Signed up')+'</span></td><td>'+childCell(r)+'</td><td class="muted" style="font-size:12px">'+esc(r.note)+'</td><td class="right act">'+act+'</td></tr>';
+    }).join('')+'</tbody></table>';
+}
+/* Purchases closed without a trial mark (15 Dec 2026): shown so nothing is hidden, and one can be moved back. */
+function renderHandled(rows, head){
+  const box=document.getElementById('handled'), open=box.querySelector('details')&&box.querySelector('details').open;
+  if(!rows.length){ box.innerHTML=''; return; }
+  box.innerHTML='<details style="margin-top:14px"'+(open?' open':'')+'><summary>Returning students, no action needed ('+rows.length+(rows.length>=30?' newest':'')+')</summary>'+
+    '<table><thead><tr><th>Paid</th><th>Plan</th><th>Child</th><th>Why</th>'+(head?'<th class="right">Action</th>':'')+'</tr></thead><tbody>'+
+    rows.map(r=>'<tr><td>'+fmtDate(r.paidDate)+'</td><td>'+esc(r.planName)+'</td><td>'+childCell(r)+'</td><td class="muted" style="font-size:12px">'+esc(r.note)+'</td>'+
+      (head?'<td class="right act"><button class="btn sm gray" onclick="resolveCheck(\''+esc(r._id)+'\',\'reopen\')">Move back</button></td>':'')+'</tr>').join('')+'</tbody></table></details>';
+}
+function resolveCheck(id, action){
+  const payload={id, action};
+  if(action==='apply'){
+    payload.trialId=document.getElementById('ck_'+id).value;
+    if(!payload.trialId){ alert('Pick the trial student first.'); return; }
+  } else if(action==='existing'){
+    const r=CHECKS.find(x=>x._id===id)||{};
+    const ask=r.childNames||!r.accountName
+      ? 'Remember '+(r.childNames||'this child')+' as already a student?\n\nTheir later payments will not appear in Needs check.'
+      : 'Remember the account "'+r.accountName+'"'+(r.probably?' (probably '+r.probably+')':'')+' as already a student?\n\nLater Continuing payments from this account will not appear in Needs check.';
+    if(!confirm(ask+' No commission is added.')) return;
+  } else if(action==='reopen'){
+    if(!confirm('Move this payment back to Needs check?')) return;
+  } else if(!confirm('Dismiss this one payment as not a trial student?')) return;
+  post({type:'DASH_RESOLVE_CHECK', payload});
+}
+
+/* ---- student card button on the Starter rows (15 Dec 2026): open -> check -> WhatsApp -> mark as sent ---- */
+/* CARD-DRAW START (generated, do not edit here) */
+/* Draws the Autobotic student card in the browser (15 Dec 2026). A port of Kian's
+   card_design.py front(): same size, colours and positions. SOURCE FILE: edit
+   wix-html/student-card/card-draw.js, then run  node wix-html/student-card/build.mjs
+   StudentCard.draw({name, studentId, code, stage, year}) -> Promise of a canvas */
+const StudentCard=(function(){
+  const W=2022, H=1276, M=90;
+  const NAVY='#0b1120', TEAL='#00c9a7', WHITE='#ffffff', MUTED='#94a3b8', CARD2='#162036';
+  const STAGES=['Beginner','Intermediate','Advanced'];
+  const SCOL={Beginner:'#5b5bd6',Intermediate:'#8a6d56',Advanced:'#ed1c24'};
+  const ASC={sora:.97,dm:.992}, DESC={sora:.29,dm:.31};
+  const FAM={sora:'Sora',dm:'"DM Sans"'};
+  const LOGO='data:image/png;base64,'+[
+    'iVBORw0KGgoAAAANSUhEUgAAAf4AAACqBAMAAAC+KTBDAAAAMFBMVEX///////////////////////////////////////////////////////////////9Or7hAAAAAEHRSTlMAESIzRFVmd4iZqrvM3e7/dpUBFQAAMLFJREFUeNrlfXlg',
+    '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',
+  ].join('');
+
+  /* ---- QR code: version 4, error level M, byte mode (up to 62 letters) ---- */
+  const EXP=[], LOG=[];
+  for(let i=0,x=1;i<255;i++){ EXP[i]=x; LOG[x]=i; x<<=1; if(x&256) x^=285; }
+  const mul=(a,b)=>a&&b?EXP[(LOG[a]+LOG[b])%255]:0;
+  function ecc(data,n){
+    let g=[1];
+    for(let i=0;i<n;i++){ const t=g.concat(0); g.forEach((c,j)=>{ t[j+1]^=mul(c,EXP[i]); }); g=t; }
+    const r=data.concat(new Array(n).fill(0));
+    for(let i=0;i<data.length;i++){ const f=r[i]; if(f) for(let j=0;j<g.length;j++) r[i+j]^=mul(g[j],f); }
+    return r.slice(data.length);
+  }
+  const MASK=[(r,c)=>(r+c)%2,(r)=>r%2,(r,c)=>c%3,(r,c)=>(r+c)%3,(r,c)=>((r>>1)+Math.floor(c/3))%2,
+    (r,c)=>r*c%2+r*c%3,(r,c)=>(r*c%2+r*c%3)%2,(r,c)=>((r+c)%2+r*c%3)%2];
+  function penalty(m){
+    const n=m.length; let p=0, dark=0;
+    for(const g of [m,m.map((_,i)=>m.map(r=>r[i]))]) for(const row of g){
+      let run=1;
+      for(let i=1;i<=n;i++){ if(i<n&&row[i]===row[i-1]) run++; else { if(run>=5) p+=run-2; run=1; } }
+      const s=row.join('');
+      for(const pat of ['10111010000','00001011101']) for(let k=s.indexOf(pat);k>=0;k=s.indexOf(pat,k+1)) p+=40;
+    }
+    for(let r=0;r<n;r++) for(let c=0;c<n;c++){ dark+=m[r][c];
+      if(r&&c&&m[r][c]===m[r-1][c]&&m[r][c]===m[r][c-1]&&m[r][c]===m[r-1][c-1]) p+=3; }
+    return p+Math.floor(Math.abs(dark*100/(n*n)-50)/5)*10;
+  }
+  function qr(text){
+    const bytes=[...text].map(ch=>ch.charCodeAt(0)), N=33;
+    if(bytes.length>62||bytes.some(b=>b>127)) throw new Error('QR text not supported');
+    let bits='0100'+bytes.length.toString(2).padStart(8,'0')+bytes.map(b=>b.toString(2).padStart(8,'0')).join('');
+    bits+='0'.repeat(Math.min(4,512-bits.length)); bits+='0'.repeat((8-bits.length%8)%8);
+    const d=bits.match(/.{8}/g).map(b=>parseInt(b,2));
+    for(let i=0;d.length<64;i++) d.push(i%2?17:236);
+    const a=d.slice(0,32), b=d.slice(32), ea=ecc(a,18), eb=ecc(b,18), cw=[];
+    for(let i=0;i<32;i++) cw.push(a[i],b[i]);
+    for(let i=0;i<18;i++) cw.push(ea[i],eb[i]);
+    const stream=cw.map(v=>v.toString(2).padStart(8,'0')).join('')+'0000000';
+
+    const m=Array.from({length:N},()=>new Array(N).fill(0)), fixed=m.map(r=>r.slice());
+    const set=(r,c,v)=>{ if(r>=0&&c>=0&&r<N&&c<N){ m[r][c]=v?1:0; fixed[r][c]=1; } };
+    for(let i=0;i<N;i++){ set(6,i,i%2===0); set(i,6,i%2===0); }
+    for(const [r0,c0] of [[0,0],[0,N-7],[N-7,0]]) for(let r=-1;r<8;r++) for(let c=-1;c<8;c++){
+      const e=Math.max(Math.abs(r-3),Math.abs(c-3)); set(r0+r,c0+c,e<=3&&e!==2);
+    }
+    for(let r=-2;r<3;r++) for(let c=-2;c<3;c++) set(26+r,26+c,Math.max(Math.abs(r),Math.abs(c))!==1);
+    const format=(g,mask)=>{
+      let v=mask<<10; for(let i=14;i>9;i--) if(v>>i&1) v^=0x537<<(i-10);
+      const f=((mask<<10)|v)^0x5412, put=(r,c,x)=>{ g[r][c]=x; fixed[r][c]=1; };
+      for(let i=0;i<15;i++){ const x=f>>i&1;
+        put(i<6?i:i<8?i+1:N-15+i,8,x);
+        put(8,i<8?N-1-i:i<9?7:14-i,x);
+      }
+      put(N-8,8,1);
+    };
+    format(m,0);
+    let k=0;
+    for(let c=N-1,up=true;c>0;c-=2,up=!up){ if(c===6) c--;
+      for(let i=0;i<N;i++){ const r=up?N-1-i:i;
+        for(const x of [c,c-1]) if(!fixed[r][x]) m[r][x]=Number(stream[k++]); } }
+    let best=null;
+    MASK.forEach((fn,id)=>{
+      const g=m.map((row,r)=>row.map((v,c)=>fixed[r][c]?v:v^(fn(r,c)===0?1:0)));
+      format(g,id);
+      const p=penalty(g); if(!best||p<best.p) best={p,g};
+    });
+    return best.g;
+  }
+
+  /* ---- drawing ---- */
+  const font=(fam,w,s)=>w+' '+s+'px '+FAM[fam]+', system-ui, Arial, sans-serif';
+  const loaded=src=>new Promise((ok,no)=>{ const i=new Image(); i.onload=()=>ok(i); i.onerror=no; i.src=src; });
+  let ready=null;
+  function assets(){
+    if(!ready) ready=Promise.all([loaded(LOGO),
+      Promise.race([Promise.all(['700 88px Sora','800 150px Sora','400 30px "DM Sans"','500 36px "DM Sans"','600 32px "DM Sans"']
+        .map(f=>document.fonts.load(f))).catch(()=>0), new Promise(r=>setTimeout(r,5000))])]).then(r=>r[0]);
+    return ready;
+  }
+  const linkFor=d=>'https://www.autoboticedu.com/student?c='+d.studentId+'-'+d.code;
+
+  async function draw(d){
+    const logo=await assets();
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const g=cv.getContext('2d');
+    const width=(t,f)=>{ g.font=f; return g.measureText(t).width; };
+    const text=(t,x,y,fam,w,s,col)=>{ g.font=font(fam,w,s); g.fillStyle=col; g.textAlign='left'; g.textBaseline='alphabetic'; g.fillText(t,x,y+ASC[fam]*s); };
+    const box=(x,y,w,h,r)=>{ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); };
+    const disc=(x,y,r,col)=>{ g.beginPath(); g.arc(x,y,r,0,7); g.fillStyle=col; g.fill(); };
+    const glow=(x,y,rx,ry,a)=>{ g.save(); g.translate(x,y); g.scale(rx,ry);
+      const q=g.createRadialGradient(0,0,0,0,0,1.4);
+      [[0,1],[.45,.97],[.57,.84],[.71,.5],[.85,.16],[1,0]].forEach(([p,v])=>q.addColorStop(p,'rgba(0,201,167,'+(a*v)+')'));
+      g.fillStyle=q; g.fillRect(-1.4,-1.4,2.8,2.8); g.restore(); };
+
+    g.fillStyle=NAVY; g.fillRect(0,0,W,H);
+    glow(W-250,100,650,600,.149); glow(0,H+150,500,450,.086);
+    g.fillStyle=TEAL; g.fillRect(0,0,W,19);
+    g.drawImage(logo,M,60);
+
+    const tag='STUDENT CARD', tw=width(tag,font('sora',700,30)), right=W-M;
+    box(right-tw-54.5,93.5,tw+53,57,28.5); g.strokeStyle=TEAL; g.lineWidth=3; g.stroke();
+    text(tag,right-tw-28,104,'sora',700,30,TEAL);
+
+    /* name: one line, or the two most even lines, shrunk until it fits */
+    const MAXW=1330, name=String(d.name||'').trim(), words=name.split(/\s+/);
+    let lines=[name], size=104;
+    if(width(name,font('sora',700,size))>MAXW){
+      size=88; let best=Infinity;
+      for(let i=1;i<words.length;i++){
+        const two=[words.slice(0,i).join(' '),words.slice(i).join(' ')];
+        const w=Math.max(...two.map(t=>width(t,font('sora',700,104))));
+        if(w<best){ best=w; lines=two; }
+      }
+    }
+    while(size>30&&Math.max(...lines.map(l=>width(l,font('sora',700,size))))>MAXW) size-=4;
+    const top=lines.length===1?350:300, lh=Math.floor(size*1.12);
+    lines.forEach((l,i)=>text(l,M,top+i*lh,'sora',700,size,WHITE));
+    const ly=350+(top-350)+lh*(lines.length-1)+size+30, py=ly+8;
+    disc(M+14,py+14,14.5,TEAL);
+    g.beginPath(); g.moveTo(M+1,py+20); g.lineTo(M+27,py+20); g.lineTo(M+14,py+43); g.fill();
+    disc(M+14,py+14,5.5,NAVY);
+    text('Makerspace@UM   ·   Member since '+d.year,M+44,ly,'dm',500,36,MUTED);
+
+    text('STUDENT ID',M,640,'dm',600,32,MUTED);
+    text(String(d.studentId),M,680,'sora',800,150,TEAL);
+    const X=M+520, stage=SCOL[d.stage]?d.stage:'Beginner', idx=STAGES.indexOf(stage);
+    text('LEARNING STAGE',X,640,'dm',600,32,MUTED);
+    box(X,700,width(stage,font('sora',700,54))+71,91,45); g.fillStyle=SCOL[stage]; g.fill();
+    text(stage,X+35,710,'sora',700,54,WHITE);
+    STAGES.forEach((s,i)=>{ const x=X+215*i;
+      box(x,840,191,17,8); g.fillStyle=i<=idx?SCOL[s]:CARD2; g.fill();
+      text(s,x,870,'dm',i===idx?600:400,26,i===idx?WHITE:MUTED); });
+
+    const px=W-M-440, qy=400, grid=qr(linkFor(d)), cell=400/35;      /* 33 + a 1-square border */
+    box(px,qy,441,441,36); g.fillStyle=WHITE; g.fill();
+    g.fillStyle=NAVY;
+    grid.forEach((row,r)=>row.forEach((v,c)=>{ if(!v) return;
+      const x0=Math.round((c+1)*cell), x1=Math.round((c+2)*cell), y0=Math.round((r+1)*cell), y1=Math.round((r+2)*cell);
+      g.fillRect(px+20+x0,qy+20+y0,x1-x0,y1-y0); }));
+    const cap='Scan for my progress';
+    text(cap,px+220-width(cap,font('dm',500,28))/2,qy+460,'dm',500,28,MUTED);
+
+    /* company seal */
+    g.save(); g.translate(1384,990); g.rotate(14*Math.PI/180);
+    const SEAL='rgba(0,201,167,.92)'; g.strokeStyle=SEAL; g.fillStyle=SEAL;
+    [[136.5,7],[122.5,3],[68.5,3]].forEach(([r,w])=>{ g.lineWidth=w; g.beginPath(); g.arc(0,0,r,0,7); g.stroke(); });
+    g.textAlign='center'; g.textBaseline='alphabetic';
+    const mid=(t,x,y,fam,w,s)=>{ g.font=font(fam,w,s); g.fillText(t,x,y+(ASC[fam]-DESC[fam])/2*s); };
+    const arc=(t,from,to,flip)=>[...t].forEach((ch,i)=>{ const a=(from+(to-from)*(i+.5)/t.length)*Math.PI/180;
+      g.save(); g.translate(104*Math.cos(a),104*Math.sin(a)); g.rotate(a+(flip?-1:1)*Math.PI/2); mid(ch,0,0,'sora',800,28); g.restore(); });
+    arc('AUTOBOTIC',-155,-25,false); arc('SDN BHD',130,50,true);
+    mid('1213720-P',0,-8,'sora',700,18); mid('OFFICIAL',0,16,'dm',600,13);
+    g.restore();
+
+    g.fillStyle=CARD2; g.fillRect(M,H-131,W-2*M,3);
+    text('From classroom to commercial.',M,H-100,'dm',400,30,MUTED);
+    const ft='www.autoboticedu.com  ·  011-1667 0595';
+    text(ft,W-M-width(ft,font('dm',600,30)),H-100,'dm',600,30,WHITE);
+    return cv;
+  }
+  const fileName=d=>d.studentId+' - '+String(d.name||'student').replace(/[\\/:*?"<>|]/g,'-')+'.png';
+  return { draw, qr, fileName, linkFor, STAGES };
+})();
+/* CARD-DRAW END */
+let CARDS=null, CARDS_BAD='', SC=null, SC_TRIAL='', SC_OPENING='', SC_DRAW=0, SC_TIMER=0;
+const sc=id=>document.getElementById(id);
+function renderCards(d){
+  if(!d||d.forbidden) return;
+  CARDS_BAD=d.ok===false?'Not loaded':''; if(d.ok!==false) CARDS=d.cards||{};
+  drawStarters();
+}
+function cardCell(r){                                    /* r = one Starter row; CARDS is keyed by its id */
+  if(!CARDS) return '<span class="muted" style="font-size:12px">'+(CARDS_BAD||'…')+'</span>';
+  const c=CARDS[r._id]||{state:'none'}, busy=SC_OPENING===r._id;
+  const b=(label,cls)=>'<button class="btn sm'+cls+'" data-card="'+esc(r._id)+'" aria-label="'+label+': '+esc(r.name)+'"'+(busy?' disabled':'')+'>'+(busy?'Opening…':label)+'</button>';
+  if(c.state==='one') return c.sentAt?b('Open card',' sec')+'<span class="since">✔ Sent '+fmtDate(c.sentAt)+(c.sentBy?' · '+esc(c.sentBy):'')+'</span>':b('🪪 Card','')+'<span class="since">Not sent yet</span>';
+  if(c.state==='choose') return b('Choose card','')+'<span class="since">Check which one</span>';
+  return b('Find card',' sec')+'<span class="since">No form with this name</span>';
+}
+const starterName=id=>{ const d=STARTERS||{}, r=(d.rows||[]).concat(d.olderRows||[]).find(x=>x._id===id); return r?r.name:'Student'; };
+function leaveCard(){ return !(SC&&scDirty())||confirm('Your changes to '+SC.name+' are not saved. Leave this card anyway?'); }
+function openCard(trialId){
+  if(!leaveCard()||!fuLeave()) return;
+  fuClear();
+  const c=(CARDS||{})[trialId]||{};
+  SC=null; SC_TRIAL=SC_OPENING=trialId; sc('cardPanel').innerHTML=''; drawStarters();
+  post(c.state==='one'?{type:'DASH_OPEN_CARD', trialId, id:c.id}:{type:'DASH_CARD_CHOICES', trialId});
+}
+function chooseCard(){ if(!leaveCard()) return; SC=null; SC_OPENING=SC_TRIAL; sc('cardPanel').innerHTML=''; drawStarters(); post({type:'DASH_CARD_CHOICES', trialId:SC_TRIAL}); }
+function pickCard(id){
+  SC_OPENING=SC_TRIAL; sc('cardPanel').querySelectorAll('[data-pick]').forEach(b=>b.disabled=true); drawStarters();
+  post({type:'DASH_OPEN_CARD', trialId:SC_TRIAL, id, link:true});
+}
+function closeCard(){
+  if(!leaveCard()) return;
+  SC=null; sc('cardPanel').innerHTML='';
+  const b=[...document.querySelectorAll('#starters [data-card]')].find(x=>x.dataset.card===SC_TRIAL); if(b) b.focus();
+}
+const scTop=t=>'<div class="scTop"><h3 id="scHead" tabindex="-1">'+t+'</h3><button class="btn sm gray" id="scClose" style="color:#555">Close</button></div>';
+function scReady(){ sc('scClose').onclick=closeCard; sc('scHead').focus({preventScroll:true}); sc('cardPanel').scrollIntoView({block:'start',behavior:'smooth'}); }
+function scProblem(t){ sc('cardPanel').innerHTML='<div class="scPanel" role="alert">'+scTop(esc(starterName(SC_TRIAL)))+'<p class="scNote bad">'+esc(t)+'</p></div>'; scReady(); }
+function onCardChoices(trialId,r){
+  if(SC_OPENING!==trialId) return;
+  SC_OPENING=''; drawStarters();
+  if(!r.ok){ scProblem(r.forbidden?'Only staff can do this.':r.error||'The cards could not be loaded.'); return; }
+  const list=r.choices||[], row=c=>'<div class="scPick"><span><b>'+esc(c.name)+'</b><span class="since">ID '+esc(c.studentId)+' · '+esc(c.stage)+' · registered '+fmtDate(c.registered)+'</span></span><button class="btn sm" data-pick="'+esc(c._id)+'" aria-label="Use the card of '+esc(c.name)+'">Use this card</button></div>';
+  const near=list.filter(c=>c.likely), rest=list.filter(c=>!c.likely);
+  sc('cardPanel').innerHTML='<div class="scPanel" role="region" aria-label="Choose a card">'+scTop('Which card is '+esc(starterName(trialId))+'’s?')+
+    '<p class="scNote" style="margin-bottom:10px">The card is made when the parent sends the registration form. If the child is not here, the form has not arrived yet: ask the parent to send it.</p>'+
+    (near.length?'<p class="scNote"><b>Most likely</b></p>'+near.map(row).join(''):'')+
+    (rest.length?'<p class="scNote" style="margin-top:14px"><b>Other forms from the last 60 days</b></p>'+rest.map(row).join(''):'')+
+    (list.length?'':'<p class="scNote bad">No free cards in the last 60 days.</p>')+'</div>';
+  scReady();
+}
+function scNumber(v){                                  /* same rule as waNumber() in studentCardCore.js */
+  const raw=String(v||'').trim(); let d=raw.replace(/\D/g,'');
+  if(d.startsWith('00')) d=d.slice(2);
+  if(!raw.startsWith('+')){ if(d.startsWith('0')) d='60'+d.slice(1); else if(/^1\d{8,9}$/.test(d)) d='60'+d; }
+  return /^\d{10,15}$/.test(d)?d:'';
+}
+function scMessage(c){
+  return 'Hi! This is Autobotic 👋\n\nHere is '+c.name+'’s student card:\n'+c.link+'\n\nStudent ID: '+c.studentId+
+    '\n\nPlease open the link and save the card on your phone. Our staff scan the QR code when your child comes to class.\n\nThank you!';
+}
+function renderCardPanel(c){
+  SC=c; SC.msg=scMessage(c);
+  const head=ROLE==='head', off=head?'':' disabled';
+  sc('cardPanel').innerHTML='<div class="scPanel" role="region" aria-label="Student card">'+scTop('🪪 '+esc(starterName(SC_TRIAL)))+'<div class="scGrid">'+
+    '<div><img class="scImg" id="scImg" alt="Student card of '+esc(c.name)+'"/>'+
+      '<div class="scRow" style="margin-top:10px"><button class="btn sec" id="scDown">Download picture</button><button class="btn gray" id="scOther" style="color:#555">Not this child?</button></div>'+
+      '<p class="scNote">For printing. If nothing downloads, right-click the card and choose Save image.</p></div>'+
+    '<div><div class="scF"><label for="scName">Full name on the card</label><input id="scName" maxlength="60" value="'+esc(c.name)+'"'+off+'/>'+
+      (c.formName!==c.name?'<p class="scNote">Registration form says: '+esc(c.formName)+'</p>':'')+'</div>'+
+      '<div class="scF"><label for="scStage">Stage</label><select id="scStage"'+off+'>'+StudentCard.STAGES.map(s=>'<option'+(s===c.stage?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
+      (head?'':'<p class="scNote">Only the head facilitator can change the name or stage.</p>')+'</div>'+
+      (head?'<div class="scF"><button class="btn sm" id="scSave" disabled>Save name and stage</button><p class="scNote" id="scSaveNote" role="status"></p></div>':'')+
+      '<div class="scF"><label for="scPhone">Parent’s WhatsApp number</label><input id="scPhone" type="tel" inputmode="tel" placeholder="e.g. 012-345 6789" value="'+esc(c.phone?'+'+c.phone:'')+'"/>'+
+      '<p class="scNote" id="scPhoneNote"></p></div>'+
+      '<div class="scF"><label for="scMsg">Message</label><textarea id="scMsg">'+esc(SC.msg)+'</textarea></div>'+
+      '<div class="scRow"><a class="btn wa" id="scSend" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn sec" id="scMark"></button></div>'+
+      '<p class="scNote" id="scSentNote" role="status"></p></div></div></div>';
+  sc('scDown').onclick=()=>{ const a=document.createElement('a'); a.href=sc('scImg').src; a.download=StudentCard.fileName(scFace()); document.body.appendChild(a); a.click(); a.remove(); };
+  sc('scOther').onclick=chooseCard;
+  if(head){
+    const changed=()=>{ scRefresh(); clearTimeout(SC_TIMER); SC_TIMER=setTimeout(scDraw,250); };
+    sc('scName').oninput=changed; sc('scStage').onchange=changed;
+    sc('scSave').onclick=()=>{ sc('scSave').disabled=true; scNote('scSaveNote','Saving…');
+      post({type:'DASH_SAVE_CARD', payload:{id:SC._id, name:sc('scName').value, stage:sc('scStage').value}}); };
+  }
+  sc('scPhone').oninput=scRefresh; sc('scMsg').oninput=scRefresh;
+  sc('scSend').onclick=e=>{ if(!sc('scSend').getAttribute('href')){ e.preventDefault(); return; }
+    scNote('scSentNote','Press send in WhatsApp, then come back and click Mark as sent.'); };
+  sc('scMark').onclick=()=>{ sc('scMark').disabled=true; post({type:'DASH_MARK_CARD', payload:{id:SC._id, sent:!SC.sentAt}}); };
+  scRefresh(); scDraw(); scShowSent(); scReady();
+}
+function scNote(id,t,cls){ const e=sc(id); if(e){ e.textContent=t; e.className='scNote'+(cls?' '+cls:''); } }
+function scFace(){ return {...SC, name:sc('scName').value.trim().replace(/\s+/g,' ')||SC.name, stage:sc('scStage').value}; }
+function scDirty(){ const f=SC&&sc('scName')?scFace():null; return !!f&&(f.name!==SC.name||f.stage!==SC.stage); }
+async function scDraw(){
+  const n=++SC_DRAW, id=SC&&SC._id; if(!SC) return;
+  try{ const cv=await StudentCard.draw(scFace());
+    if(n===SC_DRAW&&SC&&SC._id===id) sc('scImg').src=cv.toDataURL('image/png'); }
+  catch(e){ console.error('card drawing failed',e); scNote('scSentNote','The card picture could not be drawn here. Reload the page.','bad'); }
+}
+function scRefresh(){
+  if(!SC) return;
+  const dirty=scDirty(), num=scNumber(sc('scPhone').value), typed=sc('scPhone').value.trim();
+  if(sc('scSave')){ sc('scSave').disabled=!dirty; if(dirty) scNote('scSaveNote','Not saved yet. Save before sending.','bad'); else if(/Not saved/.test(sc('scSaveNote').textContent)) scNote('scSaveNote',''); }
+  if(!typed) scNote('scPhoneNote','No number found for this family. Type the parent’s number.','bad');
+  else if(!num) scNote('scPhoneNote','Check this number: it does not look complete.','bad');
+  else if(num===SC.phone) scNote('scPhoneNote','From the Wix contact'+(SC.contactName?': '+SC.contactName:'')+'. Check this is the parent.');
+  else scNote('scPhoneNote','Will send to +'+num+'.');
+  const a=sc('scSend'), ok=num&&!dirty&&sc('scMsg').value.trim();
+  if(ok) a.href='https://wa.me/'+num+'?text='+encodeURIComponent(sc('scMsg').value); else a.removeAttribute('href');
+  a.classList.toggle('off',!ok); a.setAttribute('aria-disabled',ok?'false':'true');
+}
+function scShowSent(){
+  const b=sc('scMark'); if(!b) return; b.disabled=false;
+  b.textContent=SC.sentAt?'Undo “sent”':'Mark as sent';
+  scNote('scSentNote',SC.sentAt?'✔ Sent '+fmtDate(SC.sentAt)+(SC.sentBy?' by '+SC.sentBy:''):'',SC.sentAt?'good':'');
+}
+function onCardOpened(trialId,r,linked){
+  if(SC_OPENING!==trialId) return;                      /* another student was clicked meanwhile */
+  SC_OPENING=''; drawStarters();
+  if(r.ok) renderCardPanel(r.card); else scProblem(r.forbidden?'Only staff can open a card.':r.error||'The card could not be opened.');
+  if(linked) post({type:'DASH_LOAD_CARDS'});            /* a chosen card can change other rows too */
+}
+function onCardSaved(id,r){
+  if(!SC||SC._id!==id) return;
+  if(!r.ok){ scRefresh(); scNote('scSaveNote',r.forbidden?'Only the head facilitator can change this.':r.error||'Could not save.','bad'); return; }
+  const old=SC.msg; SC.name=r.name; SC.stage=r.stage; SC.msg=scMessage(SC);
+  if(sc('scMsg').value===old) sc('scMsg').value=SC.msg;       /* keep a message staff have edited */
+  else if(sc('scMsg').value!==SC.msg) sc('scMsg').style.borderColor='#a35a00';
+  if(sc('scName').value.trim()===r.name) sc('scName').value=r.name;
+  scRefresh(); scDraw(); scNote('scSaveNote','✔ Saved. Check the name in the message too.','good');
+}
+function onCardMarked(id,r){
+  if(r.ok&&CARDS) Object.values(CARDS).forEach(x=>{ if(x.id===id){ x.sentAt=r.sentAt; x.sentBy=r.sentBy; } });
+  drawStarters();
+  if(!SC||SC._id!==id) return;
+  if(r.ok){ SC.sentAt=r.sentAt; SC.sentBy=r.sentBy; scShowSent(); }
+  else { sc('scMark').disabled=false; scNote('scSentNote',r.error||'Could not save that.','bad'); }
+}
+/* No answer at all = the new page code is not published yet, or the connection dropped. */
+setTimeout(()=>{ if(!CARDS&&!CARDS_BAD){ CARDS_BAD='No answer: reload'; drawStarters(); } },25000);
+sc('starters').addEventListener('click',e=>{ const b=e.target.closest('[data-card]'); if(b) openCard(b.dataset.card); });
+sc('startersCard').addEventListener('click',e=>{ const b=e.target.closest('[data-fu]'); if(b) openFollowUp(b.dataset.fu,b.dataset.step); });
+sc('cardPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b) pickCard(b.dataset.pick); });
+
+window.onmessage=(e)=>{
+  const m=e.data||{};
+  if(m.type==='DASH_INIT'){
+    ROLE=m.role;
+    if(!ROLE){
+      // Explain WHY access was refused — the badge check fails closed, so a logged-in
+      // trainer whose badges couldn't be read used to see a misleading "please sign in".
+      const d=m.diag||{}; const box=document.getElementById('locked');
+      let why='';
+      if(d.error) why='Your badges could not be read ('+d.error+'). This is usually temporary — reload the page.';
+      else if(d.loggedIn===false) why='You are not signed in on this page.';
+      else if(d.badges&&d.badges.length) why='Signed in, but your badges ('+d.badges.join(', ')+') do not include "facilitator" or "h.facilitator".';
+      else if(d.loggedIn) why='Signed in, but no badges were found on your account.';
+      if(why){ const p=document.createElement('p'); p.style.cssText='margin-top:10px;font-size:13px;opacity:.8'; p.textContent=why; box.querySelector('.lock').appendChild(p); }
+      box.classList.remove('hide'); return;
+    }
+    // Access granted — clear any lock banner left over from an earlier failed attempt.
+    // (The banner used to latch on screen forever after one transient badge-read failure,
+    //  which looked exactly like losing access even though the dashboard rendered below it.)
+    document.getElementById('locked').classList.add('hide');
+    document.getElementById('app').classList.remove('hide');
+    document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.r));
+    load(); post({type:'DASH_LOAD_ENROL'}); post({type:'DASH_LOAD_CHECKS'});
+    post({type:'DASH_LOAD_LEVELS'}); post({type:'DASH_LOAD_STARTERS'}); post({type:'DASH_LOAD_CARDS'});
+  }
+  if(m.type==='DASH_CARDS'){ renderCards(m.data); }
+  if(m.type==='DASH_OPEN_CARD_RESULT'){ onCardOpened(m.trialId, m.result||{}, m.linked); }
+  if(m.type==='DASH_CARD_CHOICES_RESULT'){ onCardChoices(m.trialId, m.result||{}); }
+  if(m.type==='DASH_SAVE_CARD_RESULT'){ onCardSaved(m.id, m.result||{}); }
+  if(m.type==='DASH_MARK_CARD_RESULT'){ onCardMarked(m.id, m.result||{}); }
+  if(m.type==='DASH_LEVELS'){ renderLevels(m.data); if(BACK_TO_LEVELS){ BACK_TO_LEVELS=false; hel('levelsCard').scrollIntoView({block:'start'}); } }
+  if(m.type==='DASH_SUGGEST_LEVEL_RESULT'){ onSuggest(m.id, m.result||{}); }
+  if(m.type==='DASH_STARTERS'){ renderStarters(m.data); }
+  if(m.type==='DASH_FOLLOWUP_RESULT'){ onFollowUp(m.id, m.step, m.result||{}); }
+  if(m.type==='DASH_SET_LEVEL_RESULT'){
+    const r=m.result||{};
+    if(r.forbidden){ alert('Only staff can set the level.'); return; }
+    if(r.error){ if(HELP&&HELP.busy){ HELP.busy=false; hel('hSave').disabled=false; helpMsg('Could not save: '+r.error); } else alert('Could not save: '+r.error); return; }
+    if(HELP&&HELP.id===r.id){ closeHelp(); BACK_TO_LEVELS=true; hel('levelsCard').scrollIntoView({block:'start'}); }   // the page got shorter: stay at the list
+    post({type:'DASH_LOAD_LEVELS'});
+  }
+  if(m.type==='DASH_DATA'){
+    if(m.data&&m.data.forbidden){document.getElementById('locked').classList.remove('hide');return;}
+    // Real data arrived, so we are definitely authorised — clear any stale lock banner.
+    document.getElementById('locked').classList.add('hide');
+    document.getElementById('app').classList.remove('hide');
+    render(m.data); drawRates();
+  }
+  if(m.type==='DASH_ENROL'){ renderEnrol(m.rows, m.role, m.trainers, m.salesAgents);
+    /* the "All not signed up" pick list comes from ENROL: redraw Needs check if it loaded first */
+    if(LAST_CHECKS) renderChecks(LAST_CHECKS); }
+  if(m.type==='DASH_CHECKS'){ LAST_CHECKS=m.data; renderChecks(m.data); }
+  if(m.type==='DASH_RESOLVE_CHECK_RESULT'){
+    const r=m.result||{};
+    if(r.error){ alert(r.error); return; }
+    post({type:'DASH_LOAD_CHECKS'}); post({type:'DASH_LOAD_ENROL'}); load();
+  }
+  if(m.type==='DASH_ENROL_RESULT'){
+    const r=m.result||{};
+    if(r.forbidden){ alert('Only the head facilitator can change sign-ups.'); }
+    else if(r.error){ alert('Could not save: '+r.error); }
+    load(); post({type:'DASH_LOAD_ENROL'});
+  }
+  if(m.type==='DASH_MENTOR_RESULT' || m.type==='DASH_REFUND_RESULT'){
+    const r=m.result||{};
+    if(r.forbidden){ alert('Only the head facilitator can change this.'); }
+    else if(r.error){ alert('Could not save: '+r.error); }
+    load(); post({type:'DASH_LOAD_ENROL'});
+  }
+  if(m.type==='DASH_SALES_RESULT'){
+    const r=m.result||{};
+    if(r.forbidden){ alert('Only the head facilitator can set the sales agent.'); }
+    else if(r.error){ alert('Could not save: '+r.error); }
+    load(); post({type:'DASH_LOAD_ENROL'});
+  }
+  if(m.type==='DASH_TRIAL_TRAINER_RESULT'){
+    const r=m.result||{};
+    if(r.forbidden){ alert('Only the head facilitator can change the trial trainer.'); }
+    else if(r.error){ alert('Could not save: '+r.error); }
+    // Reload either way so the field reflects what is actually stored, and the
+    // trainer/commission tables above re-total against the corrected name.
+    load(); post({type:'DASH_LOAD_ENROL'});
+  }
+  if(m.type==='DASH_ADD_TRIAL_RESULT'){
+    const r=m.result||{};
+    if(r.error){ alert('Error: '+r.error); return; }
+    alert(r.plan==='starter' ? 'Student added on the Starter plan (no commission yet). Find them in "Mark sign-ups" below.'
+      : 'Student added as signed up! Check "Mark sign-ups" below to see them.');
+    document.getElementById('newPlan').value='';
+    document.getElementById('newStudentName').value='';
+    document.getElementById('newTrainer').value='';
+    document.getElementById('newSignUpDate').value='';
+    document.getElementById('newTrack').value='beginner';
+    load(); post({type:'DASH_LOAD_ENROL'});
+  }
+};
+post({type:'DASH_READY'});
+</script>
+</body>
+</html>
