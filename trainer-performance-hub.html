@@ -1826,7 +1826,7 @@
     // what is waiting for YOU: tasks you took, and for Kian the reports and fixes to decide
     var fixN = !CR || CR.error ? 0 : (CR.openList || []).filter(function (r) { return r.heldByMe && !r.pending; }).length + (CR.isReviewer ? crWaiting() : 0);
     var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
-    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['coach', 'Home Coach', CARE && !CARE.error && CARE.canManage ? coachTodo().length : 0], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr) && (t[0] !== 'coach' || (CARE && !CARE.error && CARE.canManage)); });
+    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['coach', 'Home Coach', CARE && !CARE.error && CARE.canManage ? coachTodo().length : 0], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr) && (t[0] !== 'coach' || (CARE ? !CARE.error && CARE.canManage : isMgr)); });
     if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
     document.body.setAttribute('data-tab', TAB);
     var e = $('pageTabs'); e.hidden = false;
@@ -1882,7 +1882,7 @@
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
     html += '<button class="btn ghost" id="reloadBtn">Refresh scores</button></div>' +
       '<div data-pane="meet">' + (careSection() || '<div class="card sub">Loading the meetings…</div>') + '</div>' +
-      '<div data-pane="help">' + chSection() + '</div><div data-pane="coach">' + coachSection() + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
+      '<div data-pane="help">' + chSection() + '</div><div data-pane="coach">' + (coachSection() || '<div class="card sub">Loading the Home Coaches…</div>') + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
       (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
         '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
