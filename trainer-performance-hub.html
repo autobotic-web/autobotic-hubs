@@ -139,6 +139,17 @@
   .mg-arrow { text-align: center; color: var(--muted); font-size: 14px; margin-top: 10px; }
   .nx { background: rgba(0,201,167,.12); border: 1px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-size: 15px; } .nx b { display: block; font-size: 16px; }
   .pageTabs .ic { display: block; font-size: 17px; line-height: 20px; } .pageTabs button { position: relative; }
+  #pageTabs { gap: 8px; padding: 10px 0; overflow: visible; }
+  #pageTabs button { min-height: 46px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
+  #pageTabs button[aria-selected="true"] { border-color: var(--teal); background: rgba(0,201,167,.14); } #pageTabs .ic { display: inline; font-size: 16px; }
+  #pageTabs .n { position: absolute; top: -8px; right: -4px; margin: 0; }
+  @media (max-width: 560px) { #pageTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } #pageTabs button { grid-column: span 2; font-size: 13px; padding: 4px; gap: 5px; } #pageTabs button:first-child:nth-last-child(4), #pageTabs button:first-child:nth-last-child(4) ~ button { grid-column: span 3; } #pageTabs button:nth-last-child(2):nth-child(3n+1), #pageTabs button:nth-last-child(2):nth-child(3n+1) ~ button { grid-column: span 3; } }
+  #pageTabs[hidden] { display: none; }
+  body[data-tab="coach"] [data-pane="coach"] { display: block; }
+  .dec { background: var(--panel); border: 2px solid var(--good); border-radius: 14px; padding: 0 0 14px; margin: 18px 0; overflow: hidden; } .dec > .hd { background: rgba(245,197,66,.16); color: var(--good); font: 700 14px/1.4 'Sora', sans-serif; padding: 10px 14px; display: flex; justify-content: space-between; gap: 10px; } .dec > .bd { padding: 12px 14px 0; }
+  .dec h4 { font: 700 17px/1.35 'Sora', sans-serif; margin: 0 0 4px; } .dec .q { font-weight: 700; font-size: 16px; margin: 14px 0 0; } .dec .what { white-space: pre-wrap; background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 15px; } .dec .what small { display: block; color: var(--muted); font-size: 13px; }
+  .dec .hint { color: var(--muted); font-size: 14px; margin-top: 4px; } .dec .btn { margin-top: 10px; }
+  .hl { border: 1px solid var(--teal); border-radius: 12px; padding: 12px 14px; margin-top: 10px; background: rgba(0,201,167,.07); } .hl h4 { margin: 12px 0 2px; font-size: 15px; } .hl h4:first-of-type { margin-top: 6px; } .hl ul { margin: 0; padding-left: 20px; } .hl li { margin: 4px 0; font-size: 15px; }
   .whereTo { width: 100%; text-align: left; background: transparent; border: 0; border-top: 1px dashed var(--line); color: #C9D2E6; font: 15px/1.4 'DM Sans', sans-serif; padding: 10px 0; min-height: 48px; cursor: pointer; display: flex; gap: 12px; align-items: center; } .whereTo i { font-style: normal; font-size: 20px; } .whereTo b { display: block; color: var(--teal); }
   .btn.small { width: auto; flex: 1; margin-top: 0; min-height: 44px; padding: 8px 10px; }
   body[data-tab="manage"] [data-pane="manage"] { display: block; }
@@ -283,7 +294,7 @@
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. A trainer on class for fewer than half of the class days is not in the ranking, and gets a score from 15 classes, so one class cannot swing it.</p>
-    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Improve</b> = extra tasks: improve our lessons and systems, and earn points. <b>Help</b> = the rules, and Challenge a measure.</p>
+    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Home Coach</b> (Kian and head facilitator only) = who looks after which child. <b>Improve</b> = extra tasks: improve our lessons and systems, and earn points. <b>Help</b> = the rules, and Challenge a measure.</p>
     <p><b>Your coaching card</b> is in the My score tab and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted a problem in a lesson, BDIY, IMCC or our systems? Open the <b>Improve</b> tab. The points are explained there. Doing none costs you nothing.</p>
@@ -616,7 +627,8 @@
       var t = crType(r.finalType || r.type), st, act = '';
       if (r.pending) st = '⏳ Fix sent by ' + esc(r.heldByMe ? 'you' : r.heldBy) + ', waiting for Kian';
       else if (r.held) st = (r.heldByMe ? 'Next: write your fix' : 'Taken by ' + esc(r.heldBy)) + (r.heldUntil ? (r.heldByMe ? ' by ' : ', until ') + crDate(r.heldUntil) : '');
-      else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : 'Open for ' + (r.daysOpen || 0) + ' day' + (r.daysOpen === 1 ? '' : 's');
+      else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : '';
+      if (r.held && !r.pending && r.assignedBy) st += ' · given by ' + esc(r.assignedBy);
       if (SV_ID === r.id) act = '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step that can be pasted in<textarea id="svText" rows="4" placeholder="Example: Step 4 should say: connect the signal wire to pin D9, not D6." maxlength="1500" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SV_TEXT) + '</textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">Link to a photo or file (optional)<input id="svLink" maxlength="500" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
         '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Close, keep the task</button></div><div class="sub" id="svMsg" style="margin-top:6px">It is yours for ' + (CR.claimDays || 7) + ' days. Not sent by then? It opens for others again, and you lose no points.</div>';
@@ -626,7 +638,8 @@
       return '<div class="svRow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(t.label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>' +
         '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
         (r.solutionStatus === 'back' || r.solutionStatus === 'reopened' ? '<div class="sub" style="margin-top:4px">' + (r.solutionStatus === 'back' ? 'An earlier fix was not good enough' : 'The problem came back after an earlier fix') + (r.fixNote ? ': ' + esc(r.fixNote) : '') + '.</div>' : '') +
-        (r.held || r.pending ? '<div class="trk"><span class="ok">✓ Taken</span><span class="' + (r.pending ? 'ok">✓ Fix written' : 'now">Write the fix') + '</span><span' + (r.pending ? ' class="now"' : '') + '>Kian decides</span></div>' : '') + '<div class="sub" style="margin-top:4px">' + st + '</div>' + act + '</div>';
+        (r.held || r.pending ? '<div class="trk"><span class="ok">✓ Taken</span><span class="' + (r.pending ? 'ok">✓ Fix written' : 'now">Write the fix') + '</span><span' + (r.pending ? ' class="now"' : '') + '>Kian decides</span></div>' : '') + '<div class="sub" style="margin-top:4px">' + crTime(r) + '</div>' + (st ? '<div class="sub" style="margin-top:4px">' + st + '</div>' : '') + act +
+        (CR.canAssign && !r.pending && CARE && (CARE.trainers || []).length ? '<label class="sub" style="display:block;margin-top:10px">Give this task to<select data-assign="' + esc(r.id) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '">' + crWho('Anyone: free task', r.held ? r.heldBy : '') + '</select></label>' : '') + '</div>';
     };
     var mine = L.filter(function (r) { return r.heldByMe; }), free = L.filter(function (r) { return !r.held && !r.pending; }), other = L.filter(function (r) { return !r.heldByMe && (r.held || r.pending); });
     return (mine.length ? '<div class="card"><b>Your tasks (' + mine.length + ')</b>' + mine.map(one).join('') + '</div>' : '') +
@@ -634,8 +647,8 @@
       (other.length ? '<details class="card" id="crOther"' + (OTHER_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">With another trainer or Kian (' + other.length + ')</summary>' + other.map(one).join('') + '</details>' : '');
   }
   function nextTask() {
-    var L = CR.openList || [], m = L.filter(function (r) { return r.heldByMe && !r.pending; })[0], w = L.filter(function (r) { return r.heldByMe && r.pending; }).length, f = L.filter(function (r) { return !r.held && !r.pending; }).length, k = CR.isReviewer ? (CR.fixQueue || []).length + (CR.queue || []).length : 0;
-    var t = k ? ['Check what is waiting for you (' + k + ')', 'Trainers are waiting for your reply. It is the first box below the steps.'] : m ? ['Write your fix: ' + esc(m.page), 'By ' + crDate(m.heldUntil) + '.' + (CR.canRelease ? ' Or give it back.' : '')] : w ? ['Wait for Kian', 'Your fix is sent. You can take another task.'] : f ? ['Take a free task', f + ' waiting below.'] : ['Look for a problem in your next class', 'No task is waiting. Report what you see.'];
+    var L = CR.openList || [], m = L.filter(function (r) { return r.heldByMe && !r.pending; })[0], w = L.filter(function (r) { return r.heldByMe && r.pending; }).length, f = L.filter(function (r) { return !r.held && !r.pending; }).length, k = CR.isReviewer ? crWaiting() : 0;
+    var t = k ? ['Check what is waiting for you (' + k + ')', 'Trainers are waiting for your reply. Start with number 1.'] : m ? ['Write your fix: ' + esc(m.page), 'By ' + crDate(m.heldUntil) + '.' + (CR.canRelease ? ' Or give it back.' : '')] : w ? ['Wait for Kian', 'Your fix is sent. You can take another task.'] : f ? ['Take a free task', f + ' waiting below.'] : ['Look for a problem in your next class', 'No task is waiting. Report what you see.'];
     return '<div class="nx">👉 Do this next<b>' + t[0] + '</b>' + t[1] + '</div>';
   }
   function wireWhen() {   // show the extra boxes only for the answer that needs them
@@ -644,6 +657,9 @@
     });
   }
   function wireSv() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-dc]'), function (b) { b.onclick = function () { var id = b.closest('.dec').getAttribute('data-id'); DC_OPEN[id] = b.getAttribute('data-dc'); render(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-other]'), function (d) { d.ontoggle = function () { DC_OTHER[d.getAttribute('data-other')] = d.open; }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-assign]'), function (x) { x.onchange = function () { x.disabled = true; try { parent.postMessage({ source: 'cr-assign', payload: { id: x.getAttribute('data-assign'), assignTo: x.value } }, '*'); } catch (e) {} }; });
     wireWhen();
     var all = function (q, fn) { Array.prototype.forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); };
     all('.svBack', function (b) { BACK_ID = b.getAttribute('data-id'); render(); });
@@ -662,7 +678,7 @@
         var box = b.closest('.crFix'), n = box.querySelector('[data-k="note"]'), d = b.getAttribute('data-d');
         if (d !== 'accept' && !(n && n.value.trim())) { if (n) { n.focus(); n.placeholder = 'Write a short reason first'; } return; }
         b.disabled = true; b.textContent = 'Saving…';
-        try { parent.postMessage({ source: 'cr-fix-review', payload: { id: box.getAttribute('data-id'), decision: d, note: n ? n.value : '' } }, '*'); } catch (e) {}
+        try { parent.postMessage({ source: 'cr-fix-review', payload: { id: box.getAttribute('data-id'), decision: d, note: n ? n.value : '', assignTo: (box.querySelector('[data-k="to"]') || {}).value || '' } }, '*'); } catch (e) {}
       };
     });
     var t = $('svText'); if (!t) return;
@@ -674,17 +690,59 @@
       try { parent.postMessage({ source: 'cr-solve', payload: { id: SV_ID, solution: t.value, link: $('svLink').value } }, '*'); } catch (e) {}
     };
   }
+  function crAgo(t) { var d = Math.floor((Date.now() + 8 * 3600000) / 86400000) - Math.floor((new Date(t).getTime() + 8 * 3600000) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
+  /* One line that answers: when was it reported, who has it, is it fixed? */
+  function crTime(r) {
+    return '📅 Reported ' + crDate(r.createdAt) + ' (' + crAgo(r.createdAt) + ')' + (r.pending && r.solvedAt ? ' → fix sent ' + crDate(r.solvedAt) + ' → <b>not accepted yet</b>' : r.status === 'fixed' ? ' → fixed ' + crDate(r.fixedAt) + (r.daysToFix != null ? ' (' + (r.daysToFix < 1 ? 'less than 1 day' : Math.round(r.daysToFix) + (Math.round(r.daysToFix) === 1 ? ' day' : ' days')) + ')' : '') : r.held ? ' → with ' + esc(r.heldByMe ? 'you' : r.heldBy) + (r.heldUntil ? ' until ' + crDate(r.heldUntil) : '') : ' → nobody has it yet');
+  }
+  function crWho(first, sel) {   // the trainers Kian or a head facilitator can choose
+    return '<option value="">' + first + '</option>' + ((CARE && CARE.trainers) || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (sel && t.name === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
+  }
+  function crWaiting() { var ids = (CR.fixQueue || []).map(function (r) { return r.id; }); return ids.length + (CR.queue || []).filter(function (r) { return ids.indexOf(r.id) < 0; }).length; }
+  var DC_OPEN = {}, DC_OTHER = {};
+  function crDecide(C) {
+    var fx = C.fixQueue || [], fixIds = fx.map(function (r) { return r.id; }), nw = (C.queue || []).filter(function (r) { return fixIds.indexOf(r.id) < 0; }), n = fx.length + nw.length, i = 0, k = C.kpis || {}, W = 'width:100%;min-height:44px;margin-top:4px;' + SEL;
+    var hd = function (t) { i++; return '<div class="hd"><span>' + t + '</span><span>' + i + ' of ' + n + '</span></div>'; };
+    var h = n ? '<h2 id="decTop">Waiting for you: ' + n + '</h2>' : '';
+    h += fx.map(function (r) {
+      var pts = crType(r.finalType || r.type).points, o = DC_OPEN[r.id];
+      return '<div class="dec crFix" data-id="' + esc(r.id) + '">' + hd('🔍 Check a fix') + '<div class="bd"><h4>' + esc(r.page) + '</h4><div class="sub">' + crTime(r) + '</div>' +
+        '<div class="what"><small>The problem, from ' + esc(r.reporter) + '</small>' + esc(r.what) + '</div><div class="what"><small>What ' + esc(r.solver) + ' wrote as the fix</small>' + esc(r.solution) + '</div>' +
+        (r.solutionLink ? '<div class="sub" style="margin-top:6px"><a href="' + esc(r.solutionLink) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the link</a></div>' : '') +
+        '<div class="q">Is the problem really gone?</div><div class="hint">Open the page and look before you answer.</div>' +
+        (o === 'back' ? '<label class="sub" style="display:block;margin-top:10px">What is still wrong? ' + esc(r.solver) + ' will read this.<textarea data-k="note" rows="3" maxlength="500" style="' + W + '"></textarea></label>' +
+          (C.canAssign ? '<label class="sub" style="display:block;margin-top:10px">Who fixes it now?<select data-k="to" style="' + W + '">' + crWho('Anyone: make it a free task', r.solver) + '</select></label>' : '') +
+          '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-d="back">Send it back</button><button class="btn ghost small" data-dc="">Cancel</button></div>'
+        : o === 'yes' ? '<div class="what">' + esc(r.solver) + ' gets ' + pts + ' points and the report is closed as fixed.</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-d="accept">Yes, close it</button><button class="btn ghost small" data-dc="">Cancel</button></div>'
+        : '<button class="btn" data-dc="yes">✓ Yes, it is fixed</button><div class="hint">' + esc(r.solver) + ' gets ' + pts + ' points. The report closes.</div><button class="btn ghost" data-dc="back">↩ No, not fixed yet</button><div class="hint">No points yet. You write what is missing and choose who fixes it.</div>') + '</div></div>';
+    }).join('');
+    h += nw.map(function (r) {
+      var ch = r.type === 'measure', late = r.overdue ? ' · <b style="color:var(--ap)">late</b>' : '';
+      var top = '<div class="dec crRev" data-id="' + esc(r.id) + '">' + hd(ch ? '⚖️ A trainer challenges a measure' : '🆕 New report') + '<div class="bd"><h4>' + esc(r.page) + '</h4><div class="sub">' + crTime(r).split(' → ')[0] + ' by ' + esc(r.reporter) + late + '</div><div class="what">' + esc(r.what) + (r.fix ? '<small style="margin-top:6px">Their idea</small>' + esc(r.fix) : '') + '</div>' +
+        (r.link ? '<div class="sub" style="margin-top:6px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the screenshot</a></div>' : '');
+      if (ch) return top + '<label class="sub" style="display:block;margin-top:10px">Your reason. The trainer reads it.<textarea data-k="note" rows="2" maxlength="500" style="' + W + '"></textarea></label><button class="btn" data-st="accepted">I agree, it will change</button><button class="btn ghost" data-st="not_issue">Keep it as it is</button><button class="btn ghost" data-st="fixed">It is already changed</button></div></div>';
+      return top + '<div class="q">Is this a real problem?</div>' + (r.held || r.type === 'typo' || !C.canAssign ? '' : '<label class="sub" style="display:block;margin-top:8px">Who fixes it?<select data-k="to" style="' + W + '">' + crWho('Anyone: make it a free task') + '</select></label>') +
+        '<button class="btn" data-st="accepted">✓ Yes, get it fixed</button><div class="hint">' + esc(r.reporter) + ' gets ' + (C.findPoints || 1) + ' point for finding it.' + (r.type === 'typo' ? '' : ' The fixer gets ' + crType(r.type).points + ' when it is done.') + '</div>' +
+        '<details data-other="' + esc(r.id) + '"' + (DC_OTHER[r.id] ? ' open' : '') + ' style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;font-weight:700;display:flex;align-items:center;color:var(--teal)">Another answer</summary>' +
+        '<button class="btn ghost" data-st="not_issue">No, not a problem</button><button class="btn ghost" data-st="duplicate">Someone already reported it</button><button class="btn ghost" data-st="fixed">Yes, and it is already fixed</button>' +
+        '<label class="sub" style="display:block;margin-top:10px">Kind of problem<select data-k="type" style="' + W + '">' + (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === r.type ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ' pts)</option>'; }).join('') + '</select></label><label class="sub" style="display:block;margin-top:10px">Note to ' + esc(r.reporter) + ' (you can leave it empty)<input data-k="note" maxlength="500" style="' + W + '"></label></details></div></div>';
+    }).join('');
+    // accepted things that are not in the task list (typos, changes to a measure)
+    var open = (C.openList || []).map(function (r) { return r.id; }), rest = (C.toFix || []).filter(function (r) { return open.indexOf(r.id) < 0; });
+    if (rest.length) h += '<div class="card"><b>You said yes, still to change (' + rest.length + ')</b>' + rest.map(function (r) { return '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>' + esc(r.page) + '</b><div>' + esc(r.what) + '</div><div class="sub">' + crTime(r).split(' → ')[0] + '</div><button class="btn small" data-st="fixed" style="margin-top:8px;width:100%">Mark as done</button></div>'; }).join('') + '</div>';
+    return h + '<div class="sub" style="margin:8px 0">Usual time to answer: ' + (k.medianDaysToDecide == null ? 'no data yet' : k.medianDaysToDecide + ' days') + ' (goal: ' + C.replyDays + ' or fewer). Usual time to fix: ' + (k.medianDaysToFix == null ? 'nothing fixed yet' : k.medianDaysToFix + ' days') + '.</div>';
+  }
   function crSection() {
     if (!CR || CR.error) return '';
     var FP = CR.findPoints || 1;
     var C = CR, mon = new Date(C.month + '-01T00:00:00+08:00').toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
     var html = '<div id="crBox"><h2>Make it better, earn points</h2><div class="sub">Lessons, BDIY, IMCC or our systems: anything you can improve. Your choice, after your classes, comments and meetings.</div>' + nextTask() +
-      '<div class="mg"><h3>How it works</h3><ol class="mg-flow">' +
+      (C.isReviewer ? '@@REVIEW@@<details class="card"><summary style="cursor:pointer;font-weight:700">How it works for trainers</summary>' : '') + '<div class="mg"' + (C.isReviewer ? ' style="border:0;padding:8px 0;margin:0"' : '') + '><h3>How it works</h3><ol class="mg-flow">' +
       '<li><i>1</i><b>✋ You take a free task</b>It is yours for ' + (C.claimDays || 7) + ' days.' + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
       '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code. You do not change the page or system yourself.</li>' +
       '<li><i>3</i><b>🔍 Kian checks it</b>He replies in ' + C.replyDays + ' days.</li></ol>' +
-      '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes why. The task is free again, so you can try again.</div></div></div>' +
-      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + '@@REVIEW@@' + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
+      '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div></div>' + (C.isReviewer ? '</details>' : '') +
+      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
     html += '<details class="card"><summary style="cursor:pointer;font-weight:700">How many points?</summary>' +
       '<div class="item" style="margin-top:8px"><span>Report a real problem</span><span class="n">' + FP + ' pt</span></div>' + (C.types || []).filter(function (t) { return t.key !== 'typo'; }).map(function (t) { return '<div class="item"><span>Solve: ' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>'; }).join('') +
       '<div class="item"><span>Typo, found and fixed <span class="sub">· up to ' + C.typoCap + ' points a month</span></span><span class="n" style="flex:none;margin-left:10px">1 pt</span></div>' +
@@ -711,38 +769,10 @@
         '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + (r.solutionStatus === 'accepted' ? ' · Solved by ' + esc(r.solver) : r.pending ? ' · Fix by ' + esc(r.solver) + ', waiting for Kian' : r.open ? ' · Not solved yet' : '') + (r.fixNote ? ' · Kian on the fix: ' + esc(r.fixNote) : '') + '</div></div>';
     }).join('') + '</details>';
     if (C.recentFixes && C.recentFixes.length) html += '<details style="margin-top:8px"><summary style="cursor:pointer"><b>Recently fixed, thanks to you</b></summary>' + C.recentFixes.map(function (r) {
-      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.solver ? 'solved by ' + esc(r.solver) + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
+      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.daysToFix != null ? 'fixed in ' + (r.daysToFix < 1 ? 'less than 1 day' : Math.round(r.daysToFix) + ' days') + ' · ' : '') + (r.solver ? 'solved by ' + esc(r.solver) + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
         (C.isReviewer && r.solutionStatus === 'accepted' ? '<div class="crFix" data-id="' + esc(r.id) + '" style="margin:4px 0 8px"><input data-k="note" maxlength="500" placeholder="Problem came back? Say what happened" style="width:100%;' + SEL + '"><button class="tab" data-d="reopen" style="margin-top:4px">Problem came back: reopen</button></div>' : '');
     }).join('') + '</details>';
-    var rev = '';
-    if (C.isReviewer) {
-      var k = C.kpis || {};
-      rev += '<div class="card" style="border-color:var(--good)"><b>Waiting for your decision (Kian only)</b><div class="sub" style="margin-top:4px">' + (k.waiting || 0) + ' waiting' + (k.overdue ? ' · <span style="color:#FF5C6C">' + k.overdue + ' over ' + C.replyDays + ' days</span>' : '') + ' · ' + (k.acceptedThisMonth || 0) + ' accepted this month · median ' + (k.medianDaysToDecide == null ? '–' : k.medianDaysToDecide + ' days') + ' to decide (target ' + C.replyDays + ' or fewer)</div>';
-      if (C.fixQueue && C.fixQueue.length) rev += '<div style="margin-top:10px"><b>Fixes waiting for you (' + C.fixQueue.length + ')</b>' + C.fixQueue.map(function (r) {
-        var pts = crType(r.finalType || r.type).points;
-        return '<div class="crFix" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(crType(r.finalType || r.type).label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n">' + pts + ' pts</span></div>' +
-          '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Problem: ' + esc(r.what) + '</div><div style="margin-top:4px;white-space:pre-wrap"><b>Fix by ' + esc(r.solver) + ':</b> ' + esc(r.solution) + '</div>' +
-          (r.solutionLink ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.solutionLink) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the link</a></div>' : '') +
-          '<label class="sub" style="display:block;margin-top:6px">Note to the solver (needed when you send it back)<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab on" data-d="accept">Accept the fix: ' + pts + ' pts to ' + esc(r.solver) + '</button><button class="tab" data-d="back">Not good enough: open again</button></div></div>';
-      }).join('') + '</div>';
-      var opts = function (sel) { return (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '"' + (t.key === sel ? ' selected' : '') + '>' + esc(t.label) + ' (' + t.points + ')</option>'; }).join(''); };
-      (C.queue || []).forEach(function (r) {
-        var ch = r.type === 'measure';
-        rev += '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
-          '<div class="item"><span>' + (ch ? '<span class="chip c-Growing">Challenge</span> ' : '') + '<b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(r.reporter) + ' · ' + crDate(r.createdAt) + '</span></span><span class="n' + (r.overdue ? ' miss' : '') + '">' + r.daysWaiting + ' d</span></div>' +
-          '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.fix ? '<div class="sub" style="margin-top:4px;white-space:pre-wrap">Fix: ' + esc(r.fix) + '</div>' : '') +
-          (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
-          (ch ? '' : '<label class="sub" style="display:block;margin-top:6px">Type<select data-k="type" style="width:100%;' + SEL + '">' + opts(r.type) + '</select></label>') +
-          '<label class="sub" style="display:block;margin-top:6px">' + (ch ? 'Your reason, the trainer sees it (needed)' : 'Note to the trainer (optional)') + '<input data-k="note" maxlength="500" style="width:100%;' + SEL + '"></label>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="tab" data-st="accepted">' + (ch ? 'Agree, will change' : 'Accept') + '</button><button class="tab" data-st="fixed">' + (ch ? 'Changed' : 'Accept and fixed') + '</button><button class="tab" data-st="duplicate">Duplicate</button><button class="tab" data-st="not_issue">' + (ch ? 'Keep as it is' : 'Not an issue') + '</button></div></div>';
-      });
-      if (!(C.queue || []).length) rev += '<div class="sub" style="margin-top:10px">No new reports to check.</div>';
-      if (C.toFix && C.toFix.length) rev += '<div style="margin-top:10px"><b>Accepted, still to fix (' + C.toFix.length + ')</b>' + C.toFix.map(function (r) {
-        return '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><div class="item"><span>' + esc(r.page) + ' <span class="sub">· ' + esc(r.reporter) + ' · ' + esc(crType(r.finalType || r.type).label) + '</span></span><button class="tab" data-st="fixed">Mark fixed</button></div><div class="sub" style="white-space:pre-wrap">' + esc(r.what) + '</div></div>';
-      }).join('') + '</div>';
-      rev += '</div>';
-    }
+    var rev = C.isReviewer ? crDecide(C) : '';
     return html.replace('@@REVIEW@@', function () { return rev; }).replace('@@FORM@@', function () { return form; }) + '</div>';
   }
   /* ---- Challenge a measure (Kian, 26 Dec 2026): sits right under the ranking, so it is easy to find.
@@ -806,7 +836,7 @@
       b.onclick = function () {
         var box = b.closest('.crRev'), t = box.querySelector('[data-k="type"]'), n = box.querySelector('[data-k="note"]');
         b.disabled = true; b.textContent = 'Saving…';
-        try { parent.postMessage({ source: 'cr-review', payload: { id: box.getAttribute('data-id'), status: b.getAttribute('data-st'), finalType: t ? t.value : '', note: n ? n.value : '' } }, '*'); } catch (e) {}
+        try { parent.postMessage({ source: 'cr-review', payload: { id: box.getAttribute('data-id'), status: b.getAttribute('data-st'), finalType: t ? t.value : '', note: n ? n.value : '', assignTo: (box.querySelector('[data-k="to"]') || {}).value || '' } }, '*'); } catch (e) {}
       };
     });
   }
@@ -816,6 +846,7 @@
       else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
       return;
     }
+    if (d.ok && 'assigned' in d) { CR_MSG = d.assigned ? 'Given to ' + d.assigned + ' for 7 days. Please tell them: the page does not send a message.' : 'It is a free task again.'; render(); return; }
     if (d.released) { BACK_ID = ''; CR_MSG = 'Given back. Another trainer can take it now.'; render(); return; }
     if (d.ok && SV_ID && d.id === SV_ID) return;                 // the claim went through: the fix form stays open
     if (d.ok) { CR_FORM = false; if (SV_ID) { SV_ID = ''; SV_TEXT = ''; SV_LINK = ''; } CR_MSG = 'Saved. Refreshing…'; }
@@ -878,7 +909,7 @@
       if (open === 'meeting') {
         var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
         html += '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
-          (C.briefOn ? '<button class="btn ghost" data-brief="' + esc(k) + '">Prepare for this meeting</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' : '') +
+          (C.briefOn ? '<button class="btn ghost" data-brief="' + esc(k) + '">📋 Show the highlights for the parent</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' : '') +
           '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
           '<div class="sub" data-when="parent declined" hidden style="margin-top:8px">Use the date you asked, and write what the parent said. It counts as done. Kian sees how often this is used.</div>' +
@@ -909,24 +940,36 @@
       html += '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Parent declined or not reachable (Kian and head facilitator only)</summary>' + C.noMeeting.map(function (t) {
         return '<div class="item"><span><b>' + esc(t.name) + '</b></span><span class="n">' + t.declined + ' declined, ' + t.notReachable + ' not reachable, of ' + t.saved + '</span></div>' + t.list.map(function (x) { return '<div class="sub">' + esc(x.day) + ' · ' + esc(x.student) + ' · ' + esc(x.how) + ': ' + esc(x.notes) + '</div>'; }).join(''); }).join('') + '</details>';
     }
-    if (C.canManage) {
-      var todo = (C.students || []).filter(function (s) { return s.active && !s.coachEmail && s.suggestedEmail && s.suggestedShare >= 50; }).length;
-      html += '<div class="card" style="margin-top:10px"><b>Set Home Coaches (Kian and head facilitator only)</b>' +
-        '<div class="sub" style="margin-top:6px">' + C.unassignedActive + ' active students have no Home Coach. The suggestion is the trainer who taught most of their classes in the last 60 days.</div>' +
-        (C.load && C.load.length ? '<div style="margin-top:8px">' + C.load.map(function (t) {
-          var over = t.coached > t.cap;
-          return '<div class="item"><span>' + esc(t.name) + ' <span class="sub">· ' + t.sessions60 + ' sessions in 60 days</span></span><span class="n' + (over ? ' miss' : '') + '">' + t.coached + ' / ' + t.cap + '</span></div>';
-        }).join('') + '<div class="sub" style="margin-top:4px">Home Coach students / cap. Cap 25 for trainers with 40+ sessions in 60 days, otherwise 10. Accepting suggestions never goes over a cap.</div></div>' : '') +
-        (todo ? '<button class="btn" id="careAccept">Accept ' + todo + ' suggestions (50% or more of classes)</button>' : '') +
-        '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">All students (' + (C.students || []).length + ')</summary>' +
-        (C.students || []).map(function (s) {
-          var opts = '<option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
-          return '<div class="item" style="border-top:1px solid var(--line);padding-top:6px;margin-top:6px"><span>' + esc(s.name) + ' <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days' +
-            (s.suggestedName ? ' · suggested ' + esc(s.suggestedName) + ' (' + s.suggestedShare + '%)' : '') + '</span></span>' +
-            '<select data-coach="' + esc(s.memberId) + '" style="' + SEL + '">' + opts + '</select></div>';
-        }).join('') + '</details></div>';
-    }
     return html;
+  }
+  /* ---- Home Coach tab (Kian, 28 Dec 2026): Kian and head facilitators only. Every change names the child and the trainer, and asks once. ---- */
+  var CO_ASK = '', CO_FIND = '', CO_ALL = false;
+  function coachTodo() { return ((CARE && CARE.students) || []).filter(function (s) { return s.active && !s.coachEmail; }); }
+  function coachSection() {
+    var C = CARE; if (!C || C.error || !C.canManage) return '';
+    var T = coachTodo(), sug = T.filter(function (s) { return s.suggestedEmail && s.suggestedShare >= 50; });
+    var pick = function (s) { return '<select data-coach="' + esc(s.memberId) + '" aria-label="Home Coach of ' + esc(s.name) + '" style="width:100%;min-height:44px;margin-top:6px;' + SEL + '"><option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>'; };
+    var h = '<h2>Home Coaches</h2><div class="sub">Every child has one trainer who looks after them: the student interviews and the parent meetings.</div>' +
+      '<div class="nx">👉 Do this next<b>' + (T.length ? 'Choose a Home Coach for ' + T.length + (T.length === 1 ? ' child' : ' children') : 'Nothing to do. Every active child has a Home Coach.') + '</b></div>' + (CARE_MSG ? '<div class="card" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '');
+    if (T.length) h += '<div class="card"><b>Children without a Home Coach (' + T.length + ')</b>' + T.map(function (s) {
+      var ok = s.suggestedEmail && s.suggestedShare >= 50, r = '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><b>' + esc(s.name) + '</b> <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days</span>';
+      if (ok) r += '<div class="sub">' + esc(s.suggestedName) + ' taught ' + s.suggestedShare + '% of these classes.</div>' + (CO_ASK === s.memberId
+        ? '<div style="margin-top:8px"><b>Make ' + esc(s.suggestedName) + ' the Home Coach for ' + esc(s.name) + '?</b></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-coyes="' + esc(s.memberId) + '" data-e="' + esc(s.suggestedEmail) + '">Yes, save</button><button class="btn ghost small" data-cono="1">Cancel</button></div>'
+        : '<button class="btn" data-coask="' + esc(s.memberId) + '">Make ' + esc(s.suggestedName) + ' the Home Coach</button>');
+      return r + '<label class="sub" style="display:block;margin-top:10px">' + (ok ? 'Or choose another trainer' : 'Choose a trainer') + pick(s) + '</label></div>';
+    }).join('') + '</div>';
+    if (C.load && C.load.length) h += '<div class="card"><b>How many children each trainer has</b>' + C.load.map(function (t) {
+      return '<div class="item" style="margin-top:6px"><span>' + esc(t.name) + (t.coached > t.cap ? '<br><span class="sub" style="color:var(--ap)">Too many. Move some to another trainer.</span>' : !t.sessions60 && t.coached ? '<br><span class="sub" style="color:var(--ap)">No class in 60 days. Move the children to an active trainer.</span>' : '') + '</span><span class="n' + (t.coached > t.cap ? ' miss' : '') + '">' + t.coached + ' of ' + t.cap + '</span></div>'; }).join('') +
+      '<div class="sub" style="margin-top:8px">The most: 25 children for a trainer with 40 or more class logs in 60 days, 10 for others.</div></div>';
+    return h + '<details class="card" id="coAll"' + (CO_ALL ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Change a Home Coach: all children (' + (C.students || []).length + ')</summary><input id="coFind" placeholder="Type a name" aria-label="Find a child" value="' + esc(CO_FIND) + '" style="width:100%;min-height:44px;margin-top:10px;' + SEL + '">' +
+      (C.students || []).map(function (s) { return '<div class="coRow" data-nm="' + esc(String(s.name || '').toLowerCase()) + '" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><b>' + esc(s.name) + '</b> <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days</span>' + pick(s) + '</div>'; }).join('') + '</details>';
+  }
+  function wireCoach() {
+    var all = function (q, fn) { Array.prototype.forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); };
+    all('[data-coask]', function (b) { CO_ASK = b.getAttribute('data-coask'); CARE_MSG = ''; render(); }); all('[data-cono]', function () { CO_ASK = ''; render(); });
+    all('[data-coyes]', function (b) { CO_ASK = ''; b.disabled = true; b.textContent = 'Saving…'; CARE_MSG = 'Saving…'; try { parent.postMessage({ source: 'care-set-coach', payload: { memberId: b.getAttribute('data-coyes'), coachEmail: b.getAttribute('data-e') } }, '*'); } catch (e) {} });
+    var f = $('coFind'), go = function () { CO_FIND = f.value; var q = f.value.trim().toLowerCase(); Array.prototype.forEach.call(document.querySelectorAll('.coRow'), function (r) { r.hidden = !!q && r.getAttribute('data-nm').indexOf(q) < 0; }); };
+    if (f) { f.oninput = go; go(); $('coAll').ontoggle = function () { CO_ALL = this.open; }; }
   }
   /* ---- Prepare for this meeting (27 Dec 2026) ----
      The four parts are written beforehand from the class records and checked by the trainer. An empty part shows
@@ -980,11 +1023,32 @@
     b.open = b.open || {};
     return '<details class="mbFold" data-mbf="' + id + '"' + (b.open[id] ? ' open' : '') + '><summary><span>' + title + (note ? '<br>' + note : '') + '</span></summary>' + body + '</details>';
   }
+  /* "Built a car, trained a model and coded it" -> three points. Only cuts before a past-tense verb; the words stay as written. */
+  function mbPoints(t, name) {
+    var V = '(?:[a-z]+ed|built|made|wrote|put|drew|won|found|kept|began|led|taught|got)\\b', out = [];
+    String(t || '').split(/(?<=[.!?])\s+/).forEach(function (x) { x.split(new RegExp(',?\\s+and\\s+(?=(?:he |she |they )?(?:also )?' + V + ')|,\\s+(?=(?:he |she |they )?(?:also )?' + V + ')')).forEach(function (p) {
+      p = p.trim().replace(/[.]+$/, ''); var n = String(name || '').split(/\s+/)[0];
+      p = p.replace(new RegExp('^(?:' + n.replace(/[^\w]/g, '') + '|He|She|They|he|she|they)\\s+(?:also\\s+)?(?=' + V + ')'), ''); if (p.length > 2) out.push(p.charAt(0).toUpperCase() + p.slice(1)); }); });
+    return out;
+  }
+  function mbHigh(b) {
+    var a = (b.brief && b.brief.advice) || {}, v = b.v || {}, f = b.facts || {}, done = mbPoints(v.done, b.name), G = [];
+    var fact = []; if (f.classes) fact.push(f.classes + (f.classes === 1 ? ' class' : ' classes')); if ((f.finished || []).length) fact.push(f.finished.length + (f.finished.length === 1 ? ' lesson' : ' lessons') + ' finished'); if (f.quizAverage >= 60) fact.push('quiz average ' + f.quizAverage + '%');
+    if (!done.length) done = (f.finished || []).slice(-5).map(function (x) { return 'Finished: ' + x; });
+    G.push(['✅ What ' + b.name + ' did', done.slice(0, 6)]);
+    G.push(['⭐ Good at', a.strong ? String(a.strong).split(/(?<=[.!?])\s+/).map(mbLow) : (f.quizStrong || []).slice(0, 3).map(function (x) { return 'Quiz: ' + x; })]);
+    G.push(['🌱 Working on', [a.grow || v.stuck].filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).filter(Boolean).map(mbLow)]);
+    G.push(['👉 Next in class', [mbLow(a.cls || v.next)].filter(Boolean)]);
+    G.push(['🏠 Try at home', [mbLow(a.home)].filter(Boolean)]);
+    return { fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }) };
+  }
   function mbAdvice(b) {
-    var a = b.brief && b.brief.advice, v = b.v || {}, row = function (t, x) { return '<li><b>' + t + '</b><br>' + (String(x || '').trim() ? esc(mbLow(x)) + '.' : '<span class="mbGap">Not recorded yet</span>') + '</li>'; };
-    if (!a) return '<ul class="mbSay mbTop">' + row('What the child has done', v.done) + row('What we are working on', v.stuck) + row('Next step', v.next) + '</ul>';
-    return '<ul class="mbSay mbTop">' + row('Strength', a.strong) + row('What we are working on', a.grow) + row('Next step in class', a.cls) + row('Next step at home', a.home) + row('When we check again', a.check) + '</ul>' +
-      '<div class="sub">You know ' + esc(b.name) + ' best. If you see something different, trust what you saw, and say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
+    var H = mbHigh(b), c = (b.facts && b.facts.comments) || [];
+    return '<div class="hl"><b style="font-size:16px">Tell the parent</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
+      H.groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. These points come from the lesson records only. Read the comments below and add what you saw.</div>') + '</div>' +
+      '<details class="mbFold"><summary><span>Read all ' + c.length + ' class comments</span></summary>' + c.map(function (x) { return '<p><b>' + mbDay(x.on) + ' · ' + esc(x.item) + ' · ' + esc(x.by) + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; }).join('') + '</details>' +
+      '<div class="sub">You know ' + esc(b.name) + ' best. If you saw something different, say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
   }
   function mbAsks(b) {
     var a = (b.brief && b.brief.asks) || []; if (!a.length) return '';
@@ -1020,7 +1084,7 @@
         return '<p><b>' + mbDay(w.on) + ' · ' + esc(w.title) + '</b>' + [['built', 'Built'], ['broke', 'What went wrong'], ['fixed', 'How it was fixed'], ['next', 'Next idea']].map(function (q) { return w[q[0]] ? '<br>' + q[1] + ': "' + esc(w[q[0]]) + '"' : ''; }).join('') + '</p>'; }).join('') + '</details>' : '') +
       (b.interview ? '<details><summary>The student\'s own words (interview)</summary>' + b.interview.map(function (q) { return '<p><b>' + esc(q.label) + '</b><br>' + esc(q.answer) + '</p>'; }).join('') + '</details>'
         : '') +
-      '<details><summary>All class comments (' + f.comments.length + ')</summary>' + f.comments.map(function (c) { return '<p><b>' + mbDay(c.on) + ' · ' + esc(c.item) + ' · ' + esc(c.by) + '</b><br>' + (c.note ? esc(c.note) : 'No comment') + '</p>'; }).join('') + '</details>';
+      '';
     var fl = (b.brief && b.brief.flags) || [], gaps = MB_PARTS.filter(function (q) { return !String(b.v[q[0]] || '').trim(); }).length;
     var chk = fl.map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('') +
       (f.quietDays > 21 ? '<div class="mbWarn">The last logged class was ' + f.quietDays + ' days ago. Ask the parent how the child is before you talk about the next step.</div>' : '') +
@@ -1030,7 +1094,7 @@
       return '<label class="mbL">' + q[1] + (e ? ' <span class="mbGap">Not recorded. Ask the child or the last trainer, then write it.</span>' : '') + '<textarea rows="3" maxlength="500" data-mbp="' + q[0] + '" data-mbk="' + esc(k) + '" style="width:100%;' + SEL + ';font-size:16px">' + esc(b.v[q[0]] || '') + '</textarea></label>'; }).join('');
     chk += '<label class="mbL" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-mbok="' + esc(k) + '"' + (b.ok ? ' checked' : '') + ' style="width:22px;height:22px"> I checked the four parts. They are true for ' + esc(b.name) + '.</label>';
     h += mbFold(b, 'check', 'Check the summary', '<span data-mbst="' + esc(k) + '">' + mbState(b, fl.length, gaps) + '</span>', chk);
-    h += mbFold(b, 'rec', 'Class records: lessons, quizzes and comments', '', rec);
+    h += mbFold(b, 'rec', 'Class records: lessons and quizzes', '', rec);
     return h + '<div data-mblive="' + esc(k) + '">' + mbLive(k) + '</div></div>';
   }
   function mbState(b, flags, gaps) {
@@ -1099,7 +1163,7 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-coach]'), function (s) {
       s.onchange = function () { CARE_MSG = 'Saving…'; try { parent.postMessage({ source: 'care-set-coach', payload: { memberId: s.getAttribute('data-coach'), coachEmail: s.value } }, '*'); } catch (e) {} };
     });
-    var a = $('careAccept'); if (a) a.onclick = function () { a.disabled = true; a.textContent = 'Saving…'; try { parent.postMessage({ source: 'care-accept' }, '*'); } catch (e) {} };
+    wireCoach();
   }
   function careSaved(d) {
     CARE_ERR = '';
@@ -1748,13 +1812,13 @@
   /* Page tabs. The number is what is still waiting, so work in a closed tab is not forgotten. */
   function pageTabs(hasMine, isMgr) {
     // what is waiting for YOU: tasks you took, and for Kian the reports and fixes to decide
-    var fixN = !CR || CR.error ? 0 : (CR.openList || []).filter(function (r) { return r.heldByMe && !r.pending; }).length + (CR.isReviewer ? (CR.fixQueue || []).length + (CR.queue || []).length : 0);
+    var fixN = !CR || CR.error ? 0 : (CR.openList || []).filter(function (r) { return r.heldByMe && !r.pending; }).length + (CR.isReviewer ? crWaiting() : 0);
     var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
-    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr); });
+    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['coach', 'Home Coach', CARE && !CARE.error && CARE.canManage ? coachTodo().length : 0], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr) && (t[0] !== 'coach' || (CARE && !CARE.error && CARE.canManage)); });
     if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
     document.body.setAttribute('data-tab', TAB);
     var e = $('pageTabs'); e.hidden = false;
-    e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"><span class="ic" aria-hidden="true">' + ({ score: '🎯', meet: '🤝', fix: '🛠️', team: '🏆', help: '❓', manage: '⚙️' })[t[0]] + '</span>' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
+    e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"><span class="ic" aria-hidden="true">' + ({ score: '🎯', meet: '🤝', coach: '🏠', fix: '🛠️', team: '🏆', help: '❓', manage: '⚙️' })[t[0]] + '</span>' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
     [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); try { localStorage.setItem('tpTab', TAB); } catch (x) {} window.scrollTo(0, 0); }; });
     // arrow keys move between tabs
     e.onkeydown = function (k) { var d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var c = [].slice.call(e.children), n = c[(c.indexOf(document.activeElement) + d + c.length) % c.length]; n.click(); n.focus(); };
@@ -1806,7 +1870,7 @@
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
     html += '<button class="btn ghost" id="reloadBtn">Refresh scores</button></div>' +
       '<div data-pane="meet">' + (careSection() || '<div class="card sub">Loading the meetings…</div>') + '</div>' +
-      '<div data-pane="help">' + chSection() + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
+      '<div data-pane="help">' + chSection() + '</div><div data-pane="coach">' + coachSection() + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
       (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
         '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
