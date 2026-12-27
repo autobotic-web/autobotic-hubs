@@ -151,7 +151,7 @@
   <details class="guide" id="expect">
     <summary>How this page helps you get better (still testing)</summary>
     <p><b>Why we do this:</b> parents can choose many robotics and AI centres. Good trainers are why they choose us and stay. This page is here to help you get better, not to blame anyone. It shows what you do well, one thing to work on, and how to do it.</p>
-    <p><b>Private:</b> other trainers see only your name, rank and points. Only you, Kian and the head facilitator see what you are working on.</p>
+    <p><b>Learn from each other:</b> until 31 January 2027 every trainer can open every card. Look at what others do well, and help each other. Please be kind: a card is for learning, never for teasing or blaming. From 1 February, others see only your name, rank and points.</p>
     <p><b>Until 31 January 2027 is our learning month.</b> The points work as normal, so you can see how to improve. Results count from 1 February 2027.</p>
     <p><b>We are still testing.</b> Some numbers may be wrong or unfair. If you see one, tap <b>Challenge a measure</b>. We fix it when you are right.</p>
     <p><b>What we expect after every class:</b></p>
@@ -185,11 +185,11 @@
     <p><b>What takes a point away:</b></p>
     <ul>
       <li><b>Comment still weak after its last grading:</b> that class gives 0 points.</li>
-      <li><b>Student checked in on Wix, but no class log:</b> 1 point less, from 16 January 2027. Before that it is only a reminder. A student who was not checked in counts as absent and costs you nothing.</li>
+      <li><b>Student checked in on Wix, but no class log:</b> 1 point less, from 1 February 2027. Before that it is only a reminder. A student who was not checked in counts as absent and costs you nothing.</li>
     </ul>
-    <p><b>Lesson comments, step by step:</b> 1) Write your comment by 8pm on the class day. 2) It is graded that evening, and you see the reason. 3) If it is weak, rewrite it here before the end of Wednesday. 4) It is graded once more after Wednesday, and that grade is final.</p>
-    <p><b>Until the end of 3 January 2027 you can practise:</b> rewrite any weak comment from 19 December on. You can also improve your older comments, back to 16 June 2026. Those are optional: leaving them costs nothing. A good rewrite of a class from the last 4 weeks earns 1 extra point. Write only what you remember or can check.</p>
-    <p><b>Pass mark:</b> tasks on time at 85% or more. From 31 January 2027, at least half of your graded comments must also be good (counted once you have 8 graded comments). Trainers who pass are ranked above those who do not.</p>
+    <p><b>Lesson comments, step by step:</b> 1) Write your comment by 8pm on the class day. 2) It is graded that evening, and you see the reason. 3) If it is weak, rewrite it here before the end of Wednesday. 4) It is graded once more after Wednesday, and that grade is final. (In January you have until the end of 31 January.)</p>
+    <p><b>Until the end of 31 January 2027 you can practise:</b> rewrite any weak comment from 19 December on. You can also improve your older comments, back to 16 June 2026. Those are optional: leaving them costs nothing. A good rewrite of a class from the last 4 weeks earns 1 extra point. Write only what you remember or can check.</p>
+    <p><b>Pass mark:</b> tasks on time at 85% or more. From 1 February 2027, at least half of your graded comments must also be good (counted once you have 8 graded comments). Trainers who pass are ranked above those who do not.</p>
     <p><b>Tasks on time</b> is the % of your required tasks done on time. Example: 38 of 40 = 95%.</p>
     <div class="bands">
       <div class="band"><span><span class="chip c-Excellent">Excellent 95%+</span></span><span>Well done. Keep it up.</span></div>
@@ -343,7 +343,7 @@
       parent.postMessage({ source: 'comment-rewrite', payload: { sessionId: RW_ID, note: t.value } }, '*');
     };
   }
-  // Older comments, optional (Kian, 27 Dec 2026): back to the first saved class log, until 3 January.
+  // Older comments, optional (Kian, 27 Dec 2026): back to the first saved class log, until 31 January.
   var OLD_OPEN = false, OLD_N = 15;
   function olderBox() {
     var O = DATA.older, l = (O && O.list) || []; if (!l.length) return '';
@@ -943,7 +943,7 @@
     var more = [];
     if (C.weakOpen) more.push([C.weakOpen, 'comment' + S(C.weakOpen) + ' to improve', 'A good rewrite adds 1 point. Left as it is, it takes 1 point away after its last grading.']);
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
-    if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 15 January 2027.']);
+    if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
     html += '<div style="margin-top:12px"><b>Points: <span class="mono" style="color:var(--teal)">' + r.points + '</span></b>' + (r.rank && PERIOD === 'last4' ? ' · rank ' + r.rank : '') + (r.partTime ? ' · part-time, not ranked' : '') + (r.tooFew ? ' · too few tasks to rate yet' : ' · ' + Math.round(100 * r.score) + '% on time') +
       '<div class="sub">' + r.taskPoints + ' from classes and tasks' + (C.good ? ' + ' + C.good + ' for good comments' : '') + (r.ideaPoints ? ' + ' + r.ideaPoints + ' for improvements' : '') + (C.weakFinal ? ' − ' + C.weakFinal : '') + (r.missingLogs ? ' − ' + r.missingLogs : '') + '</div></div>';
@@ -1129,7 +1129,7 @@
     var hasMe = rows.some(function (r) { return DATA.me && r.email === DATA.me; });
     if (hasMe) html = pointsBox(rows.filter(function (r) { return r.email === DATA.me; })[0], true) + olderBox() + html;
     html += '<h2 style="display:flex;justify-content:space-between;align-items:baseline">Ranking' + (hasMe ? '<a href="#myCard" style="font-size:13px;color:var(--teal);font-weight:400">Jump to my card ↓</a>' : '') + '</h2>' +
-      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = points over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same points = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it.' + (canObs ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
+      '<div class="sub">' + (PERIOD === 'last4' ? 'Rank = points over the last 4 weeks.' : 'Ranks are shown on the Last 4 weeks tab; this tab is for your own tracking.') + ' Same points = more students per class, then more Home Coach students, ranks higher. The rest is shown so you can act on it.' + (canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += chSection();
     html += (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year') html += history(c.history);
