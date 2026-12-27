@@ -223,12 +223,21 @@
   </details>
 
   <details class="guide" id="expect">
-    <summary>What we expect in every class</summary>
-    <div class="ptRow"><span>📝 Check in and log every student. Good comment by 8pm.</span></div>
+    <summary>What we expect from every trainer</summary>
+    <div class="focus" style="margin-top:4px"><b>We expect every trainer to be On track: 80% or more.</b> Excellent is 90% or more.</div>
+    <div class="ptH">Counted in your score</div>
+    <div class="ptRow"><span>📝 Log every student, in every class</span><b>same day</b></div>
+    <div class="ptRow"><span>⭐ Write a good comment: Did, Stuck, Next, Help</span><b>by 8pm</b></div>
+    <div class="ptRow"><span>🚀 No student stuck on the same lesson or build</span><b>3 or 6 classes</b></div>
+    <div class="ptRow"><span>🎥 Review each build video</span><b>in 7 days</b></div>
+    <div class="ptRow"><span>📄 Starter report after class 4</span><b>in 48 hours</b></div>
+    <div class="ptRow"><span>🤝 Home Coach interview and parent talk</span><b>in 14 days</b></div>
+    <div class="ptH">Also expected in every class (not in your score yet)</div>
     <div class="ptRow"><span>💡 Every student can say what they made and why it works.</span></div>
     <div class="ptRow"><span>🙋 Guide first: ask a question or give a hint. Not only "follow the steps". For safety, tell them at once.</span></div>
-    <div class="ptRow"><span>🤝 Students build or solve something with a friend.</span></div>
-    <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and points.</p>
+    <div class="ptRow"><span>👫 Students build or solve something with a friend.</span></div>
+    <div class="ptRow"><span>✍️ Comment on every finished lesson, and help students finish the quiz, by Wednesday.</span></div>
+    <p class="sub"><b>Why:</b> good trainers are why parents choose us and stay. This page helps you get better. It is not here to blame anyone. Until 31 January you can open every card and learn from each other. Please be kind, and keep student information inside the team. From 1 February, others see only your name, rank and score.</p>
     <p class="sub"><b>Still testing:</b> a number looks wrong or unfair? Tap Challenge a measure. We tell you before anything new counts.</p>
   </details>
 
@@ -993,7 +1002,7 @@
     var n = r.toNext, next = r.band === 'On track' ? 'Excellent' : 'On track', open = (r.comments || {}).weakOpen || 0;
     var how = !n ? 'Well done. Keep it up!' : mine && open >= n ? 'Improve ' + n + ' comment' + (n === 1 ? '' : 's') + ' to reach ' + next + '.' : n + ' more point' + (n === 1 ? '' : 's') + ' to reach ' + next + '.';
     return '<div class="aim ' + BCLS[r.band] + '"><div class="track"><i style="width:' + r.pct + '%"></i><u style="left:80%"></u><u style="left:90%"></u></div>' +
-      '<div class="marks"><span style="left:80%">80</span><span style="left:90%">90</span></div><div class="say">' + levelChip(r) + ' ' + how + '</div></div>';
+      '<div class="marks"><span style="left:80%">80</span><span style="left:90%">90</span></div><div class="say">' + levelChip(r) + ' ' + how + '</div>' + (mine ? '<div class="sub" style="margin-top:6px">We expect every trainer to be On track: 80% or more.</div>' : '') + '</div>';
   }
   // Every point with its student and date, so a trainer can check the total line by line
   var TR = { sessionNote: 'Class logged', goodComment: 'Good comment', notStuck: 'Not stuck', videoReviewed: 'Video reviewed', starterReport: 'Starter report', coachFollowUp: 'Home Coach', idea: 'Up to 4 points a month', extraLog: 'Logged twice', weakFinal: 'Comment still weak', missingLog: 'Not logged' };
