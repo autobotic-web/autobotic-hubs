@@ -346,7 +346,7 @@
     return rows.map(function (r) {
       var me = DATA.me && r.email === DATA.me;
       return '<div class="fold' + (me ? ' me' : '') + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' +
-        (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + msChip(r) + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
+        (r.partTime ? 'part-time · ' : '') + (r.building ? 'building up: ' + r.building.have + ' of ' + r.building.need + ' classes' : r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es') + (r.window ? ' in ' + r.window + ' weeks' : '')) + '</span></span>' + msChip(r) + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
       '<div class="sub" style="margin-top:8px">Scores here count only the students of this centre. To open a trainer\'s full card, choose All centres.</div>';
   }
 
@@ -403,7 +403,8 @@
   var RW_ID = '', RW_TEXT = '', RW_MSG = '', RW_OPEN = false, RW_LAST = '';
   function rwBox(w) {
     var by = new Date(w.until - 1).toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', weekday: 'short', day: 'numeric', month: 'short' });
-    if (RW_ID !== w.sessionId) return '<div class="sub" style="margin-top:2px"><button class="tab rwGo" data-id="' + esc(w.sessionId) + '" style="padding:6px 12px">Rewrite</button> until ' + esc(by) + '</div>';
+    if (RW_ID !== w.sessionId) return '<div class="sub" style="margin-top:2px"><button class="tab rwGo" data-id="' + esc(w.sessionId) + '" style="padding:6px 12px">Rewrite</button> until ' + esc(by) + '</div>' +
+      (CR && CR.measures && w.total != null ? '<div style="margin-top:6px"><button class="tab dgGo" data-s="' + esc(w.student) + '" data-d="' + esc(w.date) + '" data-g="' + esc(w.total) + '" style="padding:6px 12px">I disagree with this grade</button></div>' : '');
     return '<textarea id="rwText" data-comment-coach maxlength="1500" rows="7" style="width:100%;margin-top:6px;' + SEL + '">' + esc(RW_TEXT) + '</textarea>' +
       '<div style="display:flex;gap:8px;margin-top:6px"><button class="tab on" id="rwSave" data-id="' + esc(w.sessionId) + '">Save</button><button class="tab" id="rwCancel">Cancel</button></div>' +
       '<div class="sub" id="rwMsg">Write only what you remember or can check. ' + esc(RW_MSG) + '</div>';
@@ -665,17 +666,17 @@
   }
   /* ---- Challenge a measure (Kian, 26 Dec 2026): sits right under the ranking, so it is easy to find.
      Needs C.measures from the backend; without it (older Wix code) nothing is shown. ---- */
-  var CH_FORM = false, CH_MSG = '', CH_LAST = false;
+  var CH_FORM = false, CH_MSG = '', CH_LAST = false, CH_PRE = null;
   var CH_STATUS = { 'new': 'Sent. Kian replies within 7 days.', accepted: 'Accepted: it will change', fixed: 'Changed', not_issue: 'Stays as it is', duplicate: 'Already raised by someone' };
   function chSection() {
     if (!CR || CR.error || !CR.measures) return '';
     var F = 'style="width:100%;' + SEL + '"', L = '<label class="sub" style="display:block;margin-top:8px">';
     var mine = (CR.mine || []).filter(function (r) { return r.type === 'measure'; });
-    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. This page shows it only to you and Kian, and it never lowers your score.</div>';
+    var html = '<div class="card" id="chBox"><b>Is a score or a measure wrong?</b><div class="sub" style="margin-top:4px">Tell Kian here. He replies within ' + CR.replyDays + ' days with a reason. This page shows it only to you and Kian, and it never lowers your score. Think a comment grade is wrong? Tap "I disagree with this grade" under that comment: the grade is checked again, up to 3 a week.</div>';
     if (CH_MSG) html += '<div class="sub" style="margin-top:8px;color:var(--teal)">' + esc(CH_MSG) + '</div>';
     if (!CH_FORM) html += '<button class="btn ghost" id="chNew">Challenge a measure</button>';
-    else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
-      L + '2. What is wrong with it?<textarea data-h="what" rows="3" maxlength="1500" ' + F + '></textarea></label>' +
+    else html += '<div id="chForm">' + L + '1. Which measure?<select data-h="page" ' + F + '><option value="">Choose…</option>' + CR.measures.map(function (m) { return '<option' + (CH_PRE && CH_PRE.page === m ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+      L + '2. What is wrong with it?<textarea data-h="what" rows="3" maxlength="1500" ' + F + '>' + esc(CH_PRE ? CH_PRE.what : '') + '</textarea></label>' +
       L + '3. Your proof: a screenshot or link (Google Drive or Lark)<input data-h="link" maxlength="500" placeholder="https://" ' + F + '></label>' +
       L + '4. What would be better? (optional)<textarea data-h="fix" rows="2" maxlength="1500" ' + F + '></textarea></label>' +
       '<button class="btn" id="chSend">Send to Kian</button> <button class="btn ghost" id="chCancel">Cancel</button></div>';
@@ -686,7 +687,15 @@
     return html + '</div>';
   }
   function wireCh() {
-    if ($('chNew')) $('chNew').onclick = function () { CH_FORM = true; CH_MSG = ''; render(); };
+    if ($('chNew')) $('chNew').onclick = function () { CH_FORM = true; CH_MSG = ''; CH_PRE = null; render(); };
+    // "I disagree with this grade" (27 Dec 2026): opens the challenge form, already filled in for that comment. At most 3 a week.
+    Array.prototype.forEach.call(document.querySelectorAll('.dgGo'), function (b) {
+      b.onclick = function () {
+        var m = (CR.measures || []).filter(function (x) { return /^Lesson comment grade/.test(x); })[0] || '';
+        CH_PRE = { page: m, what: 'Comment for ' + b.getAttribute('data-s') + ', class on ' + b.getAttribute('data-d') + ', graded ' + b.getAttribute('data-g') + ' of 8. I disagree because: ' };
+        CH_FORM = true; CH_MSG = ''; render(); var x = $('chBox'); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+      };
+    });
     if ($('chCancel')) $('chCancel').onclick = function () { CH_FORM = false; CH_MSG = ''; render(); };
     if ($('chSend')) $('chSend').onclick = function () {
       var v = { type: 'measure' }, miss = '';
@@ -1072,7 +1081,7 @@
   var MEAN = { Excellent: '⭐ Excellent', 'On track': '✅ On track', Growing: '🌱 Growing' }, BCLS = { Excellent: 'Excellent', 'On track': 'Good', Growing: 'Growing' };
   // ONE score, as a % (Kian, 27 Dec 2026, from the trainers). Works before the Wix code is published too.
   function norm(r) {
-    if (!r || r.unassigned || r.pct !== undefined) return r;
+    if (!r || r.unassigned || r.pct !== undefined || r.building) return r;
     r.pct = r.tooFew || !r.fullPoints ? null : Math.max(0, Math.min(100, Math.round(100 * r.points / r.fullPoints)));
     r.band = r.pct == null ? '' : r.pct >= 90 ? 'Excellent' : r.pct >= 80 ? 'On track' : 'Growing';
     r.toNext = r.pct == null || r.pct >= 90 ? 0 : Math.max(1, Math.ceil(((r.pct >= 80 ? 90 : 80) - .5) * r.fullPoints / 100 - 1e-9) - r.points);
@@ -1143,7 +1152,7 @@
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
       (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
         '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) + mindsetBox(r, true) +
-        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
+        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked. ' + (r.building ? 'You have ' + r.building.have + ' classes in the last ' + (r.window || 8) + ' weeks. Your score shows from ' + r.building.need + ' classes, so one class cannot swing it. Your points still count.' : 'Your score covers the last ' + (r.window || 8) + ' weeks, so one class cannot swing it.') + '</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
       (mine ? '' : wellHtml) +
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'Do this next') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<details class="more"><summary>Show me how</summary><div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
@@ -1183,6 +1192,7 @@
   function mindsetBox(r, mine) {
     var m = msOf(r), M = DATA.mindset; if (!m || !M) return '';
     var fl = M.floor || 4, lv = m.lowest, who = mine ? 'You are' : esc(r.name) + ' is';
+    if (m.publicOnly) return '<div class="ms"><div class="msK">Autobotic Problem-Solving Level</div><div class="msN L' + lv + '" style="font-size:40px">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div><div class="sub" style="margin-top:6px">At or above our target, Level ' + fl + '. Well done.</div></div>';
     var head = '<div class="msK">Autobotic Problem-Solving Level</div>';
     if (lv == null) return '<div class="ms" id="' + (mine ? 'msMine' : '') + '">' + head + '<div class="msM" style="color:var(--muted)">No level yet</div><div class="sub" style="margin-top:6px">Not enough classes in the last 4 weeks. Our target for every trainer: <b>Level ' + fl + ' or higher</b>.</div></div>';
     var gap = fl - lv, tgt = gap > 0 ? '<span class="L' + lv + '">' + gap + ' level' + (gap === 1 ? '' : 's') + ' below our target.</span>' : lv === fl ? '<span class="L4">On target. Next: Level ' + (M.aim || 5) + ', where we aim.</span>' : '<span class="L5">Above target. This is where we aim.</span>';
@@ -1195,7 +1205,7 @@
     return '<div class="ms"' + (mine ? ' id="msMine"' : '') + '>' + head + '<div class="msN L' + lv + '">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div>' +
       '<div class="msT">Our target: <b>Level ' + fl + ' or higher</b>, in every area. ' + tgt + '</div>' + bar +
       '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level. Your score shows how much you did. Your level shows how you deal with problems.</div>' + areas +
-      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score. ' + (DATA.openUntil ? 'Until 31 January every trainer can see every level, so we learn together. From 1 February only you, Kian and Max see yours.' : 'Only you, Kian and Max see this.') + '</div></div>';
+      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score. ' + (lv >= fl ? 'Everyone can see your level number, because it is at our target or higher. Only you, Kian and Max see the details.' : 'Only you, Kian and Max see this. A level is shown to everyone once it reaches Level ' + fl + '.') + '</div></div>';
   }
   // How to level up: the next level's goal, what to do, and one example (coaching, not only a label)
   function msCoach(a, open) {
@@ -1398,7 +1408,7 @@
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var body = '<div class="sub" style="margin-top:10px"></div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + msChip(r) + levelChip(r) +
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.building ? 'building up: ' + r.building.have + ' of ' + r.building.need + ' classes' : r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es') + (r.window ? ' in ' + r.window + ' weeks' : '')) + '</span></span>' + msChip(r) + levelChip(r) +
       '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
