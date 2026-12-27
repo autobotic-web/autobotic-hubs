@@ -254,18 +254,19 @@
       <p><b>Is the grading the same for everyone?</b><br>Yes, the same 4 lines and the same marks. Every month 5 random grades are checked again. If they differ, Kian decides.</p>
       <p><b>How do I check my points?</b><br>Tap "Check every point". You see each student, the date and the points.</p>
       <p><b>What if a parent doesn't want a meeting?</b><br>Choose "parent declined", with the date and what the parent said. You keep your points. Kian sees how often it is used.</p>
-      <p><b>Why does someone have more Home Coach students?</b><br>Kian or the head facilitator assigns them. The limit is 25 students for trainers with 40 or more class logs in 60 days, and 10 for others.</p>
+      <p><b>Why does someone have more Home Coach students?</b><br>Kian or the head facilitator assigns them. The limit is 50 active children for trainers with 30 or more class logs in 60 days, and 10 for others. Active means a class in the last 30 days.</p>
       <p><b>Who can see my card?</b><br>All trainers until 31 January. After that, only you, Kian and the head facilitator. Others see your name, rank and points. People who manage the website can also open the records.</p>
       <p><b>What if something is wrong?</b><br>Tap Challenge a measure. Kian replies within 7 days with a reason.</p>
     </details>
     <details style="margin:10px 0"><summary style="font-size:15px">Full rules</summary>
-    <p><b>Your score</b> = the points you got ÷ the most you could get from your own classes in the last 4 weeks. The most you could get = every task done on time, and every comment since 19 December good. A student who came but was not logged counts as a class with 0 points. Accepted ideas and improved older comments are extra. 90% or more = Excellent, 80% to 89% = On track, below 80% = Growing.</p>
+    <p><b>Your score</b> = the points you got ÷ the most you could get from your own classes in the last 4 weeks. The most you could get = every task done on time, and every comment since 19 December good. A student who came but was not logged counts as a class with 0 points. Accepted ideas, the Home Coach bonus and improved older comments are extra. 90% or more = Excellent, 80% to 89% = On track, below 80% = Growing.</p>
     <p><b>How you earn points</b> (last 4 weeks):</p>
     <ul>
       <li><b>Class logged with a comment:</b> 1 point for each student.</li>
       <li><b>Good comment</b> (6/8 or more): 1 more point, so 2 in total.</li>
       <li><b>Student not stuck:</b> 2 points for each student you teach. A student is stuck after 3 classes with you on the same lesson, 6 on the same BDIY or IMCC build, or 10 on the same project. <b>A student who needs more time is fine:</b> write a short stuck plan (what you will try next) and tell the parent within 7 days, and you keep the 2 points. Never rush a student to the next lesson. Only the classes you taught count, so taking over a student who was already stuck costs you nothing.</li>
       <li><b>Build video reviewed in 7 days:</b> 1 point. <b>Starter report in 48 hours:</b> 2 points. <b>Home Coach interview and parent meeting:</b> 2 points.</li>
+      <li><b>Home Coach bonus:</b> 1 more point for each child when both parts are done in time and you really talked to the parent. Catch-up interviews done by 31 January 2027 also give this 1 point. Up to 4 bonus points a month go into your score.</li>
       <li><b>Problem solved</b> (your fix was accepted): 2 points each, for your first 2 fixes each month. More fixes still earn points on the monthly list. Reporting alone and typo fixes do not count here.</li>
     </ul>
     <p><b>What takes a point away:</b></p>
@@ -875,7 +876,13 @@
       '<li><i>2</i><b>🧒 Talk to the child</b>Ask the 4 questions. Save the interview.</li>' +
       '<li><i>3</i><b>👪 Talk to the parent</b>About 5 minutes: what the child did, where they are stuck, the next step. Save it, then send a short WhatsApp summary within 24 hours.</li></ol>' +
       '<div class="mg-bar' + play + '" aria-hidden="true"><u></u></div><div class="mg-ends"><span>Mark reached</span><span>Day 14: both saved</span></div>' +
-      '<div class="mg-split"><div><b>✓ Both saved in time</b>2 points</div><div class="no"><b>✗ Only one, or late</b>0 points</div></div></div>';
+      '<div class="mg-split"><div><b>✓ Both saved in time</b>2 points<br>+1 bonus if you talked to the parent</div><div class="no"><b>✗ Only one, or late</b>0 points</div></div></div>';
+  }
+  function monthList(C) {   // every finished child counts here, with no limit (Kian, 28 Dec 2026)
+    var L = C.monthDone || []; if (!L.length) return '';
+    var top = Math.max.apply(null, L.map(function (x) { return x.n; }).concat(1)), m = new Date().toLocaleDateString('en-GB', { month: 'long', timeZone: 'Asia/Kuala_Lumpur' });
+    return '<div class="card" id="monthList"><b>🤝 Children finished in ' + m + '</b><div class="sub">Interview done and parent talked to, in time. Catch-ups count too.</div>' + L.map(function (x) {
+      return '<div class="item" style="margin-top:10px"><span>' + esc(x.name) + '</span><span class="n">' + x.n + '</span></div><div aria-hidden="true" style="height:6px;border-radius:3px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:3px;background:var(--teal);width:' + Math.round(100 * x.n / top) + '%"></div></div>'; }).join('') + '</div>';
   }
   function careAnswers() {
     var q = QF;
@@ -883,7 +890,8 @@
       q('who', 'Who does this?', 'The child\'s Home Coach: the one trainer who looks after that child. Kian or the head facilitator chooses the Home Coach. For a Starter child, Kian does this before the first class.') +
       q('reach', 'The parent does not answer, or says no?', '<b>No answer:</b> try on two different days within the 14 days, then choose "parent not reachable". <b>Said no:</b> choose "parent declined" and write what they said. Both count as the parent meeting. You still need the child\'s interview. Kian checks a few each month.') +
       q('three', 'I taught fewer than 3 of the 4 Starter classes?', 'The Home Coach should teach at least 3 of the 4. Kian plans the classes, so if he gives you fewer, you do not lose points. Another trainer who teaches a Starter class is paid for that class as usual.') +
-      q('old', 'What are catch-up interviews?', 'For active students who passed a mark before 21 December 2026. Do one for each child, both parts, by 31 January 2027. No points are lost or won.') +
+      q('old', 'What are catch-up interviews?', 'For active students who passed a mark before 21 December 2026. Do one for each child, both parts, by 31 January 2027. Each one you finish gives 1 bonus point. Not finished = no points lost.') +
+      q('bonus', 'Do I get more points for looking after more children?', 'Yes, when you finish the work.<br><b>Every child done in time:</b> 2 points. No limit.<br><b>Bonus:</b> 1 more point when you really talked to the parent. Up to 4 bonus points a month go into your score. The monthly list counts every child, with no limit.<br><b>Example:</b> 6 children done in time = 12 points + 4 bonus = 16 points, and the list shows 6.<br>"Parent not reachable" and "parent declined" keep the 2 points, but give no bonus.') +
       '</div>';
   }
   function dueText(iso) {   // "3 Jan, 6 days left"
@@ -945,7 +953,7 @@
       catchUp.forEach(dueRow);
       html += '</details>';
     }
-    html += '</div>' + careAnswers();
+    html += '</div>' + monthList(C) + careAnswers();
     if (C.canManage && (C.noMeeting || []).length) {
       html += '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Parent declined or not reachable (Kian and head facilitator only)</summary>' + C.noMeeting.map(function (t) {
         return '<div class="item"><span><b>' + esc(t.name) + '</b></span><span class="n">' + t.declined + ' declined, ' + t.notReachable + ' not reachable, of ' + t.saved + '</span></div>' + t.list.map(function (x) { return '<div class="sub">' + esc(x.day) + ' · ' + esc(x.student) + ' · ' + esc(x.how) + ': ' + esc(x.notes) + '</div>'; }).join(''); }).join('') + '</details>';
@@ -953,13 +961,14 @@
     return html;
   }
   /* ---- Home Coach tab (Kian, 28 Dec 2026): Kian and head facilitators only. Every change names the child and the trainer, and asks once. ---- */
-  var CO_ASK = '', CO_FIND = '', CO_ALL = false;
+  var CO_ASK = '', CO_FIND = '', CO_ALL = false, CO_Q = false;
   function coachTodo() { return ((CARE && CARE.students) || []).filter(function (s) { return s.active && !s.coachEmail; }); }
   function coachSection() {
     var C = CARE; if (!C || C.error || !C.canManage) return '';
     var T = coachTodo(), sug = T.filter(function (s) { return s.suggestedEmail && s.suggestedShare >= 50; });
     var pick = function (s) { return '<select data-coach="' + esc(s.memberId) + '" aria-label="Home Coach of ' + esc(s.name) + '" style="width:100%;min-height:44px;margin-top:6px;' + SEL + '"><option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>'; };
-    var full = function (e) { var t = (C.load || []).filter(function (x) { return x.email === e; })[0]; return !!t && t.coached >= t.cap; };
+    var cnt = function (t) { return t.counted == null ? t.coached : t.counted; }, quiet = (C.students || []).filter(function (s) { return s.coachEmail && s.quietDays > 30; }).sort(function (a, b) { return a.quietDays - b.quietDays; });
+    var full = function (e) { var t = (C.load || []).filter(function (x) { return x.email === e; })[0]; return !!t && cnt(t) >= t.cap; };
     var h = '<h2>Home Coaches</h2><div class="sub">Every child has one trainer who looks after them: the student interviews and the parent meetings.</div>' +
       '<div class="nx">👉 Do this next<b>' + (T.length ? 'Choose a Home Coach for ' + T.length + (T.length === 1 ? ' child' : ' children') : 'Nothing to do. Every active child has a Home Coach.') + '</b></div>' + (CARE_MSG ? '<div class="card" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '');
     if (T.length) h += '<div class="card"><b>Children without a Home Coach (' + T.length + ')</b>' + T.map(function (s) {
@@ -971,8 +980,10 @@
       return r + '<label class="sub" style="display:block;margin-top:10px">' + (ok ? 'Or choose another trainer' : 'Choose a trainer') + pick(s) + '</label></div>';
     }).join('') + '</div>';
     if (C.load && C.load.length) h += '<div class="card"><b>How many children each trainer has</b>' + C.load.map(function (t) {
-      return '<div class="item" style="margin-top:6px"><span>' + esc(t.name) + (t.coached > t.cap ? '<br><span class="sub" style="color:var(--ap)">Too many. Move some to another trainer.</span>' : !t.sessions60 && t.coached ? '<br><span class="sub" style="color:var(--ap)">No class in 60 days. Move the children to an active trainer.</span>' : '') + '</span><span class="n' + (t.coached > t.cap ? ' miss' : '') + '">' + t.coached + ' of ' + t.cap + '</span></div>'; }).join('') +
-      '<div class="sub" style="margin-top:8px">The most: 25 children for a trainer with 40 or more class logs in 60 days, 10 for others.</div></div>';
+      return '<div class="item" style="margin-top:6px"><span>' + esc(t.name) + (cnt(t) > t.cap ? '<br><span class="sub" style="color:var(--ap)">Too many. Move some to another trainer.</span>' : !t.sessions60 && t.coached ? '<br><span class="sub" style="color:var(--ap)">No class in 60 days. Move the children to an active trainer.</span>' : '') + '</span><span class="n' + (cnt(t) > t.cap ? ' miss' : '') + '">' + cnt(t) + ' of ' + t.cap + (t.coached > cnt(t) ? '<br><span class="sub">+ ' + (t.coached - cnt(t)) + ' quiet</span>' : '') + '</span></div>'; }).join('') +
+      '<div class="sub" style="margin-top:8px">The most: 50 active children for a trainer with 30 or more class logs in 60 days, 10 for others. Active = a class in the last 30 days. Quiet children keep their Home Coach but do not count.</div></div>';
+    if (quiet.length) h += '<div class="card"><b>📞 Call these families (' + quiet.length + ')</b><div class="sub">No class for more than 30 days. Start at the top: they stopped most recently. Check first that no class is booked.</div>' + quiet.map(function (s, i) {
+      return (i === 5 ? '<details' + (CO_Q ? ' open' : '') + ' id="coQuiet" style="margin-top:10px"><summary style="cursor:pointer"><b>Show ' + (quiet.length - 5) + ' more</b></summary>' : '') + '<div class="item" style="margin-top:8px"><span><b>' + esc(s.name) + '</b><br><span class="sub">Home Coach: ' + esc(s.coachName) + '</span></span><span class="n">' + s.quietDays + ' days</span></div>'; }).join('') + (quiet.length > 5 ? '</details>' : '') + '</div>';
     return h + '<details class="card" id="coAll"' + (CO_ALL ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">Change a Home Coach: all children (' + (C.students || []).length + ')</summary><input id="coFind" placeholder="Type a name" aria-label="Find a child" value="' + esc(CO_FIND) + '" style="width:100%;min-height:44px;margin-top:10px;' + SEL + '">' +
       (C.students || []).map(function (s) { return '<div class="coRow" data-nm="' + esc(String(s.name || '').toLowerCase()) + '" style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><b>' + esc(s.name) + '</b> <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days</span>' + pick(s) + '</div>'; }).join('') + '</details>';
   }
@@ -980,6 +991,7 @@
     var all = function (q, fn) { Array.prototype.forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); };
     all('[data-coask]', function (b) { CO_ASK = b.getAttribute('data-coask'); CARE_MSG = ''; render(); }); all('[data-cono]', function () { CO_ASK = ''; render(); });
     all('[data-coyes]', function (b) { CO_ASK = ''; b.disabled = true; b.textContent = 'Saving…'; CARE_MSG = 'Saving…'; try { parent.postMessage({ source: 'care-set-coach', payload: { memberId: b.getAttribute('data-coyes'), coachEmail: b.getAttribute('data-e') } }, '*'); } catch (e) {} });
+    if ($('coQuiet')) $('coQuiet').ontoggle = function () { CO_Q = this.open; };
     var f = $('coFind'), go = function () { CO_FIND = f.value; var q = f.value.trim().toLowerCase(); Array.prototype.forEach.call(document.querySelectorAll('.coRow'), function (r) { r.hidden = !!q && r.getAttribute('data-nm').indexOf(q) < 0; }); };
     if (f) { f.oninput = go; go(); $('coAll').ontoggle = function () { CO_ALL = this.open; }; }
   }
@@ -1450,7 +1462,7 @@
       '<div class="marks"><span style="left:80%">80</span><span style="left:90%">90</span></div><div class="say">' + levelChip(r) + ' ' + how + '</div>' + (mine ? '<div class="sub" style="margin-top:6px">We expect every trainer to be On track: 80% or more.</div>' : '') + '</div>';
   }
   // Every point with its student and date, so a trainer can check the total line by line
-  var TR = { sessionNote: 'Class logged', goodComment: 'Good comment', notStuck: 'Not stuck', videoReviewed: 'Video reviewed', starterReport: 'Starter report', coachFollowUp: 'Home Coach', idea: 'First 2 fixes each month', extraLog: 'Logged twice', weakFinal: 'Comment still weak', missingLog: 'Not logged' };
+  var TR = { sessionNote: 'Class logged', goodComment: 'Good comment', notStuck: 'Not stuck', videoReviewed: 'Video reviewed', starterReport: 'Starter report', coachFollowUp: 'Home Coach', careBonus: 'Up to 4 a month', idea: 'First 2 fixes each month', extraLog: 'Logged twice', weakFinal: 'Comment still weak', missingLog: 'Not logged' };
   function traceList(r) {
     var g = {}, order = [];   // one line per student per day
     (r.trace || []).forEach(function (x) { var k = x[3] + '|' + x[2]; if (!g[k]) { g[k] = { day: x[3], who: x[2], what: [], n: 0 }; order.push(k); } g[k].what.push(TR[x[0]]); g[k].n += x[1]; });
@@ -1807,7 +1819,7 @@
     if (!r) r = { fullPoints: 54, points: 47, ideaPoints: 2, missingLogs: 0, extraLogs: 0, comments: { good: 9, weakFinal: 0 }, items: { sessionNote: { done: 16 }, notStuck: { done: 8 }, videoReviewed: { done: 2 }, starterReport: { done: 0 }, coachFollowUp: { done: 1 } } };
     var n = function (k) { return (r.items[k] || {}).done || 0; }, C = r.comments || {};
     var rows = [['📝 Class logged with a comment', n('sessionNote'), 1, 'class', 'classes'], ['⭐ Good comment', C.good || 0, 1, 'comment'], ['🚀 Student not stuck, or stuck with a plan', n('notStuck'), 2, 'student'], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1, 'video'],
-      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Problem solved: your fix accepted (first 2 each month)', (r.ideaPoints || 0) / 2, 2, 'fix', 'fixes']];
+      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['🎁 Home Coach bonus (up to 4 a month)', r.careBonus || 0, 1, 'child', 'children'], ['💡 Problem solved: your fix accepted (first 2 each month)', (r.ideaPoints || 0) / 2, 2, 'fix', 'fixes']];
     if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1, 'log']);
     if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1, 'comment']);
     if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1, 'student']);

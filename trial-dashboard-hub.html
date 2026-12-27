@@ -221,7 +221,7 @@
     <!-- trainers -->
     <div class="card" data-pane="result">
       <h2>By trainer / sales agent</h2>
-      <details class="how"><summary>How this works</summary><p class="sub"><b>Paid from 1 January 2027:</b> each child has two halves. The <b>trial half</b> (Beginner <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span>) goes to the trial trainer, or the sales agent if one is named. The <b>Home Coach half</b> (the same amount) goes to the child's Home Coach once the end-of-Starter report, the student interview and the parent meeting are all recorded. <b>Paid up to 31 December 2026:</b> the old rate, Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>, all to the trial trainer or sales agent. <b>Conv.</b> is sign-ups paid in this period ÷ trials held in this period, so a trainer with many new trials looks low until parents decide. Trials always stay with the trainer who ran them.</p></details>
+      <details class="how"><summary>How this works</summary><p class="sub"><b>Paid from 1 January 2027:</b> the <b>trial commission</b> (Beginner <span data-rate="nb">…</span>, Intermediate <span data-rate="ni">…</span>) goes to the trial trainer, or the sales agent if one is named. A child who skipped Starter pays the trial trainer the same amount again. <b>Home Coach commission is not decided yet, so it is not counted.</b> <b>Paid up to 31 December 2026:</b> the old rate, Beginner <span data-rate="ob">…</span>, Intermediate <span data-rate="oi">…</span>, all to the trial trainer or sales agent. <b>Conv.</b> is sign-ups paid in this period ÷ trials held in this period, so a trainer with many new trials looks low until parents decide. Trials always stay with the trainer who ran them.</p></details>
       <table><thead><tr><th>Trainer / Sales</th><th class="right">Trials</th><th class="right">Beg</th><th class="right">Int</th><th class="right">Starter</th><th class="right">Signed up</th><th class="right">Conv.</th><th class="right">Commission (period)</th><th class="right" id="thPreview">New rule (period)</th><th class="right">Commission (all-time)</th></tr></thead><tbody id="trainers"></tbody></table>
     </div>
 
@@ -247,7 +247,7 @@
     <!-- enrolment management -->
     <div class="card" data-pane="signup">
       <h2>Mark sign-ups (drives conversion & commission)</h2>
-      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: paid up to 31 December 2026, the old rate; paid from 1 January 2027, a trial half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer plus a Home Coach half (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the child's <b>Home Coach</b>, once the <b>end-of-Starter report</b> date, the student interview and the parent meeting are recorded. The Home Coach is filled in for you; pick another name only if Kian decided so. Skipped Starter (straight to a full plan) = both halves go to the trial side: the Home Coach half goes to the trial trainer. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p></details>
+      <details class="how"><summary>How this works</summary><p class="sub" style="margin-bottom:10px"><b>Flexi students are now marked automatically from their plan purchase</b> — use this table only for Group students and corrections. Mark each trial student here and choose a plan. <b>Starter plan</b> (4 sessions) pays <b>no commission</b>. <b>Signed up</b> (paying by level or full stage) pays commission ONCE per child, in the month the parent paid: paid up to 31 December 2026, the old rate; paid from 1 January 2027, the trial commission (<span data-rate="nb">…</span> / <span data-rate="ni">…</span>) to the sales agent or trial trainer. Skipped Starter (straight to a full plan) = the trial trainer gets the same amount again. <b>Home Coach commission is not decided yet, so it is not counted.</b> Keep recording the Home Coach and the report date. When a Starter student continues (or a Group student signs up), change their plan to Signed up and enter the date they paid. If the family is <b>refunded within 30 days</b>, enter the refund date — the commission comes off that month as a minus.</p></details>
       <div id="enrolNote" class="muted" style="font-size:12px;margin-bottom:8px"></div>
       <div class="filters">
         <input id="enrolFilter" type="text" placeholder="Filter by student or trainer name…" oninput="filterEnrol()" style="flex:1;min-width:180px;padding:8px;border:1px solid var(--line);border-radius:9px;font-size:13px"/>
@@ -376,7 +376,7 @@ function render(d){
     <div class="kpi"><div class="v">${cv.overall}%</div><div class="l">Conversion rate</div></div>
     <div class="kpi money"><div class="v">${rm(t.commissionInRange)}</div><div class="l">Commission this period</div></div>
     <div class="kpi money"><div class="v">${rm(t.commissionAllTime)}</div><div class="l">Commission all-time</div></div>
-    ${t.newRuleActive?'':`<div class="kpi"><div class="v">${rm(t.previewInRange)}</div><div class="l">New rule preview (period, incl. Home Coach half) — starts 1 Jan 2027</div></div>`}`;
+    ${t.newRuleActive?'':`<div class="kpi"><div class="v">${rm(t.previewInRange)}</div><div class="l">New rule preview (period, trial commission only) — starts 1 Jan 2027</div></div>`}`;
 
   document.getElementById('convLine').innerHTML=
     `<b>${cv.enrolledCount}</b> of <b>${c.total}</b> trial students signed up &nbsp;·&nbsp; `+
@@ -528,7 +528,7 @@ function drawRates(){ document.querySelectorAll('[data-rate]').forEach(e=>{ e.te
 // What moves when the trial-side person changes: the whole old rate, or only the trial half.
 function trialSideLabel(r){
   const i = r.enrolledCourse==='intermediate';
-  return onNewRule(r) ? rate(i?'ni':'nb')+' trial half' : rate(i?'oi':'ob');
+  return onNewRule(r) ? rate(i?'ni':'nb')+' trial commission' : rate(i?'oi':'ob');
 }
 function mentorCol(r, head){
   const m = r.starterMentor || r.homeCoach || '';
@@ -555,13 +555,12 @@ function saveMentor(id){
   let mentor=(document.getElementById('em_'+id).value||'').trim();
   if(reportDate && !mentor) mentor=coach;          // nobody picked: the Home Coach did the report
   if(reportDate && !mentor){ alert('No Home Coach is set for this child. Pick the trainer first, then the report date.'); return; }
-  const was=(row&&row.starterMentor)||coach, will=mentor||coach;
-  if(row && row.enrolled && onNewRule(row) && was!==will){
+  // Home Coach commission is not decided yet (Kian, 28 Dec 2026). Only a child who skipped Starter still has a second amount: the
+  // trial trainer gets it while nobody is named here, so naming someone takes it away.
+  if(row && row.enrolled && onNewRule(row) && !row.starterDate && !!row.starterMentor!==!!mentor){
     const half=rate(row.enrolledCourse==='intermediate'?'ni':'nb');
-    // Nobody named: a child who skipped Starter pays this half to the trial trainer; a child who did Starter pays it to nobody.
     const tt=(row.trainer && row.trainer!=='(pending feedback)') ? row.trainer : 'the trial trainer';
-    const gone=row.starterDate ? `The ${half} Home Coach half will not be paid.` : `This child skipped Starter, so the ${half} Home Coach half goes to ${tt}.`;
-    if(!confirm(will?`Pay the ${half} Home Coach half to ${will}, once the report, interview and parent meeting are recorded?`:`Remove the name? ${gone}`)) return;
+    if(!confirm(mentor?`This child skipped Starter, so ${tt} gets a second ${half}. If you save a name here, that ${half} is not paid. Save?`:`Remove the name? Then ${tt} gets the second ${half}.`)) return;
   }
   post({type:'DASH_SET_MENTOR', payload:{ id, mentorName:mentor, reportDate: reportDate?new Date(reportDate+'T12:00:00').toISOString():null }});
 }
