@@ -631,7 +631,7 @@
       else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : '';
       if (r.held && !r.pending && r.assignedBy) st += ' · given by ' + esc(r.assignedBy);
       if (SV_ID === r.id) act = '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step that can be pasted in<textarea id="svText" rows="4" placeholder="Example: Step 4 should say: connect the signal wire to pin D9, not D6." maxlength="1500" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SV_TEXT) + '</textarea></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">Link to a photo or file (optional)<input id="svLink" maxlength="500" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">👀 Where can Kian see it?<input id="svLink" maxlength="500" placeholder="Paste a link, or write: Lesson 3, step 4" aria-describedby="svMsg" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
         '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Close, keep the task</button></div><div class="sub" id="svMsg" style="margin-top:6px">It is yours for ' + (CR.claimDays || 7) + ' days. Not sent by then? It opens for others again, and you lose no points.</div>';
       else if (!r.pending && (!r.held || r.heldByMe)) act = !r.heldByMe ? '<button class="btn svGo" data-id="' + esc(r.id) + '" data-held="0">Take this task (' + t.points + ' pts)</button>'
         : BACK_ID === r.id ? '<div class="sub" style="margin-top:8px">Give this task back? Another trainer can then take it. You lose no points.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small svBackYes" data-id="' + esc(r.id) + '">Yes, give it back</button><button class="btn ghost small svBackNo">No, keep it</button></div>'
@@ -687,8 +687,10 @@
     $('svCancel').onclick = function () { SV_ID = ''; render(); };
     $('svSend').onclick = function () {
       if (t.value.trim().length < (CR.solutionMin || 30)) { $('svMsg').textContent = 'Write the exact fix: the new text, code or step that can be pasted in.'; return; }
+      if ($('svLink').value.trim().length < 5) { $('svMsg').textContent = 'Say where Kian can see it: paste a link, or write the page and the step.'; $('svLink').focus(); return; }
+      var pf = crProof(t.value, $('svLink').value);
       this.disabled = true; this.textContent = 'Sending…';
-      try { parent.postMessage({ source: 'cr-solve', payload: { id: SV_ID, solution: t.value, link: $('svLink').value } }, '*'); } catch (e) {}
+      try { parent.postMessage({ source: 'cr-solve', payload: { id: SV_ID, solution: pf.text, link: pf.link } }, '*'); } catch (e) {}
     };
   }
   function crAgo(t) { var d = Math.floor((Date.now() + 8 * 3600000) / 86400000) - Math.floor((new Date(t).getTime() + 8 * 3600000) / 86400000); return d <= 0 ? 'today' : d === 1 ? 'yesterday' : d + ' days ago'; }
@@ -699,6 +701,10 @@
   function crWho(first, sel) {   // the trainers Kian or a head facilitator can choose
     return '<option value="">' + first + '</option>' + ((CARE && CARE.trainers) || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (sel && t.name === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
   }
+  /* Proof in one box (Kian, 28 Dec 2026). A web link is saved as the link; plain words go under the fix, so nobody has to make a file. */
+  var LOOK = 'Where to look: ';
+  function crProof(text, where) { where = String(where || '').trim(); return /^https?:\/\/\S+$/i.test(where) ? { text: text, link: where } : { text: where ? String(text).trim().slice(0, 1480 - LOOK.length - Math.min(where.length, 300)) + '\n' + LOOK + where.slice(0, 300) : text, link: '' }; }
+  function crSeen(r) { var t = String(r.solution || ''), i = t.lastIndexOf(LOOK); return { fix: i < 0 ? t : t.slice(0, i).trim(), where: i < 0 ? '' : t.slice(i + LOOK.length).trim(), link: r.solutionLink || '' }; }
   function crWaiting() { var ids = (CR.fixQueue || []).map(function (r) { return r.id; }); return ids.length + (CR.queue || []).filter(function (r) { return ids.indexOf(r.id) < 0; }).length; }
   var DC_OPEN = {}, DC_OTHER = {};
   function crDecide(C) {
@@ -706,12 +712,13 @@
     var hd = function (t) { i++; return '<div class="hd"><span>' + t + '</span><span>' + i + ' of ' + n + '</span></div>'; };
     var h = n ? '<h2 id="decTop">Waiting for you: ' + n + '</h2>' : '';
     h += fx.map(function (r) {
-      var pts = crType(r.finalType || r.type).points, o = DC_OPEN[r.id];
+      var pts = crType(r.finalType || r.type).points, o = DC_OPEN[r.id], see = crSeen(r);
       return '<div class="dec crFix" data-id="' + esc(r.id) + '">' + hd('🔍 Check a fix') + '<div class="bd"><h4>' + esc(r.page) + '</h4><div class="sub">' + crTime(r) + '</div>' +
-        '<div class="what"><small>The problem, from ' + esc(r.reporter) + '</small>' + esc(r.what) + '</div><div class="what"><small>What ' + esc(r.solver) + ' wrote as the fix</small>' + esc(r.solution) + '</div>' +
-        (r.solutionLink ? '<div class="sub" style="margin-top:6px"><a href="' + esc(r.solutionLink) + '" target="_blank" rel="noopener" style="color:var(--teal)">Open the link</a></div>' : '') +
-        '<div class="q">Is the problem really gone?</div><div class="hint">Open the page and look before you answer.</div>' +
-        (o === 'back' ? '<label class="sub" style="display:block;margin-top:10px">What is still wrong? ' + esc(r.solver) + ' will read this.<textarea data-k="note" rows="3" maxlength="500" style="' + W + '"></textarea></label>' +
+        '<div class="what"><small>The problem, from ' + esc(r.reporter) + '</small>' + esc(r.what) + '</div><div class="what"><small>What ' + esc(r.solver) + ' wrote as the fix</small>' + esc(see.fix) + '</div>' +
+        (see.link ? '<a class="btn ghost" href="' + esc(see.link) + '" target="_blank" rel="noopener" style="justify-content:center;text-decoration:none">👀 Open it and look</a>' : see.where ? '<div class="what"><small>👀 Where to look</small>' + esc(see.where) + '</div>'
+          : o ? '' : '<div class="mbWarn">' + esc(r.solver) + ' did not say where you can see it.</div><button class="btn ghost" data-dc="ask">Ask ' + esc(r.solver) + ' to show it</button>') +
+        '<div class="q">Is the problem really gone?</div><div class="hint">' + (see.link || see.where ? 'Look before you answer.' : 'No proof yet. Ask for it, or check it yourself.') + '</div>' +
+        (o === 'back' || o === 'ask' ? '<label class="sub" style="display:block;margin-top:10px">What is still wrong? ' + esc(r.solver) + ' will read this.<textarea data-k="note" rows="3" maxlength="500" style="' + W + '">' + (o === 'ask' ? 'Please show me that it works: send your fix again with a link, or write the page and the step where I can see it.' : '') + '</textarea></label>' +
           (C.canAssign ? '<label class="sub" style="display:block;margin-top:10px">Who fixes it now?<select data-k="to" style="' + W + '">' + crWho('Anyone: make it a free task', r.solver) + '</select></label>' : '') +
           '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-d="back">Send it back</button><button class="btn ghost small" data-dc="">Cancel</button></div>'
         : o === 'yes' ? '<div class="what">' + esc(r.solver) + ' gets ' + pts + ' points and the report is closed as fixed.</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn small" data-d="accept">Yes, close it</button><button class="btn ghost small" data-dc="">Cancel</button></div>'
@@ -740,7 +747,7 @@
     var html = '<div id="crBox"><h2>Make it better, earn points</h2><div class="sub">Lessons, BDIY, IMCC or our systems: anything you can improve. Your choice, after your classes, comments and meetings.</div>' + nextTask() +
       (C.isReviewer ? '@@REVIEW@@<details class="card"><summary style="cursor:pointer;font-weight:700">How it works for trainers</summary>' : '') + '<div class="mg"' + (C.isReviewer ? ' style="border:0;padding:8px 0;margin:0"' : '') + '><h3>How it works</h3><ol class="mg-flow">' +
       '<li><i>1</i><b>✋ You take a free task</b>It is yours for ' + (C.claimDays || 7) + ' days.' + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
-      '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code. You do not change the page or system yourself.</li>' +
+      '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code, and where Kian can see it.</li>' +
       '<li><i>3</i><b>🔍 Kian checks it</b>He replies in ' + C.replyDays + ' days.</li></ol>' +
       '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div></div>' + (C.isReviewer ? '</details>' : '') +
       (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
@@ -761,7 +768,7 @@
         '<label class="sub" style="display:block;margin-top:8px">What kind<select data-r="type" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + ' (' + t.points + ')</option>'; }).join('') + '</select></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What to improve, and where on the page (step, picture, quiz question)<textarea data-r="what" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step. Write it and you are the solver. Leave it empty and anyone can solve it.<textarea data-r="fix" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">Screenshot link (optional: Google Drive or Lark link)<input data-r="link" maxlength="500" style="width:100%;' + SEL + '"></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">👀 Where can Kian see it? Needed only if you wrote a fix.<input data-r="link" maxlength="500" placeholder="Paste a link, or write: Lesson 3, step 4" style="width:100%;' + SEL + '"></label>' +
         '<button class="btn" id="crSend">Send report</button> <button class="btn ghost" id="crCancel">Cancel</button></div>';
     }
     var mineC = (C.mine || []).filter(function (r) { return r.type !== 'measure'; });
@@ -830,6 +837,9 @@
       var f = $('crForm'), v = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-r]'), function (x) { v[x.getAttribute('data-r')] = x.value; });
       if (v.page === '__other' || (!v.page && v.other)) v.page = v.other;
       if (!v.page) { CR_MSG = 'Choose the page, or write it in "Other page".'; return render(); }
+      var hasFix = String(v.fix || '').trim().length > 0, lk = f.querySelector('[data-r="link"]');
+      if (hasFix && String(v.link || '').trim().length < 5) { var er = $('crErr') || document.createElement('div'); er.id = 'crErr'; er.className = 'sub'; er.setAttribute('role', 'alert'); er.style.color = 'var(--ap)'; er.textContent = 'You wrote a fix. Say where Kian can see it: paste a link, or write the page and the step.'; this.parentNode.insertBefore(er, this); lk.focus(); return; }
+      var pf = crProof(hasFix ? v.fix : v.what, v.link); if (hasFix) v.fix = pf.text; else v.what = pf.text; v.link = pf.link;
       this.disabled = true; this.textContent = 'Sending…';
       try { parent.postMessage({ source: 'cr-submit', payload: { page: v.page, type: v.type, what: v.what, fix: v.fix, link: v.link } }, '*'); } catch (e) {}
     };
