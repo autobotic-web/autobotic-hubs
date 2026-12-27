@@ -124,6 +124,26 @@
             border-radius: 14px; padding: 14px 16px; margin-top: 16px; }
   .result .big { font: 800 20px 'Sora', sans-serif; }
   .btn { background: var(--teal); color: var(--navy); border: 0; border-radius: 10px; padding: 10px 14px; font: 700 14px 'Sora', sans-serif; cursor: pointer; width: 100%; margin-top: 14px; }
+  /* Page tabs (Kian, 27 Dec 2026): no scrolling to the bottom. A part shows only when its tab is on. */
+  [data-pane] { display: none; }
+  body[data-tab="score"] [data-pane="score"] { display: block; }
+  body[data-tab="meet"] [data-pane="meet"] { display: block; }
+  body[data-tab="team"] [data-pane="team"] { display: block; }
+  body[data-tab="help"] [data-pane="help"] { display: block; }
+  body[data-tab="manage"] [data-pane="manage"] { display: block; }
+  .pageTabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; background: var(--navy); padding: 8px 0; margin-top: 10px; border-bottom: 1px solid var(--line); }
+  .pageTabs button { flex: 1 1 auto; white-space: nowrap; min-height: 48px; padding: 4px 5px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 14px 'Sora', sans-serif; cursor: pointer; }
+  .pageTabs button[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal); } .pageTabs button:focus-visible { outline: 2px solid var(--teal); }
+  .nextMeet { display: block; width: 100%; min-height: 48px; text-align: left; background: #2A2130; border: 0; border-left: 4px solid var(--ni); border-radius: 8px; padding: 10px 12px; margin: 12px 0; color: var(--text); font: 15px/1.4 'DM Sans', sans-serif; cursor: pointer; } .nextMeet span { display: block; color: var(--muted); font-size: 14px; }
+  .pageTabs .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: var(--ni); color: var(--navy); font: 700 12px/20px 'JetBrains Mono', monospace; }
+  @media (max-width: 420px) { .pageTabs { gap: 0; } .pageTabs button { font-size: 13px; padding: 4px 2px; } .pageTabs .n { margin-left: 2px; padding: 0 4px; } }
+  /* Mobile friendly (Kian, 27 Dec 2026): 16px stops iPhones zooming in; 44px is easy to tap */
+  .wrap input:not([type=checkbox]):not([type=hidden]), .wrap select, .wrap textarea { font-size: 16px !important; min-height: 44px; }
+  .mbBox { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
+  .mbH { font: 700 18px 'Sora', sans-serif; margin-bottom: 6px; } .mbT { font: 700 15px 'Sora', sans-serif; color: var(--teal); margin: 18px 0 4px; }
+  .mbWarn { border-left: 4px solid var(--ni); background: #2A2130; border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .mbGap { color: var(--ni); font-weight: 700; }
+  .mbF, .mbSay { padding-left: 20px; margin: 6px 0; } .mbF li { margin: 4px 0; } .mbSay li { margin: 10px 0; } .mbL { display: block; margin-top: 12px; font-weight: 700; } .mbL textarea { margin-top: 4px; font-weight: 400; }
+  .mbMsg { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--navy); border-radius: 8px; padding: 10px; font: 14px/1.5 'DM Sans', sans-serif; } .mbBox details { margin-top: 10px; } .mbFold { border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; } .mbFold > summary { min-height: 48px; padding: 4px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; list-style: none; } .mbFold > summary::-webkit-details-marker { display: none; } .mbFold > summary::after { content: '+'; font-size: 20px; color: var(--teal); } .mbFold[open] > summary::after { content: '\2212'; } .mbDo { color: var(--ni); font-weight: 700; font-size: 13px; } .mbOk { color: var(--teal); font-weight: 700; font-size: 13px; } .mbTop li { margin: 8px 0; } .mbBox summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weight: 700; } .mbBox .btn:disabled { opacity: .4; cursor: not-allowed; }
   .btn:active { transform: scale(.98); opacity: .75; }
   .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
   .disabled { opacity: .45; pointer-events: none; }
@@ -177,7 +197,9 @@
   <h1>Trainer Performance</h1>
   <div class="sub" id="gen">Loading…</div>
 
-  <div id="mine"></div>
+  <div class="pageTabs" id="pageTabs" role="tablist" hidden></div>
+  <div id="mine" data-pane="score"></div>
+  <div data-pane="help">
 
   <details class="guide" id="guide">
     <summary>How is my score worked out?</summary>
@@ -230,11 +252,12 @@
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
       <li><b>Home Coach:</b> the students you look after, and interviews and parent meetings due or overdue (after Starter class 4 and every 12 sessions, within 14 days). <b>Scored from 21 Dec 2026:</b> each one is a 2-point task in Tasks on time, done only when BOTH the interview and the parent meeting are saved within 14 days. Students who passed a mark before 21 Dec 2026 get one catch-up interview, to finish by 31 Jan 2027 (not scored). The parent meeting can be at pickup (talk to the parent when they collect the child, inside class time), in person, online or by phone. If the parent cannot be reached, choose "parent not reachable" and record two tries on two different days within the 14 days: that counts as done. Kian spot-checks a few each month. <b>Starter rule:</b> Kian sets the Home Coach before the child's first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. This is Kian's job to roster: if he gives you fewer, you do not lose points or commission. Other trainers who teach a Starter class are paid for that class as usual and it counts on their page, but the commission's mentor half goes only to the Home Coach, however the classes were split (Kian may share a truly unavoidable split by hand). <b>Commission</b> (full-plan sign-ups paid from 1 April 2027): the mentor half (RM50 Beginner, RM75 Intermediate) is paid to the Home Coach once the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded, in the month the last one is done. <b>Parent meeting script:</b> 1) what the child did and built (show the build or progress screen), 2) where they are stuck, 3) the next step; about 5 minutes; then within 24 hours send the parent a short WhatsApp summary of the same three points.</li>
     </ul>
-    <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> under the ranking, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
+    <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> in the Help tab, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> you may ask Kian to re-check one graded comment a week; he looks at it again by hand and tells you why it got its grade.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. A trainer on class for fewer than half of the class days is not in the ranking, and gets a score from 15 classes, so one class cannot swing it.</p>
-    <p><b>Your coaching card</b> is at the top and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
+    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Help</b> = the rules, Challenge a measure, and content improvements.</p>
+    <p><b>Your coaching card</b> is in the My score tab and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 points to your rank, at most 4 a month. No suggestions = nothing lost.</p>
     <p><b>Follow-up:</b> actions are due by Wednesday. "From last week" on your card shows what is still open. The buttons under your actions open the teacher console, where you fix them.</p>
@@ -266,7 +289,9 @@
     <div id="msGuideBody" class="sub">Loading…</div>
   </details>
 
-  <h2 style="margin-top:32px">Team ranking</h2>
+  </div>
+
+  <div data-pane="team"><h2>Team ranking</h2>
   <details class="guide" id="filters"><summary>See another week, month, course or centre</summary>
   <div class="step"><b>1</b> Choose a period</div>
   <div class="tabs" id="periodTabs">
@@ -285,7 +310,7 @@
   </div>
   <div class="step"><b>3</b> Choose a centre</div>
   <div class="tabs" id="centreTabs"><button class="tab on" data-v="all">All centres</button></div>
-  </details>
+  </details></div>
 
   <div id="out"><div class="loading">Loading scores…</div></div>
 </div>
@@ -303,7 +328,7 @@
     notStuck: 'Stuck = 3 classes with you on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. Never rush the student on.',
     videoReviewed: 'Review and score build videos within 7 days.',
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
-    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in Home Coach and interviews on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
+    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in the Meetings tab on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
   };
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   function $(id) { return document.getElementById(id); }
@@ -693,7 +718,7 @@
       b.onclick = function () {
         var m = (CR.measures || []).filter(function (x) { return /^Lesson comment grade/.test(x); })[0] || '';
         CH_PRE = { page: m, what: 'Comment for ' + b.getAttribute('data-s') + ', class on ' + b.getAttribute('data-d') + ', graded ' + b.getAttribute('data-g') + ' of 8. I disagree because: ' };
-        CH_FORM = true; CH_MSG = ''; render(); var x = $('chBox'); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
+        CH_FORM = true; CH_MSG = ''; render(); var x = tabOf($('chBox')); if (x) { x.scrollIntoView({ behavior: 'smooth', block: 'start' }); var t = x.querySelector('[data-h="what"]'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }
       };
     });
     if ($('chCancel')) $('chCancel').onclick = function () { CH_FORM = false; CH_MSG = ''; render(); };
@@ -711,7 +736,7 @@
     wireCh(); wireSv();
     if ($('crBox')) $('crBox').ontoggle = function () { CR_OPEN = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.crGo'), function (b) {
-      b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = $('crBox'); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      b.onclick = function (e) { e.stopPropagation(); CR_OPEN = true; CR_FORM = true; CR_MSG = ''; render(); var x = tabOf($('crBox')); if (x) x.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     });
     if ($('crNew')) $('crNew').onclick = function () { CR_FORM = true; CR_MSG = ''; render(); };
     if ($('crCancel')) $('crCancel').onclick = function () { CR_FORM = false; render(); };
@@ -741,11 +766,11 @@
     else { if (SV_ID && /taken|no longer open/i.test(d.error || '')) SV_ID = ''; CR_MSG = d.error || 'Could not save.'; }
     CR_OPEN = true; render();
   }
-  var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:13px \'DM Sans\',sans-serif';
+  var SEL = 'background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px;font:16px \'DM Sans\',sans-serif';
   function careSection() {
     if (!CARE || CARE.error) return '';
-    var C = CARE, html = '<h2 id="careTop">Home Coach and interviews</h2>';
-    html += '<div class="sub" style="margin:6px 0 10px">Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</div>';
+    var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
+    html += '<div class="sub" style="margin:6px 0">After Starter, and after every 12 sessions: do the student interview, then the parent meeting. You have 14 days.</div><details class="sub" style="margin-bottom:10px"><summary style="cursor:pointer">Read the rules</summary>Every student has one Home Coach who looks after them. After Starter (class 4) and after every 12 sessions, the Home Coach does a student interview and a parent meeting within 14 days. <b>This counts in your Tasks on time (2 points each): both the interview and the parent meeting must be saved within 14 days.</b> Starter rule: Kian sets the Home Coach before the child\'s first Starter class, and the Home Coach teaches at least 3 of the 4 Starter classes. If Kian rosters you for fewer, you keep your points and commission. Being Home Coach for more students also wins a tie in the ranking. Catch-up interviews (marks passed before 21 Dec 2026, due 31 Jan 2027) are not scored. From 1 April 2027 the mentor commission half (RM50 Beginner, RM75 Intermediate) is paid only when the end-of-Starter report, the after-Starter interview and the parent meeting are all recorded.</details>';
     if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
@@ -768,18 +793,26 @@
       if (open === 'meeting') {
         var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
         html += '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
+          (C.briefOn ? '<button class="btn ghost" data-brief="' + esc(k) + '">Prepare for this meeting</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' : '') +
           '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
           '<div class="sub" style="margin-top:8px">Only if the parent could not be reached: choose "parent not reachable" above and give two tries on two different days.<br>If the parent said no: choose "parent declined", with the date you asked, and write what the parent said. It counts as done. Kian sees how often each trainer uses these two.</div>' +
           '<div style="display:flex;gap:8px"><label class="sub" style="flex:1">1st try<input type="date" data-f="try1" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="flex:1">2nd try<input type="date" data-f="try2" max="' + today + '" style="width:100%;' + SEL + '"></label></div>' +
           '<label class="sub" style="display:block;margin-top:8px">What you told the parent: strengths, what to improve, next step. If not reachable: how you tried each time and what happened. If declined: what the parent said.<textarea rows="3" maxlength="1500" data-f="notes" style="width:100%;' + SEL + '"></textarea></label>' +
+          '<label class="sub" style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" data-f="groupOpened" style="width:22px;height:22px"> The parent logged in and opened the private group during the meeting</label>' +
+          '<label class="sub" style="display:block;margin-top:8px">Did the parent ask something you could not answer, or something new? Write their exact words. Leave it empty if not.<textarea rows="2" maxlength="600" data-f="parentQuestion" style="width:100%;' + SEL + '"></textarea></label>' +
           '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
       }
       html += '</div>';
     };
     var regular = due.filter(function (d) { return !d.x.catchUp; }), catchUp = due.filter(function (d) { return d.x.catchUp; });
-    regular.forEach(dueRow);
+    regular.slice(0, 5).forEach(dueRow);
+    if (regular.length > 5) {
+      var restOpen = REST_OPEN || regular.slice(5).some(function (d) { return CARE_OPEN[d.s.memberId + '|' + d.x.key]; });
+      html += '<details id="restBox"' + (restOpen ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Show ' + (regular.length - 5) + ' more</b></summary>';
+      regular.slice(5).forEach(dueRow); html += '</details>';
+    }
     if (catchUp.length) {
       html += '<details id="catchBox"' + (CATCH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Catch-up interviews: ' + catchUp.length + '</b> <span class="sub">· students who passed Starter or a 12-session mark before 21 Dec 2026 and were never interviewed. One each, for their latest mark. Finish by 31 Jan 2027.</span></summary>';
       catchUp.forEach(dueRow);
@@ -809,17 +842,171 @@
     }
     return html;
   }
+  /* ---- Prepare for this meeting (27 Dec 2026) ----
+     The four parts are written beforehand from the class records and checked by the trainer. An empty part shows
+     "Not recorded": the page never guesses. What to say and the WhatsApp message follow the four boxes as they are typed. */
+  var MB = {};
+  var MB_PARTS = [['done', 'What the child has done'], ['stuck', 'Where the child gets stuck'], ['help', 'What helps the child'], ['next', 'Next step']];
+  var MB_KIND = ['lazy', 'naughty', 'slow', 'weak', 'stupid', 'impatient', 'gives up', 'giving up', 'careless', 'problem child'];
+  var MB_ASK = [
+    ['"How much is it?"', 'Only give prices you have checked on the website. "I\'ll send you the current plans today."'],
+    ['"We need to think about it."', '"Of course. May I message you on [day]?" Agree the day. Don\'t push.'],
+    ['"Is my child really learning, or just playing?"', 'Show the build or the code. "Let me show you what this does, and what your child wrote."'],
+    ['"Will this help at school?"', '"It practises logical thinking and problem solving. I can\'t promise better exam marks."'],
+    ['"My child says it\'s boring or hard."', '"Thank you for telling me. Which part?" Write it down, then say what you will change next class.'],
+    ['You don\'t know the answer', '"Good question. Let me check and reply to you today."']];
+  function mbFull(b) { return MB_PARTS.every(function (q) { return String(b.v[q[0]] || '').trim().length > 5; }); }
+  function mbDay(k) { return k ? new Date(k + 'T12:00:00+08:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function mbLow(t) { t = String(t || '').trim().replace(/[.]+$/, ''); return t; }
+  function mbSay(b) {
+    var v = function (k, h) { return String(b.v[k] || '').trim() ? esc(mbLow(b.v[k])) + '.' : '<span class="mbGap">[' + h + ']</span>'; }, n = esc(b.name), st = b.milestone === 'starter';
+    var out = [
+      ['Ask first, then listen', '"Thank you for your time. First, what does ' + n + ' tell you about class?"'],
+      [st ? 'Show what the child has done' : 'Show what is new in the last 12 sessions', '"Let me show you what ' + n + (st ? ' has done with us so far. ' : ' has done in the last 12 sessions. ') + v('done', 'what the child did') + '"<br><span class="sub">Show the real build, or a photo or video, while you talk.</span>'],
+      ['Be honest about what is hard', '"This is the part we are working on. ' + v('stuck', 'what is still hard') + ' What helps: ' + v('help', 'what helps the child') + '"'],
+      ['Give the next step', '"The next step is: ' + v('next', 'one clear next step') + ' At home, ask ' + n + ' to show you and explain how it works."']];
+    if (st && !(b.brief && b.brief.signed)) out.push(['Offer the way to continue', '"I suggest <span class="mbGap">[level]</span>, because <span class="mbGap">[reason]</span>. There are two ways to continue: the Joining plan or the Full Stage plan. I\'ll send you both today. Which would suit your family?"<br><span class="sub">Prices only from the website. If they need time, agree the day you will message them.</span>']);
+    else out.push(['Agree one goal', '"For the next 12 sessions, I would like ' + n + ' to reach this step. Is there anything else you hope to see?"<br><span class="sub">Write down the answer. Then check the sessions left and tell the PIC if they are running low.</span>']);
+    return out;
+  }
+  function mbMsg(b) {
+    var v = function (k) { return mbLow(b.v[k]) + '.'; }, l = b.links || {}, st = b.milestone === 'starter';
+    return 'Hi, thank you for your time today. Here is a short summary for ' + b.name + ':\n\n' +
+      (st ? '1. What ' + b.name + ' has done so far: ' : '1. New in the last 12 sessions: ') + v('done') + '\n\n2. What we are working on: ' + v('stuck') + '\n\n3. What helps: ' + v('help') + '\n\n4. Next step: ' + v('next') +
+      '\n\nAt home, please ask ' + b.name + ' to show you and explain how it works.' +
+      (l.update ? '\n\nParent Update (lessons, our comments and certificates). This link is only for your family, so please don\'t share it:\n' + l.update : '') +
+      (l.qr ? '\n\nPhotos, videos and certificates: open this link or scan the QR code on the student card, then log in with ' + b.name + '\'s account:\n' + l.qr : '') +
+      '\n\nThank you,\nAutobotic AI and Robotics Education';
+  }
+  function mbLive(k) {
+    var b = MB[k], full = mbFull(b), all = MB_PARTS.map(function (q) { return b.v[q[0]]; }).join(' ').toLowerCase();
+    var bad = MB_KIND.filter(function (w) { return new RegExp('\\b' + w + '\\b').test(all); });
+    var gate = full && b.ok ? '' : ' disabled', first = full ? (b.ok ? '' : '<div class="mbWarn">First open "Check the summary", and tick "I checked".</div>') : '<div class="mbWarn">First open "Check the summary", and fill in all four parts.</div>';
+    return (bad.length ? '<div class="mbWarn">Say this more kindly: "' + bad.join('", "') + '". Say what you saw, not what the child is.</div>' : '') +
+      mbFold(b, 'say', 'What to say, step by step', '', '<div class="sub">Use your own words. Do not read it out.</div><ol class="mbSay">' + mbSay(b).map(function (x) { return '<li><b>' + x[0] + '</b><br>' + x[1] + '</li>'; }).join('') + '</ol>') +
+      mbFold(b, 'ask', 'Questions this parent may ask', '', mbAsks(b) + '<details><summary>Other questions any parent may ask</summary>' + MB_ASK.map(function (q) { return '<p><b>' + q[0] + '</b><br>' + q[1] + '</p>'; }).join('') + '</details>') +
+      mbFold(b, 'show', 'Show the parent the photos and certificates', ((b.links || {}).notes || []).length ? '<span class="mbDo">Read the note first</span>' : '', mbShow(b)) +
+      mbFold(b, 'msg', 'After the meeting: WhatsApp and record', '', first + (full ? '<pre class="mbMsg">' + esc(mbMsg(b)) + '</pre>' : '') +
+        '<button class="btn" data-mbcopy="' + esc(k) + '"' + gate + '>Copy the WhatsApp message</button><button class="btn ghost" data-mbuse="' + esc(k) + '"' + gate + '>Put the four parts in my meeting record</button>');
+  }
+  /* Folded sections (27 Dec 2026): the page opens with the advice only. Open sections stay open while the trainer types. */
+  function mbFold(b, id, title, note, body) {
+    b.open = b.open || {};
+    return '<details class="mbFold" data-mbf="' + id + '"' + (b.open[id] ? ' open' : '') + '><summary><span>' + title + (note ? '<br>' + note : '') + '</span></summary>' + body + '</details>';
+  }
+  function mbAdvice(b) {
+    var a = b.brief && b.brief.advice, v = b.v || {}, row = function (t, x) { return '<li><b>' + t + '</b><br>' + (String(x || '').trim() ? esc(mbLow(x)) + '.' : '<span class="mbGap">Not recorded yet</span>') + '</li>'; };
+    if (!a) return '<ul class="mbSay mbTop">' + row('What the child has done', v.done) + row('What we are working on', v.stuck) + row('Next step', v.next) + '</ul>';
+    return '<ul class="mbSay mbTop">' + row('Strength', a.strong) + row('What we are working on', a.grow) + row('Next step in class', a.cls) + row('Next step at home', a.home) + row('When we check again', a.check) + '</ul>' +
+      '<div class="sub">You know ' + esc(b.name) + ' best. If you see something different, trust what you saw, and say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
+  }
+  function mbAsks(b) {
+    var a = (b.brief && b.brief.asks) || []; if (!a.length) return '';
+    return '<div class="sub">The answers are about ' + esc(b.name) + '. Check that each one is still true, and use your own words. If you don\'t know an answer, say: "Let me check and reply to you today."</div>' +
+      a.map(function (x) { return '<p><b>"' + esc(x.q) + '"</b><br>' + esc(x.a) + '</p>'; }).join('');
+  }
+  function mbShow(b) {
+    var l = b.links || {}, n = esc(b.name), w = (l.notes || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
+    if (!l.qr) return w + (l.update ? '<p>For now, open the Parent Update link together: it shows the lessons, our comments and the certificates.</p>' : '');
+    return w + '<ol class="mbSay"><li>Ask the parent to scan the QR code on the student card <b>with their own phone</b>.</li><li>They log in with ' + n + '\'s account. Help them if they forgot the password. Never send a password by WhatsApp.</li>' +
+      '<li>In the private group, look at one photo or video together.</li><li>Open the <b>Report &amp; Certificate</b> tab, and read one of our comments together.</li></ol>' +
+      '<p>"This is ' + n + '\'s private group. We post photos and videos from class here, and the reports and certificates are here too."</p>';
+  }
+  function briefHtml(k) {
+    var b = MB[k]; if (!b) return '';
+    if (b.loading) return '<div class="sub" style="margin-top:8px">Loading the records…</div>';
+    if (!b.okData) return '<div class="mbWarn">' + esc(b.error || 'Could not load.') + '</div>';
+    var f = b.facts, li = function (a, t) { return '<li><b>' + a + ':</b> ' + t + '</li>'; }, pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : (/s$/.test(w) ? 'es' : 's')); };
+    var h = '<div class="mbBox"><div class="mbH">' + esc(b.name) + (b.milestone === 'starter' ? ' · after Starter' : ' · last 12 sessions') + '</div>';
+    var id = b.identity || {};
+    h += '<div class="sub">Check that this is the right child: <b>' + esc(b.name) + '</b>, ' + esc(b.course || '') + (id.card ? ', student card ' + esc(id.card) : '') + (id.coach ? ', Home Coach ' + esc(id.coach) : '') + '.</div>';
+    h += (id.warn || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
+    if (!b.interview) h += '<div class="mbWarn">Do the student interview first. It is not recorded yet.</div>';
+    h += mbAdvice(b);
+    var rec = '<ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + mbDay(f.from) + ' to ' + mbDay(f.to) + '), with ' + esc(f.trainers.join(', '))) +
+      li('Lessons finished', f.finished.length ? f.finished.map(esc).join(', ') : 'none recorded') +
+      li('Quizzes', f.quizAverage == null ? 'no score recorded' : 'average ' + f.quizAverage + '%' + (f.quizHard.length ? '. Hard ones: ' + f.quizHard.map(function (q) { return esc(q.title) + ' (' + q.right + '/' + q.of + (q.fails ? ', ' + q.fails + (q.fails === 1 ? ' failed try' : ' failed tries') : '') + ')'; }).join('; ') : '')) +
+      ((f.quizStrong || []).length ? li('Did well in', f.quizStrong.map(esc).join(', ')) : '') +
+      (f.skills ? li('Trainer scores on build videos, out of 5', Object.keys(f.skills).map(function (x) { return ({ problem: 'problem solving', hardware: 'building', presentation: 'presenting' }[x] || x) + ' ' + f.skills[x]; }).join(', ')) : '') +
+      (f.videos ? li('Showcase videos', String(f.videos)) : '') + (f.certificates.length ? li('Certificates', f.certificates.map(esc).join(', ')) : '') +
+      (f.upNext.length ? li('Not finished yet in this level', f.upNext.map(esc).join(', ')) : '') + '</ul>' +
+      ((f.ownWords || []).length ? '<details open><summary>What ' + esc(b.name) + ' wrote after building</summary>' + f.ownWords.map(function (w) {
+        return '<p><b>' + mbDay(w.on) + ' · ' + esc(w.title) + '</b>' + [['built', 'Built'], ['broke', 'What went wrong'], ['fixed', 'How it was fixed'], ['next', 'Next idea']].map(function (q) { return w[q[0]] ? '<br>' + q[1] + ': "' + esc(w[q[0]]) + '"' : ''; }).join('') + '</p>'; }).join('') + '</details>' : '') +
+      (b.interview ? '<details><summary>The student\'s own words (interview)</summary>' + b.interview.map(function (q) { return '<p><b>' + esc(q.label) + '</b><br>' + esc(q.answer) + '</p>'; }).join('') + '</details>'
+        : '') +
+      '<details><summary>All class comments (' + f.comments.length + ')</summary>' + f.comments.map(function (c) { return '<p><b>' + mbDay(c.on) + ' · ' + esc(c.item) + ' · ' + esc(c.by) + '</b><br>' + (c.note ? esc(c.note) : 'No comment') + '</p>'; }).join('') + '</details>';
+    var fl = (b.brief && b.brief.flags) || [], gaps = MB_PARTS.filter(function (q) { return !String(b.v[q[0]] || '').trim(); }).length;
+    var chk = fl.map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('') +
+      (f.quietDays > 21 ? '<div class="mbWarn">The last logged class was ' + f.quietDays + ' days ago. Ask the parent how the child is before you talk about the next step.</div>' : '') +
+      (f.quizAverage == null || f.classes < 4 || f.shortComments * 2 > f.classes ? '<div class="mbWarn">There are few good records for this child, so the summary may miss something. Trust what you saw in class, and say "so far" when you talk about strengths.</div>' : '') +
+      '<div class="sub">' + (b.brief ? 'Written by Claude from the class records' + (b.brief.upTo ? ' up to ' + esc(b.brief.upTo) : '') + '. Change anything that is not right.' : 'Not written yet. Fill in the four parts from the class comments.') + '</div>';
+    chk += MB_PARTS.map(function (q) { var e = !String(b.v[q[0]] || '').trim();
+      return '<label class="mbL">' + q[1] + (e ? ' <span class="mbGap">Not recorded. Ask the child or the last trainer, then write it.</span>' : '') + '<textarea rows="3" maxlength="500" data-mbp="' + q[0] + '" data-mbk="' + esc(k) + '" style="width:100%;' + SEL + ';font-size:16px">' + esc(b.v[q[0]] || '') + '</textarea></label>'; }).join('');
+    chk += '<label class="mbL" style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-mbok="' + esc(k) + '"' + (b.ok ? ' checked' : '') + ' style="width:22px;height:22px"> I checked the four parts. They are true for ' + esc(b.name) + '.</label>';
+    h += mbFold(b, 'check', 'Check the summary', '<span data-mbst="' + esc(k) + '">' + mbState(b, fl.length, gaps) + '</span>', chk);
+    h += mbFold(b, 'rec', 'Class records: lessons, quizzes and comments', '', rec);
+    return h + '<div data-mblive="' + esc(k) + '">' + mbLive(k) + '</div></div>';
+  }
+  function mbState(b, flags, gaps) {
+    if (b.ok) return '<span class="mbOk">Checked</span>';
+    var t = []; if (gaps) t.push(gaps + (gaps === 1 ? ' part' : ' parts') + ' to fill in'); if (flags) t.push(flags + (flags === 1 ? ' note' : ' notes') + ' to read');
+    return '<span class="mbDo">Not checked yet' + (t.length ? ': ' + t.join(', ') : '') + '</span>';
+  }
+  function mbDraw(k) { var e = document.querySelector('[data-mb="' + k + '"]'); if (e) { e.innerHTML = briefHtml(k); mbWire(e); } }
+  function mbCopy(txt, btn) {
+    var label = btn.textContent, ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove();   // execCommand first: see copyOut
+    btn.textContent = ok ? '✓ Copied. Paste it in WhatsApp' : 'Could not copy. Select the text above'; setTimeout(function () { btn.textContent = label; }, 3000);
+  }
+  function mbWire(root) {
+    var each = function (q, fn) { Array.prototype.forEach.call(root.querySelectorAll(q), fn); };
+    var live = function (k) { var e = document.querySelector('[data-mblive="' + k + '"]'); if (e) { e.innerHTML = mbLive(k); mbWire(e); }
+      var b = MB[k], st = document.querySelector('[data-mbst="' + k + '"]'); if (st) st.innerHTML = mbState(b, ((b.brief && b.brief.flags) || []).length, MB_PARTS.filter(function (q) { return !String(b.v[q[0]] || '').trim(); }).length); };
+    each('[data-mbf]', function (d) { d.ontoggle = function () { var bx = d.closest('[data-mb]'), b = bx && MB[bx.getAttribute('data-mb')]; if (b) { b.open = b.open || {}; b.open[d.getAttribute('data-mbf')] = d.open; } }; });
+    each('[data-mbp]', function (t) { t.oninput = function () { var k = t.getAttribute('data-mbk'), b = MB[k]; b.v[t.getAttribute('data-mbp')] = t.value; if (b.ok) { b.ok = false; var c = document.querySelector('[data-mbok="' + k + '"]'); if (c) c.checked = false; } live(k); }; });
+    each('[data-mbok]', function (c) { c.onchange = function () { MB[c.getAttribute('data-mbok')].ok = c.checked; live(c.getAttribute('data-mbok')); }; });
+    each('[data-mbcopy]', function (b) { b.onclick = function () { mbCopy(mbMsg(MB[b.getAttribute('data-mbcopy')]), b); }; });
+    each('[data-mbuse]', function (b) { b.onclick = function () { var k = b.getAttribute('data-mbuse'), m = MB[k], t = document.querySelector('.careForm[data-k="' + k + '"] [data-f="notes"]');
+      if (t) { t.value = MB_PARTS.map(function (q) { return q[1].replace('the child', m.name).replace('The child', m.name) + ': ' + m.v[q[0]].trim(); }).join('\n').slice(0, 1500); keepDraft(t.closest('.careForm')); t.scrollIntoView({ block: 'center' }); b.textContent = '✓ Added below. Now save the parent meeting'; } }; });
+  }
+  function briefData(d) {
+    var b = MB[d.key]; if (!b || !b.loading) return;   // closed again, or an old answer
+    if (d.ok && d.memberId + '|' + d.milestone !== d.key) d = { key: d.key, ok: false, error: 'The records did not match this child, so nothing is shown. Please try again.' };
+    var v = {}; MB_PARTS.forEach(function (q) { v[q[0]] = (d.brief && d.brief[q[0]]) || ''; });
+    MB[d.key] = Object.assign({}, d, { okData: d.ok, ok: false, loading: false, v: v });
+    mbDraw(d.key);
+  }
+
+  /* What a trainer types in the interview or meeting form is kept while the page is open: a failed save or a refresh must not empty it. */
+  var DRAFT = {};
+  function dFields(f) { return [].slice.call(f.querySelectorAll('[data-f], [data-q]')).map(function (t) { return [t, t.getAttribute('data-f') || 'q:' + t.getAttribute('data-q')]; }); }
+  function dId(f) { return f.getAttribute('data-k') + '|' + f.getAttribute('data-part'); }
+  function keepDraft(f) { if (!f || !f.getAttribute('data-k')) return; var d = DRAFT[dId(f)] = {}; dFields(f).forEach(function (x) { d[x[1]] = x[0].type === 'checkbox' ? x[0].checked : x[0].value; }); }
+  ['input', 'change'].forEach(function (ev) { $('out').addEventListener(ev, function (e) { keepDraft(e.target.closest('.careForm')); }); });
+  function putDrafts() {
+    [].forEach.call(document.querySelectorAll('.careForm[data-k]'), function (f) {
+      var d = DRAFT[dId(f)]; if (d) dFields(f).forEach(function (x) { if (x[1] in d) { if (x[0].type === 'checkbox') x[0].checked = d[x[1]]; else x[0].value = d[x[1]]; } });
+      if (CARE_ERR) { var m = document.createElement('div'); m.className = 'mbWarn careErr'; m.setAttribute('role', 'alert'); m.textContent = CARE_ERR + ' What you typed is still here.'; f.insertBefore(m, f.querySelector('[data-save]')); }
+    });
+  }
+  var CARE_ERR = '';
   function wireCare() {
+    putDrafts();
+    Array.prototype.forEach.call(document.querySelectorAll('[data-brief]'), function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-brief'), q = k.split('|'); if (MB[k] && MB[k].okData) { delete MB[k]; mbDraw(k); return; }
+        MB[k] = { loading: true }; mbDraw(k); try { parent.postMessage({ source: 'care-brief', payload: { memberId: q[0], milestone: q[1] } }, '*'); } catch (e) {} };
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-mb]'), mbWire);
     Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
-      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; render(); };
+      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
       b.onclick = function () {
         var f = b.parentNode, k = f.getAttribute('data-k').split('|'), part = f.getAttribute('data-part');
         var payload = { memberId: k[0], milestone: k[1], part: part };
         if (part === 'interview') { payload.answers = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-q]'), function (t) { payload.answers[t.getAttribute('data-q')] = t.value; }); }
-        else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.value; });
-        b.disabled = true; b.textContent = 'Saving…';
+        else Array.prototype.forEach.call(f.querySelectorAll('[data-f]'), function (t) { payload[t.getAttribute('data-f')] = t.type === 'checkbox' ? t.checked : t.value; });
+        CARE_ERR = ''; b.disabled = true; b.textContent = 'Saving…';
         try { parent.postMessage({ source: 'care-save', payload: payload }, '*'); } catch (e) {}
       };
     });
@@ -829,12 +1016,15 @@
     var a = $('careAccept'); if (a) a.onclick = function () { a.disabled = true; a.textContent = 'Saving…'; try { parent.postMessage({ source: 'care-accept' }, '*'); } catch (e) {} };
   }
   function careSaved(d) {
+    CARE_ERR = '';
     if (d.ok) {
+      if (d.set == null) Object.keys(CARE_OPEN).forEach(function (k) { delete DRAFT[k + '|' + CARE_OPEN[k]]; });
       CARE_OPEN = {};
       CARE_MSG = d.set != null
         ? 'Home Coach set for ' + d.set + ' students.' + (d.skipped ? ' ' + d.skipped + ' left for you to place by hand, because their suggested trainer is at the cap.' : '') + (d.mentors ? ' ' + d.mentors + ' Starter records now name the Home Coach as mentor.' : '') + ' Refreshing…'
         : (d.warning ? d.warning + ' ' : '') + (d.mentors ? 'Starter record updated with this mentor. ' : '') + 'Saved. Refreshing…';
     }
+    else if (Object.keys(CARE_OPEN).length) { CARE_ERR = d.error || 'Could not save.'; CARE_MSG = ''; }
     else CARE_MSG = d.error || 'Could not save.';
     render();
   }
@@ -1298,7 +1488,7 @@
         var box = Array.prototype.filter.call(document.querySelectorAll('[data-trainer]'), function (x) { return x.getAttribute('data-trainer') === b.getAttribute('data-n'); })[0];
         var t = box && box.querySelector('details.' + b.getAttribute('data-to')); if (!t) return;
         for (var n = t; n; n = n.parentElement) if (n.tagName === 'DETAILS') n.open = true;
-        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        tabOf(t).scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });
   }
@@ -1468,7 +1658,38 @@
       '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
-  var ME_OPEN = false;
+  var REST_OPEN = false, ME_OPEN = false, TAB = ''; try { TAB = localStorage.getItem('tpTab') || ''; } catch (e) {}
+  /* Page tabs. The number is what is still waiting, so work in a closed tab is not forgotten. */
+  function pageTabs(hasMine, isMgr) {
+    var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
+    var L = [['score', 'My score', 0], ['meet', 'Meetings', due], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr); });
+    if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
+    document.body.setAttribute('data-tab', TAB);
+    var e = $('pageTabs'); e.hidden = false;
+    e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '">' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
+    [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); try { localStorage.setItem('tpTab', TAB); } catch (x) {} window.scrollTo(0, 0); }; });
+    // arrow keys move between tabs
+    e.onkeydown = function (k) { var d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var c = [].slice.call(e.children), n = c[(c.indexOf(document.activeElement) + d + c.length) % c.length]; n.click(); n.focus(); };
+  }
+  /** My score opens with the next meeting, so it is not missed in a closed tab. */
+  function nextMeeting() {
+    var L = []; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') L.push({ s: s, x: x }); }); });
+    if (!L.length) return '';
+    L.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
+    var d = L[0], what = d.x.interviewDone ? 'parent meeting' : 'interview, then parent meeting';
+    return '<button type="button" class="nextMeet" id="nextMeet" data-k="' + esc(d.s.memberId + '|' + d.x.key) + '"><b>' + (d.x.status === 'overdue' ? 'Overdue: ' : 'Next: ') + esc(d.s.name) + '</b><span>' + what + ' · by ' + esc(niceDay(d.x.dueBy)) + (L.length > 1 ? ' · ' + (L.length - 1) + ' more' : '') + '</span></button>';
+  }
+  function wireNext() {
+    var b = $('nextMeet'); if (!b) return;
+    b.onclick = function () { var k = b.getAttribute('data-k'), s = (CARE.students || []).filter(function (x) { return x.memberId === k.split('|')[0]; })[0], x = s && s.due.filter(function (i) { return i.key === k.split('|')[1]; })[0]; if (!x) return;
+      CARE_OPEN = {}; CARE_OPEN[k] = x.interviewDone ? 'meeting' : 'interview'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; render(); var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) tabOf(f).scrollIntoView({ block: 'center' }); };
+  }
+  function showTab(t) {
+    TAB = t; document.body.setAttribute('data-tab', t);
+    [].forEach.call($('pageTabs').children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === t); });
+  }
+  /** Before jumping to something: open the tab it is in. */
+  function tabOf(el) { var p = el && el.closest('[data-pane]'); if (p && p.getAttribute('data-pane') !== TAB) showTab(p.getAttribute('data-pane')); return el; }
   function render() {
     if (!DATA) return;
     if (DATA.error) { $('out').innerHTML = '<div class="card err">Could not load scores: ' + esc(DATA.error) + '</div>'; return; }
@@ -1483,20 +1704,25 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + mindsetAllBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
-      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
+    var html = '<div data-pane="team">' + (!canObs ? '' : CENTRE !== 'all' ? centreBox() : '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+      '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox());
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
     ((DATA.courses.all.last4 || {}).rows || []).forEach(norm);
     var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
-    $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
+    $('mine').innerHTML = my ? nextMeeting() + pointsBox(my, true) + olderBox() : '';
     PERIOD = keepP; COURSE = keepC;
     html += '<div class="sub" style="margin:10px 0">' + (CENTRE === 'all' ? '' : '<b>' + esc(CENTRE) + '.</b> ') + (PERIOD === 'last4' ? 'Last 4 weeks. Highest score first.' : esc(p.label) + '. The rank is on Last 4 weeks.') + (CENTRE !== 'all' ? '' : canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += CENTRE !== 'all' ? centreRows() : (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
-    html += chSection() + (canObs ? '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button>' : '') +
-      (canObs ? '<button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' : '') + '<button class="btn ghost" id="reloadBtn">Refresh scores</button>' + crSection() + careSection() + (canObs ? '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details>' : '');
+    html += '<button class="btn ghost" id="reloadBtn">Refresh scores</button></div>' +
+      '<div data-pane="meet">' + (careSection() || '<div class="card sub">Loading the meetings…</div>') + '</div>' +
+      '<div data-pane="help">' + chSection() + crSection() + '</div>' +
+      (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
+        '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
+    pageTabs(!!my, !!canObs);
+    wireNext();
     if ($('myCard')) $('myCard').ontoggle = function () { ME_OPEN = this.open; };
     wireObsForm();
     wireLeave();
@@ -1508,6 +1734,7 @@
     wireSp();
     msGuide();
     wireOld();
+    if ($('restBox')) $('restBox').ontoggle = function () { REST_OPEN = this.open; };
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
@@ -1542,7 +1769,7 @@
       : 'This child is not in your list. Only the child\'s Home Coach records the interview and parent meeting. Ask Kian or the head facilitator who the Home Coach is.';
     render();
     var f = document.querySelector('.careForm[data-k="' + id + '|starter"]') || $('careTop');
-    if (f) f.scrollIntoView({ block: 'center' });
+    if (f) tabOf(f).scrollIntoView({ block: 'center' });
   }
   function receive(d) {
     if (d && d.source === 'comment-rewritten') return rewritten(d);
@@ -1551,6 +1778,7 @@
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
     if (d && d.source === 'care-open') return careGo(d.memberId);
+    if (d && d.source === 'care-brief-data') return briefData(d);
     if (d && d.source === 'care-saved') return careSaved(d);
     if (d && d.source === 'content-reports') { CR = d; if (CR_MSG && /Refreshing/.test(CR_MSG)) CR_MSG = 'Saved.'; if (DATA) render(); return; }
     if (d && d.source === 'cr-saved') return crSaved(d);
