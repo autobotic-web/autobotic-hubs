@@ -925,7 +925,8 @@
     if (r.rating === 'No sessions logged') a.push({ red: 1, text: 'Log every session you teach, with a comment' });
     if (w.stopped) a.push({ text: 'Tell Kian about ' + w.stopped + ' stopped student' + (w.stopped > 1 ? 's' : '') + ' (no class 45+ days)' });
     if (cr && cr.overdue) a.push({ text: 'Do ' + cr.overdue + ' overdue interview' + (cr.overdue > 1 ? 's' : '') + ' or parent meeting' + (cr.overdue > 1 ? 's' : '') });
-    if (c && (c.okay + c.bad)) a.push({ text: 'Rewrite ' + (c.okay + c.bad) + ' lesson comment' + ((c.okay + c.bad) > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)' });
+    var wo = (r.comments || {}).weakOpen || 0;
+    if (wo) a.push({ text: 'Improve ' + wo + ' comment' + (wo > 1 ? 's' : '') + ' (Did, Stuck, Next, Help)' });
     if (w.quiet) a.push({ text: 'Tell Kian about ' + w.quiet + ' quiet student' + (w.quiet > 1 ? 's' : '') + ' (no class 15+ days)' });
     var X = readyOf(r);
     if (X && X.next) { var L = X.next.L, left = L.total - L.done;
@@ -982,7 +983,7 @@
     if (!r || r.unassigned || r.pct !== undefined) return r;
     r.pct = r.tooFew || !r.fullPoints ? null : Math.max(0, Math.min(100, Math.round(100 * r.points / r.fullPoints)));
     r.band = r.pct == null ? '' : r.pct >= 90 ? 'Excellent' : r.pct >= 80 ? 'On track' : 'Growing';
-    r.toNext = r.pct == null || r.pct >= 90 ? 0 : Math.max(1, Math.ceil((r.pct >= 80 ? 90 : 80) * r.fullPoints / 100 - 1e-9) - r.points);
+    r.toNext = r.pct == null || r.pct >= 90 ? 0 : Math.max(1, Math.ceil(((r.pct >= 80 ? 90 : 80) - .5) * r.fullPoints / 100 - 1e-9) - r.points);
     return r;
   }
   function pctTxt(r) { return r.pct == null ? '–' : r.pct + '<small>%</small>'; }
@@ -1054,7 +1055,7 @@
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
     if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + traceList(r);
-    if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Everything still open (' + more.length + ')</summary>' + more.map(function (m) {
+    if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">What is still open</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
       (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss" style="margin-top:8px">See each one by name</button>' : '') + '</details>';
     return html + (mine ? '</details>' : '') + '</div>';
@@ -1108,7 +1109,7 @@
       if (Math.abs(d) < Math.pow(10, -digits) / 2) return '<br>= ' + was;
       return '<br>' + (d > 0 ? '↑' : '↓') + ' from ' + before.toFixed(digits);
     };
-    var TAG = { 'Score': 'Makes your rank', 'Students / class': 'Not in points', 'Comments': 'In points', 'Improvements': 'Bonus' };
+    var TAG = { 'Score': 'Makes your rank', 'Students / class': 'Not in points', 'Good comments': 'In your score', 'Improvements': 'Bonus' };
     var tile = function (cls, label, value, sub, help) {
       return '<div class="tile ' + cls + '"><div class="l"><span>' + label + '</span><span class="q" role="button" tabindex="0" aria-label="What is this?" onclick="this.closest(\'.tile\').classList.toggle(\'showh\')">?</span></div>' +
         (TAG[label] ? '<div class="tag">' + TAG[label] + '</div>' : '') +
@@ -1133,9 +1134,10 @@
     var help3 = 'Your lesson comments, graded on class evenings on Did, Stuck, Next, Help (Handbook 5.1). Good = ' + goodAt + '/8 or more. Target: all comments good.';
     var b8 = per && per.by8 && per.by8[nm], b8t = b8 ? b8.onTime + ' of ' + b8.count + ' in by 8pm' : '';
     help3 += ' In by 8pm = class logged with a comment by 8:00pm on the class day, counted from 26 Dec 2026.';
-    var t3 = !c ? tile('t-na', 'Comments', '–', 'Not graded yet' + (b8t ? ' · ' + b8t : ''), help3)
-      : tile((c.pctGood >= 80 ? 't-ok' : 't-low'), 'Comments', Math.round(c.pctGood * c.count / 100) + ' <small>of ' + c.count + ' good</small>',
-          (c.pctGood >= 80 ? '✓ ' : '') + 'avg ' + c.avg + '/8' + (prevC && c.pctGood > prevC.pctGood ? '<br>↑ better than before' : '') + (b8t ? '<br>' + b8t : ''), help3);
+    var CM = r.comments || {};
+    var t3 = !CM.graded ? tile('t-na', 'Good comments', '–', 'Not graded yet' + (b8t ? ' · ' + b8t : ''), help3)
+      : tile((CM.gradedGood * 2 >= CM.graded ? 't-ok' : 't-low'), 'Good comments', CM.gradedGood + ' <small>of ' + CM.graded + '</small>',
+          (CM.weakOpen ? CM.weakOpen + ' can still be improved' : 'All final') + (b8t ? '<br>' + b8t : ''), help3);
     // tile 5: content fixes this month (Kian, 21 Dec 2026; not scored, not in rank)
     var t5 = '';
     if (CR && !CR.error) {
@@ -1183,7 +1185,7 @@
     var body = '<div class="sub" style="margin-top:10px"></div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
     return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) +
       '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></summary>' +
-      '<div class="card">' + '<div class="meta sub">' + r.sessions + ' sessions logged · ' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
+      '<div class="card">' + '<div class="meta sub">' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
 
   function history(h) {
