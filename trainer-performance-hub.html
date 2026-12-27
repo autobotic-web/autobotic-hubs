@@ -183,7 +183,7 @@
     <ul>
       <li><b>Class logged with a comment:</b> 1 point for each student.</li>
       <li><b>Good comment</b> (6/8 or more): 1 more point, so 2 in total.</li>
-      <li><b>Student not stuck:</b> 2 points for each student you teach. Only the sessions you taught count, so taking over a student who was already stuck costs you nothing.</li>
+      <li><b>Student not stuck:</b> 2 points for each student you teach. A student is stuck after 3 classes with you on the same lesson, 6 on the same BDIY or IMCC build, or 10 on the same project. <b>A student who needs more time is fine:</b> write a short stuck plan (what you will try next) and tell the parent within 7 days, and you keep the 2 points. Never rush a student to the next lesson. Only the classes you taught count, so taking over a student who was already stuck costs you nothing.</li>
       <li><b>Build video reviewed in 7 days:</b> 1 point. <b>Starter report in 48 hours:</b> 2 points. <b>Home Coach interview and parent meeting:</b> 2 points.</li>
       <li><b>Accepted improvement:</b> 2 points, at most 4 a month. Typo fixes do not count here.</li>
     </ul>
@@ -229,7 +229,7 @@
     <div class="ptH">Counted in your score</div>
     <div class="ptRow"><span>📝 Log every student, in every class</span><b>same day</b></div>
     <div class="ptRow"><span>⭐ Write a good comment: Did, Stuck, Next, Help</span><b>by 8pm</b></div>
-    <div class="ptRow"><span>🚀 No student stuck on the same lesson or build</span><b>3 or 6 classes</b></div>
+    <div class="ptRow"><span>🚀 Student stuck on one lesson or build? Write a stuck plan and tell the parent</span><b>in 7 days</b></div>
     <div class="ptRow"><span>🎥 Review each build video</span><b>in 7 days</b></div>
     <div class="ptRow"><span>📄 Starter report after class 4</span><b>in 48 hours</b></div>
     <div class="ptRow"><span>🤝 Home Coach interview and parent talk</span><b>in 14 days</b></div>
@@ -276,7 +276,7 @@
     sessionNote: 'Log every session with a lesson comment, by 8pm the same day. A good comment (6/8 or more on Did, Stuck, Next, Help) earns 1 more point. Below 6? Tap Improve my comments, by the end of Wednesday after the class.',
     lessonComment: 'Write the teacher comment on each finished lesson by Wednesday.',
     quizDone: 'Get the student to finish the lesson and quiz at the start of their next class.',
-    notStuck: 'Stuck = 3 sessions on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Change approach, and tell the parent within 7 days.',
+    notStuck: 'Stuck = 3 classes with you on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. Never rush the student on.',
     videoReviewed: 'Review and score build videos within 7 days.',
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
     coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in Home Coach and interviews on this page. Both are needed for the points. From 1 April 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
@@ -470,7 +470,7 @@
   function centreBox() {
     var C = centreList().filter(function (c) { return c.items && (CENTRE === 'all' || c.centre === CENTRE); }); if (!C.length) return '';
     var cell = function (x) { return '<td' + (x && x.total && x.done / x.total < .8 ? ' style="color:var(--good)"' : '') + '>' + (x && x.total ? Math.round(100 * x.done / x.total) + '%<br><small>' + x.done + ' of ' + x.total + '</small>' : '–') + '</td>'; };
-    return '<div class="card" id="centreBox" style="margin-top:12px"><b>Average by centre</b><div class="sub">Only Kian and the head facilitator see this.</div><div style="overflow-x:auto"><table class="ct"><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c.centre).replace('@', '<wbr>@') + '</th>'; }).join('') + '</tr>' +
+    return '<div class="card" id="centreBox" style="margin-top:12px"><b>Average by centre</b><div class="sub">Only Kian and Max see this.</div><div style="overflow-x:auto"><table class="ct"><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c.centre).replace('@', '<wbr>@') + '</th>'; }).join('') + '</tr>' +
       '<tr class="tot"><td>Score</td>' + C.map(function (c) { return '<td>' + (c.pct == null ? '–' : c.pct + '%') + '</td>'; }).join('') + '</tr>' +
       CROWS.map(function (r) { return '<tr><td>' + r[1] + '</td>' + C.map(function (c) { return cell(c.items[r[0]]); }).join('') + '</tr>'; }).join('') +
       '<tr><td>Trainers</td>' + C.map(function (c) { return '<td>' + c.trainers + '</td>'; }).join('') + '</tr><tr><td>Classes</td>' + C.map(function (c) { return '<td>' + c.classes + '</td>'; }).join('') + '</tr></table></div>' +
@@ -972,7 +972,7 @@
     missingLog: { t: 'Log every student who came', why: 'Without a log, your work is not credited to you.', how: ['At the end of class, compare your students with the Wix check-in list.', 'Someone missing? Ask Kian or the head facilitator to log it for that date.'], ex: '' },
     lessonComment: { t: 'Comment when a student finishes a lesson', why: 'Finishing a lesson is a proud moment. Say so.', how: ['Open the finished lesson in the teacher console.', 'Write one thing the child can do now that they could not do before.'], ex: 'You can now explain why the servo needs its own power. Well done.' },
     quizDone: { t: 'Help the student finish the lesson and quiz', why: 'The quiz shows whether they really understood.', how: ['Start their next class with this lesson.', 'Ask them to explain it to you first, then do the quiz.'], ex: '"Tell me how the sensor knows the wall is near." Then start the quiz.' },
-    notStuck: { t: 'Try a new way with a stuck student', why: 'A child who moves forward stays happy and keeps coming.', how: ['Cut the task into one small win for today.', 'Ask them to show you where it stops working.', 'Pair them with a friend who has finished it.'], ex: '"Let us make only the left wheel work first."' },
+    notStuck: { t: 'Write a stuck plan for your stuck student', why: 'Some children need more time. That is fine. What matters is that you try a new way, and the parent knows.', how: ['Tap "Write stuck plan" on your card.', 'Write what you will try differently next class. Cut the task into one small win.', 'Tell the parent what is hard and what you will try.', 'Do not move the child on before they understand.'], ex: '"Next class we make only the left wheel work first. I told Mum on WhatsApp."' },
     videoReviewed: { t: 'Review build videos within 7 days', why: 'Children wait for your reply to their video.', how: ['Check for new videos at the end of each class day.', 'Say one thing you liked and one thing to try.'], ex: 'I like how you showed the wiring. Next time, tell us why it works.' },
     starterReport: { t: 'Send the Starter report within 48 hours', why: 'This is when parents decide whether to continue.', how: ['Write it on the day of class 4.', 'Use your own comments from the four classes.'], ex: '' },
     coachFollowUp: { t: 'Talk to your Home Coach students and their parents', why: 'Families who feel looked after stay longer.', how: ['Ask the child: what did you learn, what do you like, what do you want to improve?', 'Talk to the parent at pickup for 5 minutes.', 'Record both below, in Home Coach and interviews.'], ex: '' },
@@ -1032,7 +1032,7 @@
   // Who to sit down with this week, and how to run the talk. Kian and the head facilitator only.
   function talkBox() {
     var T = DATA.talk; if (!T) return '';
-    return '<div class="card" id="talkBox" style="margin-top:12px"><b>Trainers to talk to this week</b><div class="sub">Only Kian and the head facilitator see this.</div>' +
+    return '<div class="card" id="talkBox" style="margin-top:12px"><b>Trainers to talk to this week</b><div class="sub">Only Kian and Max see this.</div>' +
       (T.length ? T.map(function (t) { return '<div class="ptRow"><span><b>' + esc(t.name) + '</b><br><span class="sub">' + t.why.map(esc).join('. ') + '.</span></span><b>' + t.pct + '%</b></div>'; }).join('') : '<div class="sub" style="margin-top:6px">✓ Nobody this week. Everyone is On track or better, and nobody fell 10 points in a week.</div>') +
       '<details class="more"><summary>How to run the 15-minute coaching talk</summary><ol style="margin:6px 0 0;padding-left:20px"><li>Start with one thing they do well. Use their card.</li><li>Look at one number together. Ask: "What do you think is behind this?" Listen first.</li><li>Agree on ONE skill to work on, not three. Use "Do this next" on their card.</li><li>Show one good example, such as a good comment from another class.</li><li>Agree what they will do in the next class, and the date you will look again.</li></ol><div class="sub" style="margin-top:6px">Talk in private, face to face. It is coaching, not a warning.</div></details></div>';
   }
@@ -1060,7 +1060,7 @@
     var html = '<div class="' + (mine ? 'card me' : 'todo') + '"' + (mine ? '' : ' style="margin-top:12px"') + '>' +
       (mine ? '<div style="font-weight:700;font-size:18px">Hi ' + id + ', here is your score</div>' + (Date.now() < Date.parse('2027-02-01T00:00:00+08:00') ? '<div class="sub" style="margin-top:4px">🌱 January is for learning. Results count from 1 February.</div>' : '') +
         '<div class="hero"><div><div class="k">Your score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r, true) + '</div>' + growthLine(r, true) +
-        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') : '') + (mine ? '' : vs) +
+        (r.partTime ? '<div class="sub" style="margin-top:6px">Part-time, so not ranked.</div>' : '') + stuckBox(r, true) : '') + (mine ? '' : vs) +
       (mine ? '' : wellHtml) +
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'Do this next') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<details class="more"><summary>Show me how</summary><div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
@@ -1085,13 +1085,61 @@
     if (C.weakFinal) more.push([C.weakFinal, 'comment' + S(C.weakFinal) + ' already final', 'Nothing to do. Use the example above for your next class.']);
     if (noLog) more.push([noLog, 'student' + S(noLog) + ' to log', logs.slice(0, 5).map(function (x) { return x.student + ' (' + x.day + ')'; }).join(', ') + '. Only a reminder until 31 January 2027.']);
     list.forEach(function (x) { more.push([x.n, OPEN[x.k] + (x.n === 1 ? '' : x.k === 'sessionNote' ? 'es' : x.k === 'quizDone' ? 'zes' : 's') + ' still open', COACH[x.k].t + '.']); });
-    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + growthBox(r, false) + traceList(r);
+    if (!mine) html += '<div class="hero" style="margin-top:12px"><div><div class="k">Score</div><div class="n">' + pctTxt(r) + '</div></div>' + (r.rank && PERIOD === 'last4' ? '<div class="r">Rank<b>' + r.rank + '</b></div>' : '') + aim(r) + '</div>' + stuckBox(r, false) + growthBox(r, false) + traceList(r);
     if (more.length) html += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">What is still open</summary>' + more.map(function (m) {
       return '<div style="display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line)"><b class="mono" style="color:var(--teal);min-width:28px">' + m[0] + '</b><span><b>' + esc(m[1]) + '</b><br><span class="sub">' + esc(m[2]) + '</span></span></div>'; }).join('') +
       (r.missedCount ? '<button class="tab ptGo" data-n="' + id + '" data-to="miss" style="margin-top:8px">See each one by name</button>' : '') + '</details>';
     return html + (mine ? '</details>' : '') + '</div>';
   }
   var MINE_MORE = false, SHOW_AWARDS = false;
+  /* Stuck plan (Kian, 27 Dec 2026). A student at the limit keeps the trainer's 2 points when the
+     trainer writes what they will try next and tells the parent, within 7 days. */
+  var SP_KEY = '', SP_TEXT = '', SP_HOW = '', SP_ON = '', SP_MSG = '', MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function niceDay(d) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); return m ? (+m[3]) + ' ' + MON3[+m[2] - 1] : ''; }
+  function todayMy() { return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10); }
+  function spKey(x) { return x.memberId + '|' + x.itemId; }
+  function stuckBox(r, mine) {
+    var L = (r.stuckList || []).filter(function (x) { return x.state !== 'shared'; }); if (!L.length) return '';
+    return L.map(function (x) {
+      var k = spKey(x), who = '<b>' + esc(x.student) + '</b>: ' + x.own + ' classes with ' + (mine ? 'you' : esc(r.name)) + ' on ' + esc(x.item) + '.';
+      if (x.state === 'plan') return '<div class="sub stuckRow" style="margin-top:8px">✓ ' + who + ' Stuck plan written' + (x.planDay ? ' on ' + niceDay(x.planDay) : '') + ', so the 2 points stay.<br><i>' + esc(x.tryNext) + '</i> Parent told: ' + esc(x.toldHow) + (x.toldOn ? ', ' + niceDay(x.toldOn) : '') + '.</div>';
+      var open = x.state === 'due' || x.canStill, head = x.state === 'due' ? 'Write a stuck plan by ' + niceDay(x.dueBy) + ' to keep your 2 points.' : x.canStill ? 'The stuck plan was due on ' + niceDay(x.dueBy) + '. January is for learning: write it now and the 2 points come back.' : 'No stuck plan by ' + niceDay(x.dueBy) + ', so 0 of 2 points for this student. A new plan is due after ' + x.limit + ' more classes on it.';
+      if (!mine) return '<div class="sub stuckRow" style="margin-top:8px">' + (x.state === 'due' ? '○ ' : '✗ ') + who + ' ' + (x.state === 'due' ? 'Stuck plan due by ' + niceDay(x.dueBy) + '.' : 'No stuck plan by ' + niceDay(x.dueBy) + '.') + '</div>';
+      var form = SP_KEY !== k ? (open ? '<button class="tab on spGo" data-k="' + esc(k) + '" style="margin-top:10px;width:100%">Write stuck plan</button>' : '') :
+        '<label class="sub" style="display:block;margin-top:10px">What will you try differently next class?</label><textarea id="spText" maxlength="600" rows="3" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SP_TEXT) + '</textarea>' +
+        '<label class="sub" style="display:block;margin-top:8px">How did you tell the parent?</label><select id="spHow" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"><option value="">Choose…</option>' + ['WhatsApp', 'Phone call', 'Face to face'].map(function (h) { return '<option' + (SP_HOW === h ? ' selected' : '') + '>' + h + '</option>'; }).join('') + '</select>' +
+        '<label class="sub" style="display:block;margin-top:8px">Which day did you tell the parent?</label><input type="date" id="spOn" max="' + todayMy() + '" value="' + esc(SP_ON || todayMy()) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '">' +
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="spSave" data-k="' + esc(k) + '" data-m="' + esc(x.memberId) + '" data-i="' + esc(x.itemId) + '" data-s="' + esc(x.student) + '" data-l="' + esc(x.item) + '">Save plan</button><button class="tab" id="spCancel">Cancel</button></div>' +
+        '<div class="sub" id="spMsg" style="margin-top:6px">Tell the parent first, then save. ' + esc(SP_MSG) + '</div>';
+      return '<div class="focus stuckRow" style="border-color:var(--warn,#F5B83D)"><div class="sub" style="color:var(--warn,#F5B83D)">🧩 A student needs a stuck plan</div><div style="margin:2px 0 4px">' + who + '</div><div style="font-weight:700">' + head + '</div>' +
+        '<div class="sub" style="margin-top:4px">Needing more time is fine. Do not rush the student to the next lesson.</div>' + form + '</div>';
+    }).join('');
+  }
+  function wireSp() {
+    Array.prototype.forEach.call(document.querySelectorAll('.spGo'), function (b) { b.onclick = function () { SP_KEY = b.getAttribute('data-k'); SP_TEXT = ''; SP_HOW = ''; SP_ON = ''; SP_MSG = ''; render(); }; });
+    var t = $('spText'); if (!t) return;
+    t.oninput = function () { SP_TEXT = t.value; }; $('spHow').onchange = function () { SP_HOW = this.value; }; $('spOn').onchange = function () { SP_ON = this.value; };
+    $('spCancel').onclick = function () { SP_KEY = ''; render(); };
+    $('spSave').onclick = function () {
+      var m = $('spMsg');
+      if (t.value.trim().length < 20) { m.textContent = 'Write what you will try differently, in one or two sentences.'; return; }
+      if (!$('spHow').value) { m.textContent = 'Choose how you told the parent.'; return; }
+      if (!$('spOn').value) { m.textContent = 'Choose the day you told the parent.'; return; }
+      this.disabled = true; this.textContent = 'Saving…';
+      try { parent.postMessage({ source: 'stuck-plan-save', payload: { memberId: this.getAttribute('data-m'), itemId: this.getAttribute('data-i'), memberName: this.getAttribute('data-s'), itemLabel: this.getAttribute('data-l'), tryNext: t.value, toldHow: $('spHow').value, toldOn: $('spOn').value } }, '*'); } catch (e) { m.textContent = 'Could not send. Refresh the page.'; this.disabled = false; }
+    };
+  }
+  function spSaved(d) { if (d.ok) { SP_KEY = ''; SP_TEXT = ''; SP_MSG = ''; } else SP_MSG = d.error || 'Could not save. Please try again.'; render(); }
+  // Managers: every student at or past the limit on one item, whoever taught them
+  function stuckAllBox() {
+    var rows = (((DATA.courses || {}).all || {}).last4 || {}).rows || [], L = [], plans = [];
+    rows.forEach(function (r) { if (r.unassigned) return; (r.stuckList || []).forEach(function (x) { L.push({ r: r, x: x }); }); if (r.stuckPlans) plans.push(esc(r.name) + ' ' + r.stuckPlans); });
+    L.sort(function (a, b) { return b.x.total - a.x.total; });
+    var st = { plan: '✓ Plan written', due: '○ Plan due by ', late: '✗ No plan by ', shared: 'More than one trainer' };
+    return '<div class="card" id="stuckAll" style="margin-top:12px"><b>Students on one lesson or build for a long time</b><div class="sub">Only Kian and Max see this. Total classes on it, whoever taught. Last 4 weeks.</div>' +
+      (L.length ? L.map(function (o) { var x = o.x; return '<div class="ptRow"><span><b>' + esc(x.student) + '</b>: ' + esc(x.item) + '<br><span class="sub">Latest trainer ' + esc(o.r.name) + ' (' + x.own + ' of the classes). ' + st[x.state] + (x.state === 'due' || x.state === 'late' ? niceDay(x.dueBy) : '') + '.' + (x.tryNext ? ' <i>' + esc(x.tryNext) + '</i>' : '') + '</span></span><b>' + x.total + '</b></div>'; }).join('') : '<div class="sub" style="margin-top:6px">✓ No student is at the limit.</div>') +
+      '<div class="sub" style="margin-top:6px">Stuck plans written: ' + (plans.length ? plans.join(', ') : 'none yet') + '. Many plans from one trainer? Read them, and watch a class.</div></div>';
+  }
   function wirePts() {
     if ($('mineMore')) $('mineMore').ontoggle = function () { MINE_MORE = this.open; };
     Array.prototype.forEach.call(document.querySelectorAll('.ptGo'), function (b) {
@@ -1260,18 +1308,18 @@
     var r = (per.rows || []).filter(function (x) { return DATA.me && x.email === DATA.me && !x.unassigned && x.items; })[0], own = !!r;
     if (!r) r = { fullPoints: 54, points: 47, ideaPoints: 2, missingLogs: 0, extraLogs: 0, comments: { good: 9, weakFinal: 0 }, items: { sessionNote: { done: 16 }, notStuck: { done: 8 }, videoReviewed: { done: 2 }, starterReport: { done: 0 }, coachFollowUp: { done: 1 } } };
     var n = function (k) { return (r.items[k] || {}).done || 0; }, C = r.comments || {};
-    var rows = [['📝 Class logged with a comment', n('sessionNote'), 1], ['⭐ Good comment', C.good || 0, 1], ['🚀 Student not stuck', n('notStuck'), 2], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1],
-      ['📄 Starter report in 48 hours', n('starterReport'), 2], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2], ['💡 Idea accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2]];
-    if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1]);
-    if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1]);
-    if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1]);
+    var rows = [['📝 Class logged with a comment', n('sessionNote'), 1, 'class', 'classes'], ['⭐ Good comment', C.good || 0, 1, 'comment'], ['🚀 Student not stuck, or stuck with a plan', n('notStuck'), 2, 'student'], ['🎥 Build video reviewed in 7 days', n('videoReviewed'), 1, 'video'],
+      ['📄 Starter report in 48 hours', n('starterReport'), 2, 'report'], ['🤝 Home Coach interview + parent talk', n('coachFollowUp'), 2, 'student'], ['💡 Idea accepted (up to 4 points a month)', (r.ideaPoints || 0) / 2, 2, 'idea']];
+    if (r.extraLogs) rows.push(['Same student logged twice in one class', r.extraLogs, -1, 'log']);
+    if (C.weakFinal) rows.push(['Comment still weak after its last grading', C.weakFinal, -1, 'comment']);
+    if (r.missingLogs) rows.push(['Student came, but not logged', r.missingLogs, -1, 'student']);
     norm(r); rows = rows.filter(function (x, i) { return i < 3 || x[1]; });
     box.innerHTML = '<div class="ptH">' + (own ? 'Your points, last 4 weeks' : 'Example trainer, last 4 weeks') + '</div>' + rows.map(function (x) {
-      return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b' + (x[2] < 0 ? ' class="neg"' : '') + '>' + x[1] + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
+      return '<div class="ptRow' + (x[1] ? '' : ' zero') + '"><span>' + x[0] + '</span><b' + (x[2] < 0 ? ' class="neg"' : '') + '>' + x[1] + ' ' + (x[1] === 1 ? x[3] : x[4] || x[3] + 's') + ' × ' + (x[2] < 0 ? '−1' : x[2]) + ' = ' + (x[2] < 0 ? '−' + x[1] : x[1] * x[2]) + '</b></div>'; }).join('') +
       '<div class="ptRow"><span>' + (own ? 'Your points' : 'Points') + '</span><b>' + r.points + '</b></div><div class="ptRow"><span>The most ' + (own ? 'you' : 'they') + ' could get</span><b>' + r.fullPoints + '</b></div>' +
       '<div class="ptRow tot"><span>' + (own ? 'Your score' : 'Score') + ': ' + r.points + ' ÷ ' + r.fullPoints + '</span><b>' + (r.pct == null ? '–' : r.pct + '%') + '</b></div>' + (own ? traceList(r) : '') +
       '<div class="ptH">Is my score good?</div><div class="ptRow"><span><span class="chip c-Excellent">⭐ Excellent</span></span><b>90% or more</b></div><div class="ptRow"><span><span class="chip c-Good">✅ On track</span></span><b>80% to 89%</b></div><div class="ptRow"><span><span class="chip c-Growing">🌱 Growing</span></span><b>below 80%</b></div>' +
-      '<p class="sub"><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, or 6 on the same build. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
+      '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
   var ME_OPEN = false;
@@ -1289,7 +1337,7 @@
     var atTarget = rated.filter(function (r) { return r.score >= .95; }).length;
     var canObs = DATA.observation && DATA.observation.canObserve;
     var tp = 0, tf = 0; rows.forEach(function (r) { norm(r); if (!r.unassigned && r.pct != null) { tp += r.points; tf += r.fullPoints; } });
-    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
+    var html = !canObs ? '' : CENTRE !== 'all' ? centreBox() : talkBox() + stuckAllBox() + '<div class="result"><div class="sub">' + esc(p.label) + '</div>' +
       '<div class="big">Team score <span class="mono" style="color:var(--teal)">' + (tf ? Math.round(100 * tp / tf) + '%' : '–') + '</span></div><div class="sub">' + tp + ' of ' + tf + ' points</div>' + ratioBox() + '</div>' + centreBox();
     // My coaching card sits at the top of the page and always shows the last 4 weeks, whatever the filters say
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
@@ -1311,6 +1359,7 @@
     wireCr();
     wireRw();
     wirePts();
+    wireSp();
     wireOld();
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
@@ -1336,6 +1385,7 @@
 
   function receive(d) {
     if (d && d.source === 'comment-rewritten') return rewritten(d);
+    if (d && d.source === 'stuck-plan-saved') return spSaved(d);
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
     if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
