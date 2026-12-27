@@ -991,7 +991,7 @@
       '<div class="focus"><div class="sub">🎯 ' + (f === 'keep' ? 'Next challenge' : 'Do this next') + '</div><div style="font-weight:700;font-size:16px;margin:2px 0 4px">' + esc(K.t) + '</div>' +
       '<div class="sub">' + esc(K.why) + '</div><ol style="margin:8px 0 0;padding-left:20px">' + K.how.map(function (h) { return '<li style="margin:3px 0">' + esc(h) + '</li>'; }).join('') + '</ol>' +
       (K.ex ? '<div class="sub" style="margin-top:8px;border-left:3px solid var(--teal);padding-left:10px"><b>Example:</b> ' + esc(K.ex) + '</div>' : '') +
-      (f === 'sessionNote' && r.missedCount ? '<button class="tab on ptGo" data-n="' + id + '" data-to="miss" style="margin-top:10px;width:100%">Show me which class</button>' : canRw ? '<button class="tab on ptGo" data-n="' + id + '" data-to="rwList" style="margin-top:10px;width:100%">Improve my comments (' + C.weakOpen + ')</button>' : '') + '</div>';
+      (f === 'sessionNote' && r.missedCount ? '<button class="tab on ptGo" data-n="' + id + '" data-to="miss" style="margin-top:10px;width:100%">Show me which class</button>' : '') + (canRw ? '<button class="tab' + (f === 'sessionNote' && r.missedCount ? '' : ' on') + ' ptGo" data-n="' + id + '" data-to="rwList" style="margin-top:10px;width:100%">Improve my comments (' + C.weakOpen + ')</button>' : '') + '</div>';
     // 3. awards, being tested. No amounts here.
     if (PERIOD === 'last4' && !r.tooFew) {
       var P0 = DATA.pass || { good: .5, goodMin: 8, basics: .85, top: { good: .8, basics: .95 } }, lvl = r.award || 0, bar = lvl ? P0.top : { good: P0.good, basics: P0.basics }, name = lvl ? 'Super Star Trainer' : 'Star Trainer';
