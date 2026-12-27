@@ -145,6 +145,7 @@
   #pageTabs .n { position: absolute; top: -8px; right: -4px; margin: 0; }
   @media (max-width: 560px) { #pageTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } #pageTabs button { grid-column: span 2; font-size: 13px; padding: 4px; gap: 5px; } #pageTabs button:first-child:nth-last-child(4), #pageTabs button:first-child:nth-last-child(4) ~ button { grid-column: span 3; } #pageTabs button:nth-last-child(2):nth-child(3n+1), #pageTabs button:nth-last-child(2):nth-child(3n+1) ~ button { grid-column: span 3; } }
   #pageTabs[hidden] { display: none; }
+  @media (min-width: 561px) { #pageTabs { flex-wrap: wrap; } }
   body[data-tab="coach"] [data-pane="coach"] { display: block; }
   .dec { background: var(--panel); border: 2px solid var(--good); border-radius: 14px; padding: 0 0 14px; margin: 18px 0; overflow: hidden; } .dec > .hd { background: rgba(245,197,66,.16); color: var(--good); font: 700 14px/1.4 'Sora', sans-serif; padding: 10px 14px; display: flex; justify-content: space-between; gap: 10px; } .dec > .bd { padding: 12px 14px 0; }
   .dec h4 { font: 700 17px/1.35 'Sora', sans-serif; margin: 0 0 4px; } .dec .q { font-weight: 700; font-size: 16px; margin: 14px 0 0; } .dec .what { white-space: pre-wrap; background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 15px; } .dec .what small { display: block; color: var(--muted); font-size: 13px; }
@@ -949,13 +950,15 @@
     var C = CARE; if (!C || C.error || !C.canManage) return '';
     var T = coachTodo(), sug = T.filter(function (s) { return s.suggestedEmail && s.suggestedShare >= 50; });
     var pick = function (s) { return '<select data-coach="' + esc(s.memberId) + '" aria-label="Home Coach of ' + esc(s.name) + '" style="width:100%;min-height:44px;margin-top:6px;' + SEL + '"><option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + '</select>'; };
+    var full = function (e) { var t = (C.load || []).filter(function (x) { return x.email === e; })[0]; return !!t && t.coached >= t.cap; };
     var h = '<h2>Home Coaches</h2><div class="sub">Every child has one trainer who looks after them: the student interviews and the parent meetings.</div>' +
       '<div class="nx">👉 Do this next<b>' + (T.length ? 'Choose a Home Coach for ' + T.length + (T.length === 1 ? ' child' : ' children') : 'Nothing to do. Every active child has a Home Coach.') + '</b></div>' + (CARE_MSG ? '<div class="card" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '');
     if (T.length) h += '<div class="card"><b>Children without a Home Coach (' + T.length + ')</b>' + T.map(function (s) {
-      var ok = s.suggestedEmail && s.suggestedShare >= 50, r = '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><b>' + esc(s.name) + '</b> <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days</span>';
+      var most = s.suggestedEmail && s.suggestedShare >= 50, ok = most && !full(s.suggestedEmail), r = '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><b>' + esc(s.name) + '</b> <span class="sub">· ' + esc(s.course || '') + ' · ' + s.sessions60 + ' classes in 60 days</span>';
       if (ok) r += '<div class="sub">' + esc(s.suggestedName) + ' taught ' + s.suggestedShare + '% of these classes.</div>' + (CO_ASK === s.memberId
         ? '<div style="margin-top:8px"><b>Make ' + esc(s.suggestedName) + ' the Home Coach for ' + esc(s.name) + '?</b></div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small" data-coyes="' + esc(s.memberId) + '" data-e="' + esc(s.suggestedEmail) + '">Yes, save</button><button class="btn ghost small" data-cono="1">Cancel</button></div>'
         : '<button class="btn" data-coask="' + esc(s.memberId) + '">Make ' + esc(s.suggestedName) + ' the Home Coach</button>');
+      else if (most) r += '<div class="sub">' + esc(s.suggestedName) + ' taught ' + s.suggestedShare + '% of these classes, but already has the most children allowed. Choose someone else, or move a child first.</div>';
       return r + '<label class="sub" style="display:block;margin-top:10px">' + (ok ? 'Or choose another trainer' : 'Choose a trainer') + pick(s) + '</label></div>';
     }).join('') + '</div>';
     if (C.load && C.load.length) h += '<div class="card"><b>How many children each trainer has</b>' + C.load.map(function (t) {
