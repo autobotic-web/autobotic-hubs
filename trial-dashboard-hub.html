@@ -165,7 +165,7 @@
     <!-- Starter sessions left (8 Dec 2026) -->
     <div class="card" id="startersCard">
       <h2>⏳ Starter students — sessions left <span id="startersBadge"></span></h2>
-      <p class="sub" style="margin-bottom:10px">Starter Month = 4 sessions. <b>🟠 1 left:</b> talk to the parent now and book the progress meeting (Zoom) for after class 4. <b>🔴 0 left:</b> follow up today. Counted from confirmed Wix bookings since the Starter date. When the parent buys the next plan, the student moves to <b>Signed up</b> automatically. <b>Starter trainer</b> = who logged the child's classes in the teacher console. <b>After class 4:</b> interview the child and write a summary, then meet the parent online. <b>Card</b> = make the student card and send it to the parent on WhatsApp.</p>
+      <p class="sub" style="margin-bottom:10px">Starter Month = 4 sessions. <b>🟠 1 left:</b> talk to the parent now and book the progress meeting (Zoom) for after class 4. <b>🔴 0 left:</b> follow up today. Counted from confirmed Wix bookings since the Starter date. When the parent buys the next plan, the student moves to <b>Signed up</b> automatically. <b>Starter trainer</b> = who logged the child's classes in the teacher console. <b>After class 4:</b> the child's Home Coach interviews the child and meets the parent within 14 days. <b>Record both on the Trainer Performance page</b>, not here: this table shows if they are done, and <b>Record it</b> opens the form. <b>Card</b> = make the student card and send it to the parent on WhatsApp.</p>
       <div class="filters" id="starterFilters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px">
         <label for="stMonth" class="muted" style="font-size:12px;font-weight:700">Started</label>
         <select id="stMonth" onchange="drawStarters()" style="min-width:150px"><option value="all">All months</option></select>
@@ -174,7 +174,6 @@
         <span id="stCount" class="muted" style="font-size:12px"></span>
       </div>
       <div id="starters" class="tblwrap"><div class="muted" style="font-size:13px">Loading…</div></div>
-      <div id="fuPanel"></div>
       <div id="cardPanel"></div>
       <div id="finished" style="margin-top:14px"></div>
     </div>
@@ -657,7 +656,7 @@ function renderStarters(d){
   STARTERS=d;
   const rows=d.rows||[];
   const soon=rows.filter(r=>r.state==='soon').length, done=rows.filter(r=>r.state==='done').length;
-  const todo=rows.filter(fuTodo).length;
+  const todo=rows.concat(d.olderRows||[]).filter(fuTodo).length;
   badge.innerHTML=(todo?'<span class="tag done">'+todo+' to interview or meet</span> ':'')+(done?'<span class="tag done">'+done+' used up</span> ':'')+(soon?'<span class="tag soon">'+soon+' with 1 left</span>':'');
   // month list from the data, newest first; keep the current choice if it still exists
   const sel=document.getElementById('stMonth'), cur=sel.value;
@@ -677,13 +676,13 @@ function drawStarters(){
   // Weekend check: 1 or 0 left, plus "Account not linked" and "Not fully counted" (could be 0).
   const rows=(d.rows||[]).filter(r=>inMonth(r)&&(!low||r.state==='soon'||r.state==='done'||r.state==='unlinked'||r.state==='unsure')&&(!todo||fuTodo(r)));
   const olderAll=(d.olderRows||[]).filter(inMonth);
-  const older=low||todo?[]:olderAll.map(r=>Object.assign({},r,{state:'older'}));
+  const older=low?[]:olderAll.filter(r=>!todo||fuTodo(r)).map(r=>Object.assign({},r,{state:'older'}));
   const total=(d.rows||[]).length+(d.olderRows||[]).length, all=rows.concat(older);
   document.getElementById('stCount').textContent=(month==='all'&&!low&&!todo)?'':all.length+' of '+total+' shown';
   const notes=[];
   if(todo){
-    const unknown=olderAll.length+(d.rows||[]).filter(r=>inMonth(r)&&(!r.linked||r.state==='unsure')&&!r.due).length;
-    if(unknown) notes.push('+ '+unknown+' not in this list because their classes cannot be counted (older than '+win+' days, account not linked, or not fully counted). Untick the box and check them by hand.');
+    const unknown=(d.rows||[]).concat(olderAll).filter(r=>inMonth(r)&&(!fuCare(r)||fuCare(r).state==='nolink'||fuCare(r).state==='twins')).length;
+    if(unknown) notes.push('+ '+unknown+' not in this list because they are not found in the class records, so it is not known if they reached class 4. Untick the box to see them.');
   }
   if(olderAll.length&&!low&&!todo) notes.push(olderAll.length+' of these started more than '+win+' days ago and never signed up (at the bottom, marked <b>Older than '+win+' days</b>). Their sessions are not counted — check their bookings by hand and call the parent.');
   if(olderAll.length&&low&&!todo) notes.push('+ '+olderAll.length+' Starter'+(olderAll.length>1?'s':'')+' older than '+win+' days (not counted, so not in this check). Untick the box to see them.');
@@ -746,101 +745,44 @@ function drawStarters(){
     '</tbody></table>';
 }
 
-/* ---- Interview + parent meeting after the 4 Starter classes (16 Dec 2026) ----
-   r.followUp = what is saved; r.due = the 4th class has started (backend/starterFollowUp.js).
-   One panel under the table holds both steps. Any staff member can fill it in. */
-let FU='', FU_WAIT=0;                                   /* FU = the student whose panel is open */
+/* ---- Interview + parent meeting after the 4 Starter classes ----
+   27 Dec 2026: recorded in ONE place, the Trainer Performance page (Home Coach and interviews).
+   This table only shows the status (CARE, from the same records) and links to that form. */
+let CARE=null;
 const fuEl=id=>document.getElementById(id);
-const fuRows=()=>{ const d=STARTERS||{}; return (d.rows||[]).concat(d.olderRows||[],d.finished||[]); };
-const fuRow=id=>fuRows().find(r=>r._id===id);
 const fuDay=k=>fmtDate(k+'T12:00:00');
-const fuToday=()=>new Date(Date.now()+8*36e5).toISOString().slice(0,10);   /* Malaysia day */
-function fuTodo(r){ const f=r.followUp; return !!(f&&r.due&&(!f.interview.doneAt||!f.meeting.doneAt)); }
+const fuCare=r=>(CARE&&CARE.rows&&CARE.rows[r._id])||null;
+function fuTodo(r){ const c=fuCare(r); return !!c&&(c.state==='todo'||c.state==='overdue'); }
 function fuCell(r,step){
-  const f=r.followUp; if(!f) return '<span class="muted">—</span>';
-  const iv=step==='interview', x=f[step], signed='signedUp' in r;
-  const name=iv?'interview':'parent meeting';
-  const b=(label,cls)=>'<button class="'+cls+'" data-fu="'+esc(r._id)+'" data-step="'+step+'" aria-label="'+label+', '+name+': '+esc(r.name)+'">'+label+'</button>';
-  const sm='btn sm sec';
-  if(x.doneAt) return '<span class="tag ok">✅ Done</span><span class="since">'+(iv?fmtDate(x.doneAt):fuDay(x.date))+(x.by?' · '+esc(x.by):'')+'</span>'+b('View',sm);
-  if(!iv&&x.date){
-    const late=x.date<fuToday();
-    return '<span class="tag '+(late?'done':'soon')+'">📅 '+(late?'Was ':'Booked ')+fuDay(x.date)+'</span>'+(late?'<span class="since">Done? Mark it</span>':'')+b('Update',sm);
-  }
-  if(signed) return '<span class="muted" style="font-size:12px">Not done</span><br>'+b(iv?'Write summary':'Add',sm);
-  if(r.due) return '<span class="tag done">To do</span><br>'+b(iv?'Write summary':'Set date','btn sm');
-  if(r.state==='older'||r.state==='unlinked'||r.state==='unsure') return b(iv?'Write summary':'Set date',sm);
-  return b('After class 4','lnk');
+  if(!CARE) return '<span class="muted" style="font-size:12px">Loading…</span>';
+  if(CARE.ok===false) return '<span class="muted" style="font-size:12px">Could not read. Reload</span>';
+  const c=fuCare(r), iv=step==='interview', small=t=>'<span class="muted" style="font-size:12px">'+t+'</span>';
+  if(!c||c.state==='nolink') return small('Not found in the class records');
+  if(c.state==='twins') return small('Two students have this name. Ask the head facilitator');
+  if(c.state==='notyet') return small('After class 4'+(c.logged?' ('+c.logged+' logged)':''));
+  const x=c[step];
+  if(x) return '<span class="tag ok">✅ Done</span><span class="since">'+fuDay(x.on)+(x.by?' · '+esc(x.by):'')+(x.how&&/parent/.test(x.how)?' · '+esc(x.how):'')+'</span>';
+  if(c.state==='optional') return small('Before 21 Dec · not counted');
+  const who=c.coach?'Home Coach: '+esc(c.coach):'<b style="color:var(--warn)">No Home Coach yet</b>';
+  return '<span class="tag '+(c.state==='overdue'?'done':'soon')+'">'+(c.state==='overdue'?'Overdue':'To do')+'</span>'+
+    '<span class="since">by '+fuDay(c.dueBy)+(c.catchUp?' (catch-up)':'')+' · '+who+'</span>'+
+    (iv||c.interview?'<a class="lnk" target="_blank" rel="noopener" href="'+esc(CARE.page||'')+'?care='+encodeURIComponent(c.memberId)+'" aria-label="Record the '+(iv?'interview':'parent meeting')+' for '+esc(r.name)+' on the Trainer Performance page">Record it ↗</a>':'');
 }
 const fuCells=r=>'<td data-l="Interview"><span>'+fuCell(r,'interview')+'</span></td><td data-l="Parent meeting"><span>'+fuCell(r,'meeting')+'</span></td>';
+function renderCare(d){ CARE=d&&!d.forbidden?d:{ok:false}; if(STARTERS) renderStarters(STARTERS); }
+/* No answer = the new page code is not published yet, or the connection dropped. */
+setTimeout(()=>{ if(!CARE){ CARE={ok:false}; if(STARTERS) renderStarters(STARTERS); } },40000);
 function drawFinished(){
   const box=fuEl('finished'), list=(STARTERS||{}).finished;
   if(list===null){ box.innerHTML='<div class="muted" style="font-size:12px">Finished Starters could not be read. Reload to try again.</div>'; return; }
   if(!list||!list.length){ box.innerHTML=''; return; }
   const open=box.querySelector('details')&&box.querySelector('details').open;
-  const missed=list.filter(r=>!r.followUp.interview.doneAt||!r.followUp.meeting.doneAt).length;
-  box.innerHTML='<details'+(open?' open':'')+'><summary>Finished Starters, now signed up ('+list.length+')'+(missed?' · '+missed+' with a step not done':'')+'</summary>'+
+  const missed=list.filter(fuTodo).length;
+  box.innerHTML='<details'+(open?' open':'')+'><summary>Finished Starters, now signed up ('+list.length+')'+(missed?' · '+missed+' to interview or meet':'')+'</summary>'+
     '<div class="tblwrap"><table style="margin-top:8px"><thead><tr><th>Student</th><th>Trial trainer</th><th>Signed up</th><th>Interview</th><th>Parent meeting</th></tr></thead><tbody>'+
     list.map(r=>'<tr><td class="name">'+esc(r.name)+' <span class="tag '+(r.course==='intermediate'?'int':'beg')+'">'+r.course+'</span></td><td data-l="Trial trainer">'+esc(r.trainer||'—')+'</td><td data-l="Signed up">'+fmtDate(r.signedUp)+'</td>'+fuCells(r)+'</tr>').join('')+
     '</tbody></table></div></details>';
 }
-function fuDirty(step){
-  const r=FU&&fuRow(FU); if(!r||!fuEl('fuText_interview')) return false;
-  const one=k=>fuEl('fuText_'+k).value.trim()!==r.followUp[k].text||(k==='meeting'&&fuEl('fuDate').value!==r.followUp.meeting.date);
-  return step?one(step):one('interview')||one('meeting');
-}
-function fuLeave(){ return !FU||!fuDirty()||confirm('Your notes for '+fuRow(FU).name+' are not saved. Leave them anyway?'); }
-function fuClear(){ FU=''; clearTimeout(FU_WAIT); fuEl('fuPanel').innerHTML=''; }
-function openFollowUp(id,step){
-  if(id!==FU){
-    if(!fuLeave()||!leaveCard()) return;
-    SC=null; SC_OPENING=''; sc('cardPanel').innerHTML='';
-    const r=fuRow(id); if(!r) return;
-    FU=id; drawStarters();
-    fuEl('fuPanel').innerHTML='<div class="scPanel" role="region" aria-label="Interview and parent meeting">'+
-      '<div class="scTop"><h3>'+esc(r.name)+': after class 4</h3><button class="btn sm gray" id="fuClose" style="color:#555">Close</button></div>'+
-      ('signedUp' in r||r.due?'':'<p class="scNote" style="margin-bottom:12px">'+(r.state==='ok'||r.state==='soon'||r.state==='done'?'Class 4 has not started yet. You can still prepare here, for example set the meeting date.':'The site cannot count this child’s classes. Check that class 4 is done.')+'</p>')+
-      '<div class="scGrid"><div class="fuBox" id="fuBox_interview"></div><div class="fuBox" id="fuBox_meeting"></div></div></div>';
-    fuEl('fuClose').onclick=()=>{ if(!fuLeave()) return; const was=FU; fuClear(); const b=[...document.querySelectorAll('[data-fu]')].find(x=>x.dataset.fu===was); if(b) b.focus(); };
-    fuBox('interview'); fuBox('meeting');
-  }
-  fuEl('fuPanel').scrollIntoView({block:'start',behavior:'smooth'});
-  fuEl(step==='meeting'?'fuDate':'fuText_interview').focus({preventScroll:true});
-}
-function fuBox(step){
-  const r=fuRow(FU), x=r.followUp[step], iv=step==='interview';
-  fuEl('fuBox_'+step).innerHTML='<h4>'+(iv?'1. Student interview':'2. Online meeting with the parent')+(x.doneAt?' <span class="tag ok">✅ Done</span>':'')+'</h4>'+
-    (iv?'':'<div class="scF"><label for="fuDate">Meeting date</label><input type="date" id="fuDate" value="'+esc(x.date)+'"/></div>')+
-    '<div class="scF"><label for="fuText_'+step+'">'+(iv?'Summary of the interview':'Notes from the meeting (optional)')+'</label><textarea id="fuText_'+step+'" maxlength="5000" placeholder="'+(iv?'What they enjoyed, what they can do now, what was hard, what they want to learn next':'What the parent said, questions, and whether they will continue')+'">'+esc(x.text)+'</textarea></div>'+
-    '<div class="scRow">'+(x.doneAt
-      ?'<button class="btn" data-go="save">Save changes</button><button class="btn sec" data-go="undo">Undo “done”</button>'
-      :'<button class="btn" data-go="done">'+(iv?'Mark interview done':'Mark meeting done')+'</button><button class="btn sec" data-go="draft">'+(iv?'Save draft':'Save date and notes')+'</button>')+'</div>'+
-    '<p class="scNote" id="fuNote_'+step+'" role="status">'+(x.doneAt&&x.by?'By '+esc(x.by):'')+'</p>';
-  fuEl('fuBox_'+step).querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>fuSave(step,b.dataset.go));
-}
-function fuNote(step,t,cls){ const n=fuEl('fuNote_'+step); if(n){ n.textContent=t; n.className='scNote'+(cls?' '+cls:''); } }
-function fuBusy(step,on){ fuEl('fuBox_'+step).querySelectorAll('button,textarea,input').forEach(b=>b.disabled=on); }
-function fuSave(step,go){
-  const done=go==='done'||go==='save', text=fuEl('fuText_'+step).value.trim(), date=step==='meeting'?fuEl('fuDate').value:'';
-  if(step==='interview'&&done&&text.length<5){ fuNote(step,'Write a short summary of the interview first.','bad'); fuEl('fuText_interview').focus(); return; }
-  if(step==='meeting'&&done&&!date){ fuNote(step,'Set the meeting date first.','bad'); fuEl('fuDate').focus(); return; }
-  if(step==='meeting'&&done&&date>fuToday()){ fuNote(step,'The meeting date is in the future. Mark it done after the meeting.','bad'); return; }
-  if(go==='draft'&&!fuDirty(step)){ fuNote(step,'Nothing new to save.'); return; }
-  fuBusy(step,true); fuNote(step,'Saving…');
-  clearTimeout(FU_WAIT);
-  FU_WAIT=setTimeout(()=>{ ['interview','meeting'].forEach(k=>{ const n=fuEl('fuNote_'+k); if(n&&n.textContent==='Saving…'){ fuBusy(k,false); fuNote(k,'No answer from the site. Copy your text, reload the page and check if it was saved.','bad'); } }); },25000);
-  post({type:'DASH_SET_FOLLOWUP', payload:{id:FU, step, text, date, done, seen:fuRow(FU).followUp[step].seen}});
-}
-function onFollowUp(id,step,res){
-  const r=fuRow(id), ok=res.ok&&res.followUp;
-  if(ok&&r){ r.followUp[step]=res.followUp[step]; renderStarters(STARTERS); }
-  if(FU!==id||!r) return;
-  if(!ok){ fuBusy(step,false); fuNote(step,res.forbidden?'Only staff can save this.':res.error||'Could not save.','bad'); return; }
-  fuBox(step);
-  const x=r.followUp[step];
-  fuNote(step,x.doneAt?'✔ Saved. Done'+(x.by?' by '+x.by:'')+'.':'✔ Saved. Not marked done yet.','good');
-}
-
 /* ---- Recommended level for every trial student (8 Dec 2026) ---- */
 let LEVELS=null;
 function renderLevels(d){
@@ -1296,8 +1238,7 @@ function cardCell(r){                                    /* r = one Starter row;
 const starterName=id=>{ const d=STARTERS||{}, r=(d.rows||[]).concat(d.olderRows||[]).find(x=>x._id===id); return r?r.name:'Student'; };
 function leaveCard(){ return !(SC&&scDirty())||confirm('Your changes to '+SC.name+' are not saved. Leave this card anyway?'); }
 function openCard(trialId){
-  if(!leaveCard()||!fuLeave()) return;
-  fuClear();
+  if(!leaveCard()) return;
   const c=(CARDS||{})[trialId]||{};
   SC=null; SC_TRIAL=SC_OPENING=trialId; sc('cardPanel').innerHTML=''; drawStarters();
   post(c.state==='one'?{type:'DASH_OPEN_CARD', trialId, id:c.id}:{type:'DASH_CARD_CHOICES', trialId});
@@ -1420,7 +1361,6 @@ function onCardMarked(id,r){
 /* No answer at all = the new page code is not published yet, or the connection dropped. */
 setTimeout(()=>{ if(!CARDS&&!CARDS_BAD){ CARDS_BAD='No answer: reload'; drawStarters(); } },25000);
 sc('starters').addEventListener('click',e=>{ const b=e.target.closest('[data-card]'); if(b) openCard(b.dataset.card); });
-sc('startersCard').addEventListener('click',e=>{ const b=e.target.closest('[data-fu]'); if(b) openFollowUp(b.dataset.fu,b.dataset.step); });
 sc('cardPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b) pickCard(b.dataset.pick); });
 
 window.onmessage=(e)=>{
@@ -1446,7 +1386,7 @@ window.onmessage=(e)=>{
     document.getElementById('app').classList.remove('hide');
     document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.r));
     load(); post({type:'DASH_LOAD_ENROL'}); post({type:'DASH_LOAD_CHECKS'});
-    post({type:'DASH_LOAD_LEVELS'}); post({type:'DASH_LOAD_STARTERS'}); post({type:'DASH_LOAD_CARDS'});
+    post({type:'DASH_LOAD_LEVELS'}); post({type:'DASH_LOAD_STARTERS'}); post({type:'DASH_LOAD_CARDS'}); post({type:'DASH_LOAD_CARE'});
   }
   if(m.type==='DASH_CARDS'){ renderCards(m.data); }
   if(m.type==='DASH_OPEN_CARD_RESULT'){ onCardOpened(m.trialId, m.result||{}, m.linked); }
@@ -1456,7 +1396,7 @@ window.onmessage=(e)=>{
   if(m.type==='DASH_LEVELS'){ renderLevels(m.data); if(BACK_TO_LEVELS){ BACK_TO_LEVELS=false; hel('levelsCard').scrollIntoView({block:'start'}); } }
   if(m.type==='DASH_SUGGEST_LEVEL_RESULT'){ onSuggest(m.id, m.result||{}); }
   if(m.type==='DASH_STARTERS'){ renderStarters(m.data); }
-  if(m.type==='DASH_FOLLOWUP_RESULT'){ onFollowUp(m.id, m.step, m.result||{}); }
+  if(m.type==='DASH_CARE'){ renderCare(m.data); }
   if(m.type==='DASH_SET_LEVEL_RESULT'){
     const r=m.result||{};
     if(r.forbidden){ alert('Only staff can set the level.'); return; }
