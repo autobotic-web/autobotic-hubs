@@ -143,7 +143,7 @@
   #pageTabs button { min-height: 46px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
   #pageTabs button[aria-selected="true"] { border-color: var(--teal); background: rgba(0,201,167,.14); } #pageTabs .ic { display: inline; font-size: 16px; }
   #pageTabs .n { position: absolute; top: -8px; right: -4px; margin: 0; }
-  @media (max-width: 560px) { #pageTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } #pageTabs button { grid-column: span 2; font-size: 13px; padding: 4px; gap: 5px; } #pageTabs button:first-child:nth-last-child(4), #pageTabs button:first-child:nth-last-child(4) ~ button { grid-column: span 3; } #pageTabs button:nth-last-child(2):nth-child(3n+1), #pageTabs button:nth-last-child(2):nth-child(3n+1) ~ button { grid-column: span 3; } }
+  @media (max-width: 560px) { #pageTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } #pageTabs button { grid-column: span 2; flex-direction: column; gap: 1px; min-width: 0; min-height: 52px; font-size: 13px; line-height: 1.2; padding: 4px 2px; } #pageTabs .ic { font-size: 17px; line-height: 20px; } #pageTabs .n { right: 4px; } #pageTabs button:first-child:nth-last-child(4), #pageTabs button:first-child:nth-last-child(4) ~ button { grid-column: span 3; } #pageTabs button:nth-last-child(2):nth-child(3n+1), #pageTabs button:nth-last-child(2):nth-child(3n+1) ~ button { grid-column: span 3; } }
   #pageTabs[hidden] { display: none; }
   @media (min-width: 561px) { #pageTabs { flex-wrap: wrap; } }
   body[data-tab="coach"] [data-pane="coach"] { display: block; }
@@ -289,7 +289,7 @@
       <li><b>Comments in by 8pm:</b> classes you logged with a comment by 8:00pm on the class day, counted from 26 Dec 2026. Shown under Comments; open Details to see any late ones.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
-      <li><b>Home Coach:</b> the students you look after. The steps, points and commission are in the <b>Meetings</b> tab.</li>
+      <li><b>Home Coach:</b> the students you look after. The steps and points are in the <b>Meetings</b> tab.</li>
     </ul>
     <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> in the Help tab, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> tap "I disagree with this grade" under the comment. The grade is checked again, up to 3 a week.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
@@ -368,7 +368,7 @@
     notStuck: 'Stuck = 3 classes with you on one lesson, 6 on one BDIY or IMCC build, 10 on one project. Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. Never rush the student on.',
     videoReviewed: 'Review and score build videos within 7 days.',
     starterReport: 'After a Starter child\'s 4th class, write the end-of-Starter report (Parent report comment) within 48 hours, then reply "done" in the trainer group.',
-    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in the Meetings tab on this page. Both are needed for the points. From 1 January 2027 the same three things (end-of-Starter report, interview, parent meeting) also unlock your mentor commission.'
+    coachFollowUp: 'For each child you are Home Coach for: after their Starter class 4, and after every 12 sessions, record BOTH the student interview and the parent meeting (online, in person or phone) within 14 days, in the Meetings tab on this page. Both are needed for the points.'
   };
   var MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   function $(id) { return document.getElementById(id); }
@@ -872,8 +872,7 @@
     return '<div class="mg"><h3>Questions trainers ask</h3>' +
       q('who', 'Who does this?', 'The child\'s Home Coach: the one trainer who looks after that child. Kian or the head facilitator chooses the Home Coach. For a Starter child, Kian does this before the first class.') +
       q('reach', 'The parent does not answer, or says no?', '<b>No answer:</b> try on two different days within the 14 days, then choose "parent not reachable". <b>Said no:</b> choose "parent declined" and write what they said. Both count as the parent meeting. You still need the child\'s interview. Kian checks a few each month.') +
-      q('pay', 'How do I get the Home Coach commission?', 'When a Starter child buys a full plan, paid from 1 January 2027, you get <b>RM50 (Beginner) or RM75 (Intermediate)</b>. All three must be recorded first: the end-of-Starter report, the interview and the parent meeting. The report is due 48 hours after class 4. You are paid in the month the last of the three is done.') +
-      q('three', 'I taught fewer than 3 of the 4 Starter classes?', 'The Home Coach should teach at least 3 of the 4. Kian plans the classes, so if he gives you fewer, you do not lose points or commission. Another trainer who teaches a Starter class is paid for that class as usual.') +
+      q('three', 'I taught fewer than 3 of the 4 Starter classes?', 'The Home Coach should teach at least 3 of the 4. Kian plans the classes, so if he gives you fewer, you do not lose points. Another trainer who teaches a Starter class is paid for that class as usual.') +
       q('old', 'What are catch-up interviews?', 'For active students who passed a mark before 21 December 2026. Do one for each child, both parts, by 31 January 2027. No points are lost or won.') +
       '</div>';
   }
@@ -900,8 +899,8 @@
         '<div class="item"><span><b>' + esc(d.s.name) + '</b> · ' + esc(d.x.label) + (C.canManage ? ' · ' + esc(d.s.coachName || 'no Home Coach') : '') + '</span></div>' +
         '<div class="sub"' + (d.x.status === 'overdue' ? ' style="color:var(--ap)"' : '') + '>📅 ' + (d.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(d.x.dueBy) + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:6px">' +
-        '<button class="btn small' + (d.x.interviewDone ? ' ghost' : '') + '" style="' + (d.x.interviewDone ? 'border-color:transparent' : '') + '" data-care="' + esc(k) + '|interview"' + (d.x.interviewDone ? ' disabled' : '') + '>' + (d.x.interviewDone ? '✓ Interview done' : '1. Interview') + '</button>' +
-        '<button class="btn small' + (d.x.interviewDone && !d.x.meetingDone ? '' : ' ghost') + '" style="' + (d.x.meetingDone ? 'border-color:transparent' : '') + '" data-care="' + esc(k) + '|meeting"' + (d.x.meetingDone ? ' disabled' : '') + '>' + (d.x.meetingDone ? '✓ Parent done' : '2. Parent meeting') + '</button></div>';
+        '<button class="btn small' + (d.x.interviewDone ? ' ghost' : '') + '" style="' + (d.x.interviewDone ? 'border-color:transparent' : '') + '" aria-expanded="' + (open === 'interview') + '" data-care="' + esc(k) + '|interview"' + (d.x.interviewDone ? ' disabled' : '') + '>' + (d.x.interviewDone ? '✓ Interview done' : open === 'interview' ? '▲ Close interview' : '1. Interview') + '</button>' +
+        '<button class="btn small' + (d.x.interviewDone && !d.x.meetingDone ? '' : ' ghost') + '" style="' + (d.x.meetingDone ? 'border-color:transparent' : '') + '" aria-expanded="' + (open === 'meeting') + '" data-care="' + esc(k) + '|meeting"' + (d.x.meetingDone ? ' disabled' : '') + '>' + (d.x.meetingDone ? '✓ Parent done' : open === 'meeting' ? '▲ Close meeting' : '2. Parent meeting') + '</button></div>';
       if (open === 'interview') {
         html += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
           return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
@@ -1037,20 +1036,20 @@
   function mbHigh(b) {
     var a = (b.brief && b.brief.advice) || {}, v = b.v || {}, f = b.facts || {}, done = mbPoints(v.done, b.name), G = [];
     var fact = []; if (f.classes) fact.push(f.classes + (f.classes === 1 ? ' class' : ' classes')); if ((f.finished || []).length) fact.push(f.finished.length + (f.finished.length === 1 ? ' lesson' : ' lessons') + ' finished'); if (f.quizAverage >= 60) fact.push('quiz average ' + f.quizAverage + '%');
-    if (!done.length) done = (f.finished || []).slice(-5).map(function (x) { return 'Finished: ' + x; });
-    G.push(['✅ What ' + b.name + ' did', done.slice(0, 6)]);
-    G.push(['⭐ Good at', a.strong ? String(a.strong).split(/(?<=[.!?])\s+/).map(mbLow) : (f.quizStrong || []).slice(0, 3).map(function (x) { return 'Quiz: ' + x; })]);
-    G.push(['🌱 Working on', [a.grow || v.stuck].filter(Boolean).join(' ').split(/(?<=[.!?])\s+/).filter(Boolean).map(mbLow)]);
-    G.push(['👉 Next in class', [mbLow(a.cls || v.next)].filter(Boolean)]);
-    G.push(['🏠 Try at home', [mbLow(a.home)].filter(Boolean)]);
-    return { fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }) };
+    if (!done.length) done = (f.finished || []).slice(-3).map(function (x) { return 'Finished: ' + x; });
+    var cut = function (x) { return String(x || '').split(/(?<=[.!?])\s+/).map(mbLow).filter(Boolean); }, good = a.strong ? cut(a.strong) : [];
+    G.push(['1. ⭐ What ' + b.name + ' does well', good.concat(done.slice(0, good.length ? 2 : 3))]);
+    G.push(['2. 🌱 What we are working on', cut(a.grow || v.stuck)]);
+    G.push(['3. 👉 What happens next', [a.cls || v.next ? 'In class: ' + mbLow(a.cls || v.next) : '', a.home ? 'At home: ' + mbLow(a.home) : ''].filter(Boolean)]);
+    return { more: done.slice(good.length ? 2 : 3), fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }) };
   }
   function mbAdvice(b) {
     var H = mbHigh(b), c = (b.facts && b.facts.comments) || [];
-    return '<div class="hl"><b style="font-size:16px">Tell the parent</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
+    return '<div class="hl"><b style="font-size:16px">Tell the parent these ' + H.groups.length + ' things</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
       H.groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
+      (H.more.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--teal);font-weight:700">More things ' + esc(b.name) + ' did (' + H.more.length + ')</summary><ul>' + H.more.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') +
       (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. These points come from the lesson records only. Read the comments below and add what you saw.</div>') + '</div>' +
-      '<details class="mbFold"><summary><span>Read all ' + c.length + ' class comments</span></summary>' + c.map(function (x) { return '<p><b>' + mbDay(x.on) + ' · ' + esc(x.item) + ' · ' + esc(x.by) + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; }).join('') + '</details>' +
+      '<details class="mbFold"><summary><span>For you only: check the ' + c.length + ' class comments<br><span class="sub">Use these to check a point, or to find an example.</span></span></summary>' + c.map(function (x) { return '<p><b>' + mbDay(x.on) + ' · ' + esc(x.item) + ' · ' + esc(x.by) + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; }).join('') + '</details>' +
       '<div class="sub">You know ' + esc(b.name) + ' best. If you saw something different, say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
   }
   function mbAsks(b) {
@@ -1151,7 +1150,7 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mb]'), mbWire);
     Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
-      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1]; CARE_OPEN = {}; CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
+      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1], same = CARE_OPEN[k] === p[2]; CARE_OPEN = {}; if (!same) CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
       b.onclick = function () {
