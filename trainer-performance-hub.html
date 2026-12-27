@@ -146,13 +146,16 @@
   .msBar { display: flex; gap: 4px; margin-top: 12px; } .msBar i { flex: 1; height: 14px; border-radius: 4px; background: var(--line); position: relative; }
   .msBar i.flr::after { content: 'Target'; position: absolute; left: 0; top: 18px; font: 700 12px 'DM Sans', sans-serif; color: var(--teal); font-style: normal; white-space: nowrap; }
   .msBar i.flr { outline: 2px solid var(--teal); outline-offset: 1px; }
-  .msBar i.B1, .msBar i.B2 { background: var(--ap); } .msBar i.B3 { background: var(--good); } .msBar i.B4 { background: var(--teal); } .msBar i.B5, .msBar i.B6 { background: #7FB6FF; }
+  .msBar i.B1 { background: #FF6B7A; } .msBar i.B2 { background: #FF9F43; } .msBar i.B3 { background: #F5C542; } .msBar i.B4 { background: #00C9A7; } .msBar i.B5 { background: #5AA9FF; } .msBar i.B6 { background: #B58CFF; }
   .msNums { display: flex; gap: 4px; margin-top: 22px; } .msNums span { flex: 1; text-align: center; font: 700 12px 'JetBrains Mono', monospace; color: var(--muted); }
   .msA { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px dashed var(--line); } .msA:first-of-type { margin-top: 12px; }
   .msA .lv { flex: none; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 800 24px 'Sora', sans-serif; color: var(--navy); }
   .msA b { font: 800 16px 'Sora', sans-serif; }
-  .L1, .L2 { color: var(--ap); } .L3 { color: var(--good); } .L4 { color: var(--teal); } .L5, .L6 { color: #7FB6FF; }
-  .B1, .B2 { background: var(--ap); } .B3 { background: var(--good); } .B4 { background: var(--teal); } .B5, .B6 { background: #7FB6FF; } .B0 { background: var(--grey); color: var(--text) !important; }
+  /* one colour for each level: 1 red, 2 orange, 3 yellow, 4 teal (the floor), 5 blue, 6 purple */
+  .L1 { color: #FF6B7A; } .L2 { color: #FF9F43; } .L3 { color: #F5C542; } .L4 { color: #00C9A7; } .L5 { color: #5AA9FF; } .L6 { color: #B58CFF; }
+  .B1 { background: #FF6B7A; } .B2 { background: #FF9F43; } .B3 { background: #F5C542; } .B4 { background: #00C9A7; } .B5 { background: #5AA9FF; } .B6 { background: #B58CFF; } .B0 { background: var(--grey); color: var(--text) !important; }
+  .lvChip { display: inline-block; padding: 2px 9px; border-radius: 99px; font: 800 13px 'Sora', sans-serif; color: var(--navy); white-space: nowrap; margin-right: 6px; }
+  .msKey { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .msTbl { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; } .msTbl td, .msTbl th { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; } .msTbl td:first-child { font: 800 18px 'Sora', sans-serif; }
   .aim .track { position: relative; height: 12px; border-radius: 99px; background: var(--panel2); margin: 6px 0 4px; } .aim .track i { display: block; height: 100%; border-radius: 99px; background: var(--teal); } .aim.Growing .track i { background: var(--good); }
   .aim .track u { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--text); border-radius: 2px; } .aim .ends { display: flex; justify-content: space-between; color: var(--muted); } .aim .say { margin-top: 6px; }
@@ -343,7 +346,7 @@
     return rows.map(function (r) {
       var me = DATA.me && r.email === DATA.me;
       return '<div class="fold' + (me ? ' me' : '') + '" style="display:flex;align-items:center;gap:10px;padding:11px 14px"><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' +
-        (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
+        (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + msChip(r) + levelChip(r) + '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></div>'; }).join('') +
       '<div class="sub" style="margin-top:8px">Scores here count only the students of this centre. To open a trainer\'s full card, choose All centres.</div>';
   }
 
@@ -1076,6 +1079,7 @@
     return r;
   }
   function pctTxt(r) { return r.pct == null ? '–' : r.pct + '<small>%</small>'; }
+  function msChip(r) { var m = DATA.mindset && DATA.mindset.by ? DATA.mindset.by[r.name] : null; return m && m.lowest != null ? '<span class="lvChip B' + m.lowest + '" title="Autobotic Problem-Solving Level">L' + m.lowest + '</span>' : ''; }
   function levelChip(r) { return r.band ? '<span class="chip c-' + BCLS[r.band] + '">' + MEAN[r.band] + '</span>' : ''; }
   function aim(r, mine) {
     if (r.pct == null) return '';
@@ -1185,13 +1189,13 @@
     var bar = '<div class="msBar">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<i class="' + (n <= lv ? 'B' + lv : '') + (n === fl ? ' flr' : '') + '"></i>'; }).join('') + '</div><div class="msNums">' + [1, 2, 3, 4, 5, 6].map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
     var areas = m.areas.map(function (a) {
       var n = a.level, md = n == null ? '' : msMode(n).mode;
-      return '<div class="msA"><div class="lv B' + (n == null ? 0 : n) + '">' + (n == null ? '–' : n) + '</div><div><b>' + esc(a.label) + '</b>' + (md ? ' <span class="sub">· ' + esc(md) + '</span>' : '') + (a.key === m.focus ? ' <span class="chip c-Growing">Start here</span>' : '') +
+      return '<div class="msA"><div class="lv B' + (n == null ? 0 : n) + '">' + (n == null ? '–' : n) + '</div><div><b>' + esc(a.label) + '</b>' + (md ? ' <span class="sub">· ' + esc(md) + '</span>' : '') + (a.key === m.focus ? ' <span class="chip c-Growing">Start here</span>' : '') + (a.soft ? ' <span class="sub">· not counted in your level</span>' : '') +
         '<div class="sub" style="margin-top:2px">' + esc(a.why) + '</div>' + (a.next && (n == null || n < (M.aim || 5)) ? '<div style="margin-top:2px;font-size:14px"><b style="font:700 14px \'DM Sans\',sans-serif">To move up:</b> ' + esc(a.next) + '</div>' : '') + '</div></div>';
     }).join('');
     return '<div class="ms"' + (mine ? ' id="msMine"' : '') + '>' + head + '<div class="msN L' + lv + '">LEVEL ' + lv + '</div><div class="msM">' + esc(msMode(lv).mode) + '</div>' +
       '<div class="msT">Our target: <b>Level ' + fl + ' or higher</b>, in every area. ' + tgt + '</div>' + bar +
       '<div class="sub" style="margin-top:10px">' + who + ' at Level ' + fl + ' or higher in <b>' + m.atFloor + ' of ' + m.rated + '</b> areas. The lowest area sets the level.</div>' + areas +
-      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score.</div></div>';
+      '<div class="sub" style="margin-top:8px">Last 4 weeks. This shows what the page can see, so Kian confirms it with you in person. Level 6, builds it in others, is not measured yet. It does not change your score. ' + (DATA.openUntil ? 'Until 31 January every trainer can see every level, so we learn together. From 1 February only you, Kian and Max see yours.' : 'Only you, Kian and Max see this.') + '</div></div>';
   }
   function msGuide() {
     var M = DATA.mindset, b = $('msGuideBody'); if (!b) return; if (!M || !M.levels) { $('msGuide').style.display = 'none'; return; }
@@ -1201,7 +1205,8 @@
       '<p><b>We do not accept</b> Level 3 activity dressed as results: repeated patches on the same problem, busy work that changes nothing for good.</p>' +
       '<p><b>We expect:</b> if you are below Level ' + M.floor + ' in any area, you need a plan to move. Not eventually. Now.</p>' +
       '<p><b>Ask yourself before any fix:</b> am I solving this, or just postponing it?</p>' +
-      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons.</p>';
+      '<p><b>The colours:</b></p><div class="msKey">' + M.levels.map(function (l) { return '<span class="lvChip B' + l.n + '">L' + l.n + ' ' + esc(l.mode.split(',')[0]) + '</span>'; }).join('') + '</div>' +
+      '<p>Your level is on your card, one for each area: logging classes, lesson comments, stuck students, improving our lessons. The big number is your lowest area. Reporting a problem never lowers it.</p>';
   }
   // Managers: every trainer's level in each area, lowest first
   function mindsetAllBox() {
@@ -1382,7 +1387,7 @@
     var detail = '<details class="more"><summary>Details</summary>' +
       (items ? '<div class="items">' + items + '</div>' : '') + missed + watch(r) + ratioLine(r) + obsLine(r) + fbLine(r) + careLine(r) + by8Line(r) + cqLine(r) + readyLine(r) + '</details>';
     var body = '<div class="sub" style="margin-top:10px"></div>' + (me ? '' : pointsBox(r, false)) + '<div class="tiles">' + t1 + t2 + t3 + t5 + t4 + '</div><div class="sub" style="margin-top:8px">' + mini + '</div>' + todoHtml + detail;
-    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + levelChip(r) +
+    return '<details class="fold' + (me ? ' me" id="myCard"' + (ME_OPEN ? ' open' : '') : '"') + ' data-trainer="' + esc(r.name) + '"><summary><span class="rank">' + (PERIOD === 'last4' ? (r.rank || '–') : '·') + '</span><span class="who"><span class="nm">' + esc(r.name) + (me ? ' <span class="sub">(you)</span>' : '') + '</span><br><span class="meta">' + (r.partTime ? 'part-time · ' : '') + (r.tooFew ? 'too few tasks yet' : r.sessions + ' class' + (r.sessions === 1 ? '' : 'es')) + '</span></span>' + msChip(r) + levelChip(r) +
       '<span class="rkpt">' + (r.pct == null ? '–' : r.pct + '%') + '</span></summary>' +
       '<div class="card">' + '<div class="meta sub">' + r.students + ' students taught · ' + r.certs + ' certificate' + (r.certs === 1 ? '' : 's') + '</div>' + body + '</div></details>';
   }
