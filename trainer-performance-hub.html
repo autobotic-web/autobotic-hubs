@@ -132,9 +132,11 @@
   body[data-tab="help"] [data-pane="help"] { display: block; }
   body[data-tab="manage"] [data-pane="manage"] { display: block; }
   .pageTabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; background: var(--navy); padding: 8px 0; margin-top: 10px; border-bottom: 1px solid var(--line); }
-  .pageTabs button { flex: 1 1 auto; min-height: 48px; padding: 4px 6px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 14px 'Sora', sans-serif; cursor: pointer; }
+  .pageTabs button { flex: 1 1 auto; white-space: nowrap; min-height: 48px; padding: 4px 5px; background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--muted); font: 700 14px 'Sora', sans-serif; cursor: pointer; }
   .pageTabs button[aria-selected="true"] { color: var(--teal); border-bottom-color: var(--teal); } .pageTabs button:focus-visible { outline: 2px solid var(--teal); }
+  .nextMeet { display: block; width: 100%; min-height: 48px; text-align: left; background: #2A2130; border: 0; border-left: 4px solid var(--ni); border-radius: 8px; padding: 10px 12px; margin: 12px 0; color: var(--text); font: 15px/1.4 'DM Sans', sans-serif; cursor: pointer; } .nextMeet span { display: block; color: var(--muted); font-size: 14px; }
   .pageTabs .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-left: 4px; border-radius: 99px; background: var(--ni); color: var(--navy); font: 700 12px/20px 'JetBrains Mono', monospace; }
+  @media (max-width: 420px) { .pageTabs { gap: 0; } .pageTabs button { font-size: 13px; padding: 4px 2px; } .pageTabs .n { margin-left: 2px; padding: 0 4px; } }
   .mbBox { background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 10px; font-size: 15px; line-height: 1.5; }
   .mbH { font: 700 18px 'Sora', sans-serif; margin-bottom: 6px; } .mbT { font: 700 15px 'Sora', sans-serif; color: var(--teal); margin: 18px 0 4px; }
   .mbWarn { border-left: 4px solid var(--ni); background: #2A2130; border-radius: 6px; padding: 8px 10px; margin: 8px 0; } .mbGap { color: var(--ni); font-weight: 700; }
@@ -252,7 +254,7 @@
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. A trainer on class for fewer than half of the class days is not in the ranking, and gets a score from 15 classes, so one class cannot swing it.</p>
-    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do. <b>Ranking</b> = the team ranking. <b>Help</b> = the rules, Challenge a measure, and content improvements.</p>
+    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Help</b> = the rules, Challenge a measure, and content improvements.</p>
     <p><b>Your coaching card</b> is in the My score tab and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted something to improve in a lesson, BDIY or IMCC page? Tap Suggest an improvement on your Improvements tile. Kian decides within 7 days. Points only when accepted: typo 1, wrong content 3, breaks the build 5, safety 10, improvement 3. The first report wins; typos count up to 10 points a month. These points are for the monthly list. From 26 December 2026 each accepted suggestion, except a typo fix, also adds 2 points to your rank, at most 4 a month. No suggestions = nothing lost.</p>
@@ -803,7 +805,12 @@
       html += '</div>';
     };
     var regular = due.filter(function (d) { return !d.x.catchUp; }), catchUp = due.filter(function (d) { return d.x.catchUp; });
-    regular.forEach(dueRow);
+    regular.slice(0, 5).forEach(dueRow);
+    if (regular.length > 5) {
+      var restOpen = REST_OPEN || regular.slice(5).some(function (d) { return CARE_OPEN[d.s.memberId + '|' + d.x.key]; });
+      html += '<details id="restBox"' + (restOpen ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Show ' + (regular.length - 5) + ' more</b></summary>';
+      regular.slice(5).forEach(dueRow); html += '</details>';
+    }
     if (catchUp.length) {
       html += '<details id="catchBox"' + (CATCH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Catch-up interviews: ' + catchUp.length + '</b> <span class="sub">· students who passed Starter or a 12-session mark before 21 Dec 2026 and were never interviewed. One each, for their latest mark. Finish by 31 Jan 2027.</span></summary>';
       catchUp.forEach(dueRow);
@@ -1632,7 +1639,7 @@
       '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
-  var ME_OPEN = false, TAB = '';
+  var REST_OPEN = false, ME_OPEN = false, TAB = ''; try { TAB = localStorage.getItem('tpTab') || ''; } catch (e) {}
   /* Page tabs. The number is what is still waiting, so work in a closed tab is not forgotten. */
   function pageTabs(hasMine, isMgr) {
     var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
@@ -1641,7 +1648,22 @@
     document.body.setAttribute('data-tab', TAB);
     var e = $('pageTabs'); e.hidden = false;
     e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '">' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
-    [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); window.scrollTo(0, 0); }; });
+    [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); try { localStorage.setItem('tpTab', TAB); } catch (x) {} window.scrollTo(0, 0); }; });
+    // arrow keys move between tabs
+    e.onkeydown = function (k) { var d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var c = [].slice.call(e.children), n = c[(c.indexOf(document.activeElement) + d + c.length) % c.length]; n.click(); n.focus(); };
+  }
+  /** My score opens with the next meeting, so it is not missed in a closed tab. */
+  function nextMeeting() {
+    var L = []; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') L.push({ s: s, x: x }); }); });
+    if (!L.length) return '';
+    L.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
+    var d = L[0], what = d.x.interviewDone ? 'parent meeting' : 'interview, then parent meeting';
+    return '<button type="button" class="nextMeet" id="nextMeet" data-k="' + esc(d.s.memberId + '|' + d.x.key) + '"><b>' + (d.x.status === 'overdue' ? 'Overdue: ' : 'Next: ') + esc(d.s.name) + '</b><span>' + what + ' · by ' + esc(niceDay(d.x.dueBy)) + (L.length > 1 ? ' · ' + (L.length - 1) + ' more' : '') + '</span></button>';
+  }
+  function wireNext() {
+    var b = $('nextMeet'); if (!b) return;
+    b.onclick = function () { var k = b.getAttribute('data-k'), s = (CARE.students || []).filter(function (x) { return x.memberId === k.split('|')[0]; })[0], x = s && s.due.filter(function (i) { return i.key === k.split('|')[1]; })[0]; if (!x) return;
+      CARE_OPEN = {}; CARE_OPEN[k] = x.interviewDone ? 'meeting' : 'interview'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; render(); var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) tabOf(f).scrollIntoView({ block: 'center' }); };
   }
   function showTab(t) {
     TAB = t; document.body.setAttribute('data-tab', t);
@@ -1669,7 +1691,7 @@
     var keepP = PERIOD, keepC = COURSE; PERIOD = 'last4'; COURSE = 'all';
     ((DATA.courses.all.last4 || {}).rows || []).forEach(norm);
     var my = ((DATA.courses.all.last4 || {}).rows || []).filter(function (r) { return DATA.me && r.email === DATA.me && !r.unassigned; })[0];
-    $('mine').innerHTML = my ? pointsBox(my, true) + olderBox() : '';
+    $('mine').innerHTML = my ? nextMeeting() + pointsBox(my, true) + olderBox() : '';
     PERIOD = keepP; COURSE = keepC;
     html += '<div class="sub" style="margin:10px 0">' + (CENTRE === 'all' ? '' : '<b>' + esc(CENTRE) + '.</b> ') + (PERIOD === 'last4' ? 'Last 4 weeks. Highest score first.' : esc(p.label) + '. The rank is on Last 4 weeks.') + (CENTRE !== 'all' ? '' : canObs || DATA.openUntil ? ' Tap a name to open.' : ' Only you, Kian and the head facilitator can see your details.') + '</div>';
     html += CENTRE !== 'all' ? centreRows() : (rows.length ? rows.map(function (r) { return card(r, DATA.labels); }).join('') : '<div class="card sub">No activity in this period yet.</div>');
@@ -1681,6 +1703,7 @@
         '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
     pageTabs(!!my, !!canObs);
+    wireNext();
     if ($('myCard')) $('myCard').ontoggle = function () { ME_OPEN = this.open; };
     wireObsForm();
     wireLeave();
@@ -1692,6 +1715,7 @@
     wireSp();
     msGuide();
     wireOld();
+    if ($('restBox')) $('restBox').ontoggle = function () { REST_OPEN = this.open; };
     if ($('catchBox')) $('catchBox').ontoggle = function () { CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
