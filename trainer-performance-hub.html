@@ -1056,7 +1056,7 @@
     var ms1 = mustSet().filter(function (x) { return x.m.lastDay; })[0];
     if (ms1) html += '<div class="nx">👉 Do this next<b>Set the parent meeting for ' + esc(ms1.s.name) + '</b>Last Starter class: ' + pmWhen(ms1.m.lastDay, ms1.m.lastStart) + '. The meeting must be on that day.</div>';
     else html += '<div class="nx">👉 Do this next<b>' + (!nx ? 'Nothing due now. Well done!' : (nx.x.interviewDone ? 'Talk to the parent of ' : 'Interview ') + esc(nx.s.name)) + '</b>' + (nx ? (nx.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(nx.x.dueBy) : 'A child shows here after Starter class 4, or every 12 sessions.') + '</div>';
-    html += (C.canManage ? filterBar('meet') : '') + meetCard(C) + careRules();
+    html += (C.canManage ? filterBar('meet') : '') + meetCard(C) + othersCard(C) + careRules();
     html += '<div class="card" data-fg="due"><b>' + (C.canManage ? 'Interviews due (all coaches)' : 'Your interviews due') + ': <span data-fc="due">' + due.length + '</span></b>';
     if (!due.length) html += '<div class="sub" style="margin-top:6px">Nothing due.</div>';
     var dueRow = function (d) {
@@ -1132,15 +1132,15 @@
     all('[data-coyes]', function (b) { CO_ASK = ''; b.disabled = true; b.textContent = 'Saving…'; CARE_MSG = 'Saving…'; try { parent.postMessage({ source: 'care-set-coach', payload: { memberId: b.getAttribute('data-coyes'), coachEmail: b.getAttribute('data-e') } }, '*'); } catch (e) {} });
     if ($('coQuiet')) $('coQuiet').ontoggle = function () { CO_Q = this.open; };
     if ($('coMore')) $('coMore').onclick = function () { CO_ALL = true; filterGo('coach'); };
-    wireFilter('meet'); wireFilter('coach'); wireMeet();
+    wireFilter('meet'); wireFilter('coach'); wireFilter('others'); wireMeet();
   }
   /* ---- Find by the child's name and by the teacher (Kian, 29 Dec 2026). Home Coach tab and, for Kian, the Meetings tab. ----
      Rows are hidden, not redrawn, so typing never loses the keyboard or a half-filled form. */
-  var FIL = { meet: { q: '', co: '' }, coach: { q: '', co: '' } }, CO_FIRST = 10;
+  var FIL = { others: { q: '', co: '' }, meet: { q: '', co: '' }, coach: { q: '', co: '' } }, CO_FIRST = 10;
   function fOn(p) { return !!(FIL[p].q.trim() || FIL[p].co); }
   function fAttr(L) { return ' data-nm="' + esc(L.map(function (s) { return String(s.name || '').toLowerCase(); }).join(' | ')) + '" data-co="' + esc(L.map(function (s) { return s.coachEmail || 'none'; }).join(' ')) + '"'; }
-  function filterBar(p) {
-    var n = {}, nm = {}, L = (CARE.students || []).filter(function (s) { return p === 'coach' || (s.meetings || []).length || (s.due || []).some(function (x) { return x.status !== 'done'; }); });
+  function filterBar(p, from) {
+    var n = {}, nm = {}, L = (from || CARE.students || []).filter(function (s) { return p !== 'meet' || (s.meetings || []).length || (s.due || []).some(function (x) { return x.status !== 'done'; }); });
     (CARE.trainers || []).forEach(function (t) { nm[t.email] = t.name; });
     L.forEach(function (s) { var e = s.coachEmail || 'none'; n[e] = (n[e] || 0) + 1; if (e !== 'none' && !nm[e]) nm[e] = s.coachName || e; });
     var es = Object.keys(nm).sort(function (a, b) { return nm[a].localeCompare(nm[b]); });
@@ -1149,7 +1149,7 @@
       '<option value="none"' + (FIL[p].co === 'none' ? ' selected' : '') + '>No Home Coach (' + (n.none || 0) + ')</option></select></label></div><div class="fSay"><span data-fsay role="status"></span><button type="button" class="fClr" data-fclr hidden>✕ Clear</button></div></div>';
   }
   function filterGo(p) {
-    var pane = document.querySelector('#out [data-pane="' + p + '"]'), bar = pane && pane.querySelector('[data-fbar]'); if (!bar) return;
+    var pane = p === 'others' ? $('pmOthers') : document.querySelector('#out [data-pane="' + p + '"]'), bar = pane && pane.querySelector('[data-fbar]'); if (!bar) return;
     var words = FIL[p].q.trim().toLowerCase().split(/\s+/).filter(Boolean), co = FIL[p].co, on = fOn(p), names = {}, all = {}, shown = 0;
     [].forEach.call(pane.querySelectorAll('.fRow'), function (r) {
       var N = r.getAttribute('data-nm').split(' | '), E = r.getAttribute('data-co').split(' ');
@@ -1162,7 +1162,7 @@
       if (g.hasAttribute('data-fhide')) g.hidden = !n;
     });
     if (on) [].forEach.call(pane.querySelectorAll('details'), function (d) { if (d.querySelector('.fRow:not([hidden])')) d.open = true; });
-    else if (FIL[p].was) { if ($('restBox')) $('restBox').open = REST_OPEN; if ($('catchBox')) $('catchBox').open = CATCH_OPEN; if ($('pmMore')) $('pmMore').open = PM_MORE; if ($('pmDone')) $('pmDone').open = PM_DONE; }
+    else if (FIL[p].was) { if ($('poMore')) $('poMore').open = PO_MORE; if ($('poDone')) $('poDone').open = PO_DONE; if ($('restBox')) $('restBox').open = REST_OPEN; if ($('catchBox')) $('catchBox').open = CATCH_OPEN; if ($('pmMore')) $('pmMore').open = PM_MORE; if ($('pmDone')) $('pmDone').open = PM_DONE; }
     FIL[p].was = on;
     var n = Object.keys(names).length, t = Object.keys(all).length, more = $('coMore'), cut = p === 'coach' && !on && !CO_ALL && t > CO_FIRST;
     bar.querySelector('[data-fsay]').textContent = !n && on ? 'No child found. Check the spelling, or choose All teachers.' : on ? n + (n === 1 ? ' child' : ' children') + ' found' : cut ? 'Showing the first ' + CO_FIRST + ' of ' + t + ' children' : 'Showing all ' + t + ' children';
@@ -1178,20 +1178,26 @@
     filterGo(p);
   }
   /* ---- Parent meetings card (Kian, 29 Dec 2026): what is coming up and what is done. Rules in studentCareCore.parentMeetings. ---- */
-  var PM_OPEN = '', PM_ERR = '', PM_SENT = false, PM_MORE = false, PM_DONE = false, PM_D = {};
+  var PM_OPEN = '', PM_ERR = '', PM_SENT = false, PM_MORE = false, PM_DONE = false, PO_MORE = false, PO_DONE = false, PM_D = {};
   function pmWhen(iso, time) {
     var d = new Date(iso + 'T12:00:00Z'), days = Math.round((d - new Date(todayMy() + 'T12:00:00Z')) / 86400000), h = time ? +time.slice(0, 2) : 0;
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + niceDay(iso) + (time ? ', ' + (h % 12 || 12) + ':' + time.slice(3) + (h < 12 ? 'am' : 'pm') : '') + (days === 0 ? ' (today)' : days === 1 ? ' (tomorrow)' : '');
   }
-  function pmEarly(m, done) {
+  function pmEarly(m, done, ro) {
     if (done) return 'Starter Month (3 of 4 classes)';
+    if (ro) return m.over ? '3 of 4 Starter classes, no more booked' : '1 Starter class left. ' + (m.lastDay ? 'Last class: ' + pmWhen(m.lastDay, m.lastStart) + '.' + (m.moved ? ' ⚠️ The class has moved.' : '') : 'The last class is not booked yet.');
     if (m.over) return '3 of 4 Starter classes logged, and no more booked. The 30 days are over. Meet the parent on any day.';
     var last = m.lastDay ? '<b style="color:var(--text)">Last class: ' + pmWhen(m.lastDay, m.lastStart) + '.</b> ' : '';
     if (m.moved) return m.lastDay ? '<b style="color:var(--ni)">⚠️ The last class has moved.</b> ' + last + 'Change the meeting to that day.' : '<b style="color:var(--ni)">⚠️ The last class is not booked any more.</b> Ask the parent to book it, then change the date.';
     if (m.lastDay) return '1 Starter class left. ' + last + (m.state === 'nodate' ? 'You must meet the parent on that day.' : '');
     return m.lastKnown ? '1 Starter class left. <b style="color:var(--ni)">The last class is not booked yet.</b> Ask the parent to book it. Then set the meeting on that day.' : '1 Starter class left. You must meet the parent on the day of the last class.';
   }
-  function meetCard(C) {
+  /** Trainers see the other trainers' meetings, view only, so a colleague can help when a Home Coach has an emergency (Kian, 29 Dec 2026). */
+  function othersCard(C) {
+    if (C.canManage || !(C.others || []).length) return '';
+    return '<h2>All trainers\' parent meetings</h2><div id="pmOthers"><div class="sub">View only. If a Home Coach is away on the meeting day, tell Kian and help the parent.</div>' + filterBar('others', C.others) + meetCard({ students: C.others.map(function (s, i) { return Object.assign({ memberId: 'o' + i }, s); }), canManage: true }, true) + '</div>';
+  }
+  function meetCard(C, ro) {
     if (!(C.students || []).some(function (s) { return s.meetings; })) return '';   // the page can be newer than the Wix code
     var G = { missed: [], coming: [], nodate: [], done: [] }, seen = {}, names = function (R) { return R.map(function (x) { return esc(x.s.name); }).join(' and '); };
     C.students.forEach(function (s) { (s.meetings || []).forEach(function (m) {
@@ -1201,21 +1207,24 @@
     G.missed.sort(by(function (m) { return m.date + m.time; })); G.coming.sort(by(function (m) { return m.date + m.time; })); G.done.sort(by(function (m) { return m.doneOn; })).reverse();
     G.nodate.sort(by(function (m) { return (m.early ? '0' + (m.lastDay || '9') : m.catchUp ? '2' : '1') + m.dueBy; }));
     var row = function (R) {
-      var m = R[0].m, k = R[0].s.memberId + '|' + m.key, open = PM_OPEN === k, done = m.state === 'done';
+      var m = R[0].m, k = R[0].s.memberId + '|' + m.key, open = !ro && PM_OPEN === k, done = m.state === 'done';
       var h = '<div class="pmR fRow"' + fAttr(R.map(function (x) { return x.s; })) + ' data-pm="' + esc(k) + '"><b>' + names(R) + '</b>' + (C.canManage ? ' <span class="sub">· ' + esc(R[0].s.coachName || 'no Home Coach') + '</span>' : '') +
-        (done ? '<div class="pmD">✅ ' + pmWhen(m.doneOn) + ' · ' + esc(m.doneHow) + '</div>' : m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' : '') +
-        '<div class="sub">' + (m.early ? pmEarly(m, done) : esc(m.label)) + (!done && m.dueBy ? ' · finish by ' + niceDay(m.dueBy) : '') + (done && m.doneBy ? ' · by ' + esc(m.doneBy) : '') + (done && !m.interviewDone ? ' · <b style="color:var(--ni)">child interview still to do</b>' : '') + '</div>';
-      if (done) return h + '</div>';
+        (done ? '<div class="pmD">✅ ' + pmWhen(m.doneOn) + (m.doneHow ? ' · ' + esc(m.doneHow) : '') + '</div>' : m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') : '') +
+        '<div class="sub">' + (m.early ? pmEarly(m, done, ro) : esc(m.label)) + (!done && m.dueBy ? ' · finish by ' + niceDay(m.dueBy) : '') + (done && m.doneBy ? ' · by ' + esc(m.doneBy) : '') + (done && !ro && !m.interviewDone ? ' · <b style="color:var(--ni)">child interview still to do</b>' : '') + '</div>';
+      if (done || ro) return h + '</div>';
       h += '<div class="pmB">' + (m.early && m.lastKnown && !m.lastDay && !m.over ? '' : '<button class="btn small' + (m.state === 'nodate' ? '' : ' ghost') + '" data-pmset="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '▲ Close' : m.date ? 'Change date' : m.lastDay ? '📅 Set the meeting' : '📅 Set date') + '</button>') +
         R.map(function (x) { return x.m.early && !x.m.over ? '' : '<button class="btn small' + (m.state === 'missed' ? '' : ' ghost') + '" data-pmrec="' + esc(x.s.memberId + '|' + x.m.key) + '">' + (R.length > 1 ? 'Record: ' + esc(x.s.name) : 'Record meeting') + '</button>'; }).join('') + '</div>' +
         (m.early && !m.over && m.state !== 'nodate' ? '<div class="sub" style="margin-top:6px">You can record the meeting after Starter class 4 is logged.</div>' : '');
       R.forEach(function (x) { var j = x.s.memberId + '|' + x.m.key; if (x.m.over && CARE_OPEN[j] === 'meeting') h += meetForm(C, j); });
       if (open) {
-        var t = todayMy(), max = new Date(Date.now() + 8 * 3600000 + 59 * 86400000).toISOString().slice(0, 10), D = PM_D[k] || { date: m.date >= t ? m.date : '', time: m.time, how: m.how, sib: '' }, fix = m.early && m.lastDay;
+        var t = todayMy(), max = new Date(Date.now() + 8 * 3600000 + 59 * 86400000).toISOString().slice(0, 10), D = PM_D[k] || { date: m.date >= t ? m.date : '', time: m.time, how: m.how, sib: '' }, last1 = m.early && m.lastDay, nf = last1 && (D.notFree != null ? D.notFree : m.notFree && !m.moved), fix = last1 && !nf;
+        if (last1 && !nf && PM_D[k] && PM_D[k].notFree === false && !D.time) { D.time = m.lastEnd; D.how = D.how || 'at pickup'; }
+        if (last1) { var x7 = new Date(Date.parse(m.lastDay + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10); if (x7 < max) max = x7; }
         if (fix) { D.date = m.lastDay; if (!PM_D[k] && (!m.date || m.moved)) { D.time = m.lastEnd; D.how = m.how || 'at pickup'; } }
-        var sibs = R.length > 1 ? [] : G.nodate.filter(function (y) { return y[0].s.memberId !== R[0].s.memberId && !y[0].m.moved && !(y[0].m.early && y[0].m.lastKnown && !y[0].m.over && y[0].m.lastDay !== (fix || y[0].m.lastDay)); }).map(function (y) { return y[0]; }).sort(function (a, b) { return a.s.name.localeCompare(b.s.name); });
+        var sibs = R.length > 1 ? [] : G.nodate.filter(function (y) { return y[0].s.memberId !== R[0].s.memberId && !y[0].m.moved && !(y[0].m.early && y[0].m.lastKnown && !y[0].m.over && y[0].m.lastDay !== (last1 || y[0].m.lastDay)); }).map(function (y) { return y[0]; }).sort(function (a, b) { return a.s.name.localeCompare(b.s.name); });
         h += '<div class="pmF" data-items="' + esc(R.map(function (x) { return x.s.memberId + '|' + x.m.key; }).join(',')) + '">' + (PM_ERR ? '<div class="mbWarn" role="alert">' + esc(PM_ERR) + '</div>' : '') +
-          (fix ? '<div class="pmD">📅 ' + pmWhen(m.lastDay) + '</div><div class="sub">The day of the last Starter class, ' + pmWhen(m.lastDay, m.lastStart).split(', ')[1].split(' (')[0] + (m.lastEnd ? ' to ' + pmWhen(m.lastDay, m.lastEnd).split(', ')[1].split(' (')[0] : '') + '. This day cannot be changed here.</div><input type="hidden" data-p="date" value="' + m.lastDay + '">' : '') + '<div class="fTwo">' + (fix ? '' : '<label>Date<input type="date" data-p="date" min="' + t + '" max="' + max + '" value="' + esc(D.date) + '"></label>') + '<label>' + (fix ? 'Time (pick-up)' : 'Time') + '<input type="time" data-p="time" value="' + esc(D.time) + '"></label></div>' +
+          (fix ? '<div class="pmD">📅 ' + pmWhen(m.lastDay) + '</div><div class="sub">The day of the last Starter class, ' + pmWhen(m.lastDay, m.lastStart).split(', ')[1].split(' (')[0] + (m.lastEnd ? ' to ' + pmWhen(m.lastDay, m.lastEnd).split(', ')[1].split(' (')[0] : '') + '. The meeting must be on this day.</div><input type="hidden" data-p="date" value="' + m.lastDay + '">' : '') + '<div class="fTwo">' + (fix ? '' : '<label>Date<input type="date" data-p="date" min="' + t + '" max="' + max + '" value="' + esc(D.date) + '"></label>') + '<label>' + (fix ? 'Time (pick-up)' : 'Time') + '<input type="time" data-p="time" value="' + esc(D.time) + '"></label></div>' +
+          (last1 ? '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-pmnf style="width:22px;height:22px;min-height:0;margin:0;flex:none"' + (nf ? ' checked' : '') + '> The parent is not free that day</label>' + (nf ? '<div class="sub">First offer an online or phone call on the same day. If that is not possible, choose another day, at most 7 days after the last class (' + pmWhen(m.lastDay).split(' (')[0] + ').</div>' : '') : '') +
           '<label>How<select data-p="how"><option value="">Choose…</option>' + (C.planHow || []).map(function (x) { return '<option' + (x === D.how ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
           (sibs.length ? '<label>Brother or sister in the same meeting? (only if there is one)<select data-p="sib"><option value="">No</option>' + sibs.map(function (y) { var v = y.s.memberId + '|' + y.m.key; return '<option value="' + esc(v) + '"' + (v === D.sib ? ' selected' : '') + '>' + esc(y.s.name) + '</option>'; }).join('') + '</select></label>' : '') +
           '<button class="btn" data-pmsave="1">Save date</button>' + (m.date ? '<button class="btn ghost" data-pmdel="1">Remove date</button>' : '') + '<div class="sub" style="margin-top:8px">This is a reminder for you. The page does not message the parent.</div></div>';
@@ -1223,16 +1232,18 @@
       return h + '</div>';
     };
     var part = function (k, title, L, body) { return '<div data-fg="pm' + k + '" data-fhide' + (L.length ? '' : ' hidden') + '><div class="pmH ' + k + '"><span>' + title + '</span><span data-fc="pm' + k + '">' + L.length + '</span></div>' + body + '</div>'; };
-    var late = G.nodate.slice(5), lateOpen = PM_MORE || late.some(function (R) { return PM_OPEN === R[0].s.memberId + '|' + R[0].m.key; });
+    var late = G.nodate.slice(5), lateOpen = (ro ? PO_MORE : PM_MORE) || late.some(function (R) { return PM_OPEN === R[0].s.memberId + '|' + R[0].m.key; });
     var none = !G.missed.length && !G.coming.length && !G.nodate.length;
-    return '<div class="card" id="pmCard"><b>👪 Parent meetings</b><div class="sub">Set the date first. After the meeting, tap Record meeting.</div>' + (none ? '<div class="sub" style="margin-top:8px">No parent meeting is waiting.</div>' : '') +
+    return '<div class="card" id="' + (ro ? 'poCard' : 'pmCard') + '">' + (ro ? '' : '<b>👪 Parent meetings</b><div class="sub">Set the date first. After the meeting, tap Record meeting.</div>') + (none ? '<div class="sub" style="margin-top:8px">No parent meeting is waiting.</div>' : '') +
       part('missed', '⚠️ Date passed, not recorded', G.missed, G.missed.map(row).join('')) + part('coming', '📅 Coming up', G.coming, G.coming.map(row).join('')) +
-      part('nodate', '❓ No date yet', G.nodate, G.nodate.slice(0, 5).map(row).join('') + (late.length ? '<details id="pmMore"' + (lateOpen ? ' open' : '') + '><summary style="cursor:pointer"><b>Show ' + late.length + ' more</b></summary>' + late.map(row).join('') + '</details>' : '')) +
-      (G.done.length ? '<details id="pmDone" data-fg="pmdone" data-fhide' + (PM_DONE ? ' open' : '') + ' style="margin-top:12px"><summary style="cursor:pointer"><b>✅ Done in the last 60 days: <span data-fc="pmdone">' + G.done.length + '</span></b></summary>' + G.done.map(row).join('') + '</details>' : '') + '</div>';
+      part('nodate', '❓ No date yet', G.nodate, G.nodate.slice(0, 5).map(row).join('') + (late.length ? '<details id="' + (ro ? 'poMore' : 'pmMore') + '"' + (lateOpen ? ' open' : '') + '><summary style="cursor:pointer"><b>Show ' + late.length + ' more</b></summary>' + late.map(row).join('') + '</details>' : '')) +
+      (G.done.length ? '<details id="' + (ro ? 'poDone' : 'pmDone') + '" data-fg="pmdone" data-fhide' + ((ro ? PO_DONE : PM_DONE) ? ' open' : '') + ' style="margin-top:12px"><summary style="cursor:pointer"><b>✅ Done in the last 60 days: <span data-fc="pmdone">' + G.done.length + '</span></b></summary>' + G.done.map(row).join('') + '</details>' : '') + '</div>';
   }
   function wireMeet() {
     var all = function (q, fn) { [].forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); }, card = $('pmCard'); if (!card) return;
     if ($('pmMore')) $('pmMore').ontoggle = function () { if (!fOn('meet')) PM_MORE = this.open; };
+    if ($('poMore')) $('poMore').ontoggle = function () { if (!fOn('others')) PO_MORE = this.open; };
+    if ($('poDone')) $('poDone').ontoggle = function () { if (!fOn('others')) PO_DONE = this.open; };
     if ($('pmDone')) $('pmDone').ontoggle = function () { if (!fOn('meet')) PM_DONE = this.open; };
     all('[data-pmset]', function (b) { var k = b.getAttribute('data-pmset'); PM_ERR = ''; CARE_MSG = ''; PM_OPEN = PM_OPEN === k ? '' : k; if (!PM_OPEN) delete PM_D[k]; render(); });
     all('[data-pmrec]', function (b) {
@@ -1241,12 +1252,12 @@
       var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) f.parentNode.scrollIntoView({ block: 'start' });
     });
     var f = card.querySelector('.pmF'); if (!f) return;
-    var read = function () { var o = { sib: '' }; [].forEach.call(f.querySelectorAll('[data-p]'), function (t) { o[t.getAttribute('data-p')] = t.value; }); return o; };
-    f.oninput = f.onchange = function () { PM_D[PM_OPEN] = read(); };
+    var read = function () { var o = { sib: '' }, n = f.querySelector('[data-pmnf]'); [].forEach.call(f.querySelectorAll('[data-p]'), function (t) { o[t.getAttribute('data-p')] = t.value; }); if (n) o.notFree = n.checked; return o; };
+    f.oninput = f.onchange = function (e) { PM_D[PM_OPEN] = read(); if (e.type === 'change' && e.target.hasAttribute('data-pmnf')) { if (e.target.checked) { PM_D[PM_OPEN].date = ''; PM_D[PM_OPEN].time = ''; PM_D[PM_OPEN].how = ''; } else { PM_D[PM_OPEN].time = ''; } render(); } };
     var send = function (b, extra) {
       var o = read(), items = f.getAttribute('data-items').split(',').concat(o.sib && !extra.remove ? [o.sib] : []).map(function (x) { return { memberId: x.split('|')[0], milestone: x.split('|')[1] }; });
       if (PM_SENT) return; PM_ERR = ''; PM_SENT = true; b.disabled = true; b.textContent = 'Saving…';
-      try { parent.postMessage({ source: 'care-plan', payload: Object.assign({ items: items, date: o.date, time: o.time, how: o.how }, extra) }, '*'); } catch (e) {}
+      try { parent.postMessage({ source: 'care-plan', payload: Object.assign({ items: items, date: o.date, time: o.time, how: o.how, notFree: !!o.notFree }, extra) }, '*'); } catch (e) {}
     };
     all('[data-pmsave]', function (b) { send(b, {}); }); all('[data-pmdel]', function (b) { send(b, { remove: true }); });
   }
