@@ -105,6 +105,15 @@
   .card,#cardPanel,#helpPanel,#hOut{scroll-margin-top:72px}   /* the tab bar must not cover what we jump to */
   .how{margin:0 0 10px} .how summary{font-size:13px;padding:6px 0} .how p{line-height:1.5}
   .more{width:100%;margin-top:8px;min-height:44px}
+  /* Starter to sign-up (29 Dec 2026): one bar for each month, tap it for the names. Colours checked for colour-blind readers; every part also has its number. */
+  .srTop{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:4px 0 12px} .srTop .big{font-size:38px;font-weight:800;line-height:1} .srTop p{margin:0;font-size:14px;line-height:1.45;flex:1 1 220px}
+  .srKey{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 6px;padding:0;list-style:none;font-size:13px} .srKey i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+  .srBars{display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto;padding-top:6px}
+  .srBars button{flex:1 1 0;min-width:44px;max-width:120px;background:none;border:0;border-radius:10px 10px 0 0;padding:6px 4px 8px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+  .srBars button:hover,.srBars button[aria-pressed="true"]{background:#eaf5f7} .srBars button:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+  .srBars .n{font-size:13px;font-weight:700} .srBars .m{font-size:13px;margin-top:4px;white-space:nowrap} .srBars .seg1{width:38px;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+  .sr-signed{background:#1f8a4c} .sr-deciding{background:#e0a030} .srBars .sr-deciding{color:#2b1c00} .sr-late{background:#c23b22}
+  .srList h3{font-size:14px;margin:14px 0 4px} .srList h4{font-size:13px;margin:10px 0 2px} .srList div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px} .srList span:last-child{color:var(--muted);text-align:right}
 
   /* ---------- phones: every table becomes a stack of cards, controls get finger-sized */
   @media (max-width:700px){
@@ -157,6 +166,13 @@
   <div id="app" class="hide">
     <h1 style="margin-bottom:6px">Trial Dashboard</h1>
     <div class="pageTabs" id="pageTabs" role="tablist"></div>
+
+    <!-- Starter to sign-up: from paid plans, all months (backend/starterResults.js). Hidden until the Wix code answers. -->
+    <div data-pane="result"><div class="card hide" id="srCard">
+      <h2>🎓 Starter to sign-up</h2>
+      <div id="srBody"></div>
+      <details class="how"><summary>How this works</summary><p class="sub">Children are grouped by the month they <b>paid for Starter</b>, from the paid plans in Wix. <b>Signed up</b> = paid for another class plan after Starter. <b>Still deciding</b> = no plan yet, less than 60 days since Starter was paid. <b>Not signed up after 60 days</b> = still no plan. If they pay later, they move to Signed up by themselves. The big % counts only children who paid for Starter 60 days ago or more, so new children do not pull it down. The dates below do not change this card.</p></details>
+    </div></div>
 
     <div class="card" data-pane="result">
       <p class="sub" id="rangeLabel">Loading…</p>
@@ -1412,8 +1428,38 @@ setTimeout(()=>{ if(!CARDS&&!CARDS_BAD){ CARDS_BAD='No answer: reload'; drawStar
 sc('starters').addEventListener('click',e=>{ const b=e.target.closest('[data-card]'); if(b) openCard(b.dataset.card); });
 sc('cardPanel').addEventListener('click',e=>{ const b=e.target.closest('[data-pick]'); if(b) pickCard(b.dataset.pick); });
 
+/* ---- Starter to sign-up (Kian, 29 Dec 2026) ---- */
+const SR_ST=[['signed','Signed up'],['deciding','Still deciding'],['late','Not signed up after 60 days']]; let SR=null, SR_ON='';
+const srDay=k=>new Date(k+'T12:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',timeZone:'UTC'});
+const srMonth=(k,long)=>new Date(k+'-15T12:00:00Z').toLocaleDateString('en-GB',{month:long?'long':'short',year:long?'numeric':'2-digit',timeZone:'UTC'});
+function renderStarterResults(d){
+  const card=document.getElementById('srCard'), box=document.getElementById('srBody'); if(!d||d.forbidden) return;
+  card.classList.remove('hide');
+  if(!d.ok){ box.innerHTML='<p class="sub">Could not read the paid plans. Reload the page to try again.</p>'; return; }
+  SR=d; drawStarterResults();
+}
+function drawStarterResults(){
+  const d=SR, j=d.judged, box=document.getElementById('srBody'), keep=box.querySelector('.srBars'), at=keep?keep.scrollLeft:1e6;
+  if(!d.months.length){ box.innerHTML='<p class="sub">No Starter plan has been paid yet.</p>'; return; }
+  const M=d.months.slice(-12), max=Math.max(...M.map(m=>m.started),1), px=Math.min(18,170/max);
+  box.innerHTML='<div class="srTop"><div class="big">'+(j.pct==null?'—':j.pct+'%')+'</div><p>'+(j.pct==null?'Too early: nobody started 60 days ago yet.':'<b>'+j.signed+' of '+j.started+'</b> children who started at least 60 days ago signed up. Target: '+d.target+'%.')+
+      '<br><span class="muted">All Starter children so far: '+d.total.started+'.</span></p></div>'+
+    '<ul class="srKey">'+SR_ST.map(s=>'<li><i class="sr-'+s[0]+'"></i>'+s[1]+': <b>'+d.total[s[0]]+'</b></li>').join('')+'</ul>'+
+    '<div class="srBars">'+M.map(m=>'<button type="button" data-srm="'+m.month+'" aria-pressed="'+(SR_ON===m.month)+'" aria-label="'+srMonth(m.month,true)+': '+m.started+' started, '+SR_ST.map(s=>m[s[0]]+' '+s[1].toLowerCase()).join(', ')+'"><span class="n">'+m.started+'</span>'+
+      SR_ST.slice().reverse().filter(s=>m[s[0]]).map(s=>'<span class="seg1 sr-'+s[0]+'" style="height:'+Math.max(3,Math.round(m[s[0]]*px))+'px">'+(m[s[0]]*px>=14?m[s[0]]:'')+'</span>').join('')+'<span class="m">'+srMonth(m.month)+'</span></button>').join('')+'</div>'+
+    '<p class="sub" style="margin-top:8px">'+(SR_ON?'Tap the bar again to close the names.':'Month they paid for Starter. Tap a bar to see the names.')+'</p><div class="srList" aria-live="polite">'+srNames()+'</div>';
+  box.querySelector('.srBars').scrollLeft=at;
+}
+function srNames(){
+  const m=SR_ON&&SR.months.find(x=>x.month===SR_ON); if(!m) return '';
+  return '<h3>'+srMonth(m.month,true)+': '+m.started+' started</h3>'+(m.started?'':'<p class="sub">No Starter plan was paid this month.</p>')+['late','deciding','signed'].filter(k=>m[k]).map(k=>'<h4>'+SR_ST.find(s=>s[0]===k)[1]+' ('+m[k]+')</h4>'+
+    m.kids.filter(x=>x.state===k).map(x=>'<div><span><b>'+esc(x.name)+'</b> <span class="tag '+(x.course==='intermediate'?'int':'beg')+'">'+x.course+'</span></span><span>'+(k==='signed'?'Signed up '+srDay(x.signedOn)+', after '+x.took+' days':'Paid Starter '+srDay(x.started)+', '+x.days+' days ago')+(x.starters>1?' · '+x.starters+' Starter plans on this account, please check':'')+'</span></div>').join('')).join('');
+}
+document.getElementById('srBody').addEventListener('click',e=>{ const b=e.target.closest('[data-srm]'); if(!b) return; const k=b.dataset.srm; SR_ON=SR_ON===k?'':k; drawStarterResults(); const n=document.querySelector('[data-srm="'+k+'"]'); if(n) n.focus({preventScroll:true}); });
+
 window.onmessage=(e)=>{
   const m=e.data||{};
+  if(m.type==='DASH_STARTER_RESULTS'){ renderStarterResults(m.data); }
   if(m.type==='DASH_INIT'){
     ROLE=m.role;
     if(!ROLE){
@@ -1435,7 +1481,7 @@ window.onmessage=(e)=>{
     document.getElementById('app').classList.remove('hide');
     document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>setMode(b.dataset.r));
     load(); post({type:'DASH_LOAD_ENROL'}); post({type:'DASH_LOAD_CHECKS'});
-    post({type:'DASH_LOAD_LEVELS'}); post({type:'DASH_LOAD_STARTERS'}); post({type:'DASH_LOAD_CARDS'}); post({type:'DASH_LOAD_CARE'});
+    post({type:'DASH_LOAD_LEVELS'}); post({type:'DASH_LOAD_STARTERS'}); post({type:'DASH_LOAD_CARDS'}); post({type:'DASH_LOAD_CARE'}); post({type:'DASH_LOAD_STARTER_RESULTS'});
   }
   if(m.type==='DASH_CARDS'){ renderCards(m.data); }
   if(m.type==='DASH_OPEN_CARD_RESULT'){ onCardOpened(m.trialId, m.result||{}, m.linked); }
