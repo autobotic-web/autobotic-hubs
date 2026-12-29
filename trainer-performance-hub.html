@@ -133,6 +133,9 @@
   body[data-tab="fix"] [data-pane="fix"] { display: block; }
   body[data-tab="ready"] [data-pane="ready"] { display: block; }
   .pageTabs { overflow-x: auto; }
+  .lbN { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .lbN div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; color: var(--muted); } .lbN b { display: block; font-size: 24px; line-height: 1.2; color: var(--text); } .lbN .all { grid-column: 1 / -1; } .lbN .hot { border-color: var(--ap); } .lbN .hot b { color: var(--ap); }
+  .lbR { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; } .lbT { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; } .lbT b { min-width: 0; overflow-wrap: anywhere; } .lbS { flex: none; font-size: 13px; font-weight: 700; border: 1px solid currentColor; border-radius: 99px; padding: 1px 9px; } .lbS.ok { color: var(--teal); } .lbS.wait { color: var(--good); } .lbS.no { color: var(--ap); }
+  .lbW { margin-top: 4px; white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow-wrap: anywhere; } .lbR dl { display: grid; grid-template-columns: 92px 1fr; gap: 2px 10px; margin: 8px 0 0; font-size: 14px; } .lbR dt { color: var(--muted); } .lbR dd { margin: 0; }
   .trk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 10px; font-size: 13px; color: var(--muted); } .trk span { border-top: 4px solid var(--line); padding-top: 4px; }
   .trk .ok { border-color: var(--teal); } .trk .now { border-color: var(--good); color: var(--text); font-weight: 700; }
   .mg-split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .mg-split div { border: 1px solid var(--teal); border-radius: 10px; padding: 10px; font-size: 14px; color: #C9D2E6; } .mg-split b { display: block; font-size: 15px; color: var(--teal); }
@@ -725,6 +728,25 @@
       '<div class="card"><b>Free tasks: take one (' + free.length + ')</b>' + (free.length ? '<div class="sub">Oldest first. ' + (CR.dueMax ? 'Take one and choose your deadline.' : 'Taking a task keeps it for you for ' + (CR.claimDays || 7) + ' days.') + (CR.canRelease ? ' You can give it back at any time.' : '') + '</div>' + free.map(one).join('') : '<div class="sub" style="margin-top:6px">No free task now. Seen a problem in a lesson? Report it below.</div>') + '</div>' +
       (other.length ? '<details class="card" id="crOther"' + (OTHER_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">With another trainer or Kian (' + other.length + ')</summary>' + other.map(one).join('') + '</details>' : '');
   }
+  /* The logbook (Kian, 29 Dec 2026): every trainer sees who reported, who fixes, and what nobody took. Team numbers only, no blame. */
+  var LB_ALL = false;
+  function lbRow(r) {
+    var st = r.state, cl = r.who === 'Claude' ? (r.claude === 'untaken' ? 'No trainer took this. ' : r.claude === 'unfinished' ? 'No trainer finished this. ' : 'Kian gave this to Claude. ') : '';
+    var tag = st === 'fixed' ? ['✓ Fixed', 'ok'] : st === 'sent' ? ['Kian is checking', 'wait'] : st === 'doing' ? ['Being fixed', 'wait'] : ['Nobody yet', 'no'];
+    var days = r.days == null ? '' : r.days < 1 ? ', in less than 1 day' : ', in ' + Math.round(r.days) + (Math.round(r.days) === 1 ? ' day' : ' days');
+    var res = st === 'fixed' ? cl + (r.fixed ? 'Fixed ' + crDate(r.fixed) + days : 'Fixed') : st === 'sent' ? cl + 'The fix is sent' : st === 'free' ? 'Free for ' + (r.freeDays < 1 ? 'less than 1 day' : r.freeDays + (r.freeDays === 1 ? ' day' : ' days'))
+      : r.who === 'Claude' ? cl.trim() : r.missed ? 'First deadline missed' : r.asks ? 'Asked Kian for more time' : r.due ? 'Deadline ' + duOf(r.due) : r.needDate ? 'No deadline chosen yet' : 'In progress';
+    return '<div class="lbR"><div class="lbT"><b>' + esc(r.page) + '</b><span class="lbS ' + tag[1] + '">' + tag[0] + '</span></div><div class="lbW">' + esc(r.what) + '</div>' +
+      '<dl><dt>Reported by</dt><dd>' + esc(r.reporter) + ', ' + crDate(r.reported) + '</dd><dt>' + (st === 'fixed' ? 'Fixed by' : 'Fixing it') + '</dt><dd>' + (r.who ? esc(r.who) : 'Nobody') + '</dd><dt>Result</dt><dd>' + esc(res) + '</dd></dl></div>';
+  }
+  function logSection() {
+    var B = CR && CR.log; if (!B || !B.rows) return '';
+    var n = function (v, t, c) { return '<div class="' + (c || '') + '"><b>' + v + '</b>' + t + '</div>'; }, R = B.rows, show = LB_ALL ? R : R.slice(0, 5);
+    return '<div class="card" id="crLog"><b>📒 Logbook: who reports, who fixes</b><div class="sub">Every trainer sees this list.</div>' +
+      '<div class="lbN">' + n(B.reported, 'problems reported', 'all') + n(B.trainers, 'fixed by trainers') + n(B.claude, 'fixed by Claude') + n(B.doing, 'being fixed now') + n(B.free, 'nobody took yet', B.free ? 'hot' : '') + (B.kian ? n(B.kian, 'closed by Kian', 'all') : '') + '</div>' +
+      (R.length ? show.map(lbRow).join('') + (R.length > 5 ? '<button class="btn ghost" id="lbMore" aria-expanded="' + LB_ALL + '">' + (LB_ALL ? 'Show only the newest 5' : 'Show all ' + R.length) + '</button>' : '') : '<div class="sub" style="margin-top:8px">No problem reported yet.</div>') +
+      '<div class="sub" style="margin-top:10px">If no trainer takes a problem, Kian can give it to Claude. Grade challenges are private and are not listed here.</div></div>';
+  }
   function nextTask() {
     var L = CR.openList || [], m = L.filter(function (r) { return r.heldByMe && !r.pending; })[0], w = L.filter(function (r) { return r.heldByMe && r.pending; }).length, f = L.filter(function (r) { return !r.held && !r.pending; }).length, k = CR.isReviewer ? crWaiting() : 0;
     var t = k ? ['Check what is waiting for you (' + k + ')', 'Trainers are waiting for your reply. Start with number 1.'] : m && m.missed ? ['Set a second deadline: ' + esc(m.page), 'You missed the first one. Say why, by ' + duOf(m.heldUntil) + '.'] : m && m.needDate && CR.dueMax ? ['Set your deadline: ' + esc(m.page), 'Kian gave you this task.'] : m ? ['Write your fix: ' + esc(m.page), 'By ' + crDate(m.heldUntil) + '.' + (CR.canRelease ? ' Or give it back.' : '')] : w ? ['Wait for Kian', 'Your fix is sent. You can take another task.'] : f ? ['Take a free task', f + ' waiting below.'] : ['Look for a problem in your next class', 'No task is waiting. Report what you see.'];
@@ -737,6 +759,7 @@
   }
   function wireSv() {
     wireDu();
+    if ($('lbMore')) $('lbMore').onclick = function () { LB_ALL = !LB_ALL; render(); };
     Array.prototype.forEach.call(document.querySelectorAll('[data-dc]'), function (b) { b.onclick = function () { var id = b.closest('.dec').getAttribute('data-id'); DC_OPEN[id] = b.getAttribute('data-dc'); render(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-other]'), function (d) { d.ontoggle = function () { DC_OTHER[d.getAttribute('data-other')] = d.open; }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-assign]'), function (x) { x.onchange = function () { x.disabled = true; try { parent.postMessage({ source: 'cr-assign', payload: { id: x.getAttribute('data-assign'), assignTo: x.value } }, '*'); } catch (e) {} }; });
@@ -830,7 +853,7 @@
       '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code, and where Kian can see it.</li>' +
       '<li><i>3</i><b>🔍 Kian checks it</b>He replies in ' + C.replyDays + ' days.</li></ol>' +
       '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div>' + (C.dueMax ? '<div class="sub" style="margin-top:10px"><b>Missed the deadline?</b> Say why and set a second one. It locks too. Miss that and the task is free for others. Everyone sees the dates. Only you and Kian see your reason.</div>' : '') + '</div>' + (C.isReviewer ? '</details>' : '') +
-      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. Report it any time, from anywhere, on your phone or computer. Please don\'t do it during class or while you prepare. A safety problem: tell Kian at once. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
+      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + logSection() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. Report it any time, from anywhere, on your phone or computer. Please don\'t do it during class or while you prepare. A safety problem: tell Kian at once. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
     html += '<details class="card"><summary style="cursor:pointer;font-weight:700">How many points?</summary>' +
       '<div class="item" style="margin-top:8px"><span>Report a real problem</span><span class="n">' + FP + ' pt</span></div>' + (C.types || []).filter(function (t) { return t.key !== 'typo'; }).map(function (t) { return '<div class="item"><span>Solve: ' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>'; }).join('') +
       '<div class="item"><span>Typo, found and fixed <span class="sub">· up to ' + C.typoCap + ' points a month</span></span><span class="n" style="flex:none;margin-left:10px">1 pt</span></div>' +
