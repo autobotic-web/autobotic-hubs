@@ -2,7 +2,7 @@
    Shows what the backend sends (readinessTabCore.js decides every rule) and sends taps back.
    window.RT: receive(message) -> true when used; mount(placeholder) after each page render; count() for the tab number. */
 (function () {
-  var D = null, V = { s: null, l: null }, BUSY = false, MSG = '', ERR = '', Q = null, OPENF = '', box = document.createElement('div');
+  var D = null, V = { s: null, l: null, p: null, i: null }, BUSY = false, MSG = '', ERR = '', Q = null, OPENF = '', box = document.createElement('div');
   box.id = 'rtApp';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var send = function (source, payload) { try { parent.postMessage({ source: source, payload: payload }, '*'); } catch (e) {} };
@@ -35,6 +35,72 @@
     return '<h3>TTT check</h3><div class="card"><b>' + (o.ttt ? '✓ Passed. Next one by ' + fd(o.tttUntil) : t && !t.ok ? '✕ Not passed yet' : o.tttUntil ? '✕ Time to take it again' : 'Not taken yet') + '</b><div class="sub">' + (t && !t.ok ? 'Read these topics in the Trainer Handbook again: ' + esc(names(t.topics.filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }))) + '.' : '21 questions on safety, conduct and how we teach. About 10 minutes. Every 6 months.') + '</div>' +
       (D.tttOpen ? '<button type="button" class="btn' + (o.ttt ? ' ghost' : '') + '" data-quiz="1">' + (t ? 'Take it again' : 'Start the quiz') + '</button>' : '<div class="sub" style="margin-top:8px">Opens soon: Kian is checking the questions.</div>') + '</div>';
   }
+  /* Trial classes, workshops and holiday camps (Kian, 29 Dec 2026). Rules: programmeCore.js. */
+  var short = function (d) { return fd(d).replace(/ \d{4}$/, ''); };
+  function pState(x) { return x.key === 'workshop' && x.count ? x.count + ' OF ' + x.of + ' READY' : x.state === 'ready' ? 'READY' : x.state === 'allowed' ? 'ALLOWED TO ' + short(x.until).toUpperCase() : 'NOT READY'; }
+  function pRows(p, k) {
+    return p.items.map(function (x, i) {
+      var c = x.state === 'ready' ? 'yes' : x.state === 'allowed' ? 'mid' : 'no';
+      return '<button type="button" class="rtLv ' + c + '" data-prog="' + k + ',' + i + '"><i aria-hidden="true">' + (c === 'yes' ? '✓' : c === 'mid' ? '!' : '✕') + '</i><span><b>' + x.label + '</b> <em>' + pState(x) + '</em>' + (x.steps.length && x.state !== 'ready' ? '<small>Next: ' + esc(x.steps[0][0]) + '</small>' : '') + '</span><u aria-hidden="true">›</u></button>';
+    }).join('');
+  }
+  function pMini(p) { return '<span class="rtMini rt3">' + p.items.map(function (x) { return '<span class="' + (x.state === 'ready' ? 'y' : x.state === 'allowed' ? 'm' : 'n') + '"><b>' + ['Trial', 'Workshop', 'Camp'][['trial', 'workshop', 'camp'].indexOf(x.key)] + '</b>' + (x.key === 'workshop' && x.count ? '✓ ' + x.count + ' of ' + x.of : x.state === 'ready' ? '✓ Ready' : x.state === 'allowed' ? 'To ' + short(x.until) : '✕ Not') + '</span>'; }).join('') + '</span>'; }
+  function progList() {
+    var P = D.programmes || [], h = ''; if (!P.length) return '';
+    P.forEach(function (p, k) { if (p.mine) h += '<h3>Trial classes, workshops and camps</h3>' + pRows(p, k); });
+    var o = P.map(function (p, k) { return { p: p, k: k }; }).filter(function (z) { return !z.p.mine; });
+    if (D.kian) h += '<h3>Trial classes, workshops and camps</h3><div class="sub">Tap a trainer to score a trial, record a workshop or check a camp.</div>' + o.map(function (z) { return '<button type="button" class="card rtBig" data-popen="' + z.k + '"><span class="rtRow"><b>' + esc(z.p.trainer) + '</b><u aria-hidden="true" style="text-decoration:none;opacity:.7">›</u></span>' + pMini(z.p) + '</button>'; }).join('');
+    else if (o.length) h += '<details class="card" style="margin-top:14px"><summary>Other trainers: trials, workshops, camps</summary>' + o.map(function (z) { return '<div style="margin-top:12px"><b>' + esc(z.p.trainer) + '</b>' + pMini(z.p) + '</div>'; }).join('') + '</details>';
+    return h;
+  }
+  var TR = null;   // the trial score being filled in; kept on this phone so a refresh does not lose it
+  function trKey(t) { return 'rtTrial:' + t; }
+  function trLoad(t) { if (TR && TR.t === t) return TR; TR = { t: t, s: {}, n: '', d: D.today }; try { var o = JSON.parse(localStorage.getItem(trKey(t)) || 'null'); if (o && o.d === D.today) TR = o; } catch (e) {} return TR; }
+  function trSave() { try { localStorage.setItem(trKey(TR.t), JSON.stringify(TR)); } catch (e) {} }
+  function trSum() {
+    var L = D.progRules.lines, n = 0, tot = 0, bad = []; L.forEach(function (l) { var v = TR.s[l.key]; if (v == null) return; n++; tot += v; if (v === 0 || (l.must && v < 2)) bad.push(l.label); });
+    var done = n === L.length, ok = done && tot >= D.progRules.pass && !bad.length;
+    return '<b>' + tot + ' of ' + D.progRules.max + '</b> <span class="sub">' + (done ? '' : (L.length - n) + ' lines left. ') + '</span>' + (done ? '<b style="color:' + (ok ? 'var(--teal)' : '#FF9C93') + '">' + (ok ? 'PASS' : 'NOT YET') + '</b>' : '') + (bad.length ? '<div class="sub">Must improve: ' + esc(names(bad)) + '</div>' : '');
+  }
+  function rubric(edit, sc) {
+    var w = ''; return D.progRules.lines.map(function (l) {
+      var h = l.when !== w ? '<h4>' + l.when + '</h4>' : ''; w = l.when;
+      return h + '<fieldset><legend>' + l.label + (l.must ? ' <span class="sub">must be 2</span>' : '') + '</legend>' + [2, 1, 0].map(function (v) {
+        return edit ? '<label class="rtCk"><input type="radio" name="tr_' + l.key + '" data-tr="' + l.key + ',' + v + '"' + (TR.s[l.key] === v ? ' checked' : '') + '><span><b>' + v + '</b> ' + esc(l.s[v]) + '</span></label>'
+          : '<div class="rtRb' + (sc && sc[l.key] === v ? ' on' : '') + '"><b>' + v + '</b> ' + esc(l.s[v]) + '</div>'; }).join('') + '</fieldset>';
+    }).join('');
+  }
+  var ck = function (a, t, on) { return '<label class="rtCk"><input type="checkbox" ' + a + (on ? ' checked' : '') + '><span>' + t + '</span></label>'; };
+  function prog(p, x) {
+    var R = D.progRules, who = p.mine ? 'You' : esc(p.trainer), be = p.mine ? 'You are' : who + ' is', h = '<button type="button" class="btn ghost" data-up="1">‹ Back</button>', t = D.today;
+    var job = { trial: 'run a trial class', workshop: 'lead a workshop', camp: 'lead a holiday camp' }[x.key], day = function (id, v) { return '<label>Date of the trial<input type="date" id="' + id + '" value="' + (v || t) + '" max="' + t + '"></label>'; };
+    if (MSG) h += '<div class="card" role="status" style="color:var(--teal)">' + esc(MSG) + '</div>';
+    if (x.key === 'workshop' && x.count) h += hero('yes', x.count + ' of ' + x.of + ' READY', 'See which workshops below.');
+    else if (x.state === 'ready') h += hero('yes', 'READY', be + ' ready to ' + job + '.', x.key === 'trial' ? 'For ' + names(x.l1) + ' children.' : '');
+    else if (x.state === 'allowed') h += hero('mid', 'ALLOWED', who + ' may ' + job + ' until ' + fd(x.until) + '.', x.why ? esc(x.why) : 'Not ready yet. Finish the steps below before that date.');
+    else h += hero('no', 'NOT READY', be + ' not ready to ' + job + '.');
+    if (x.steps.length) h += '<h3>What to do next</h3>' + x.steps.map(function (z, j) { return '<div class="rtStep' + (j ? '' : ' now') + '"><i>' + (j + 1) + '</i><span>' + (j ? '' : '<em>Start here</em>') + '<b>' + esc(z[0]) + '</b><small>' + esc(z[1]) + '</small></span></div>'; }).join('');
+    if (x.key === 'trial') {
+      if (x.score) h += '<h3>Last trial score</h3><div class="card"><b>' + x.score.total + ' of ' + R.max + ', ' + (x.score.ok ? 'passed' : 'not yet') + '</b><div class="sub">' + fd(x.score.day) + (x.score.note ? '. ' + esc(x.score.note) : '') + '</div></div>';
+      if (D.kian) {
+        trLoad(p.trainer);
+        h += '<h3>Record a check</h3>' + (x.watched ? '' : form('pwatch', '1. Watched one trial class', day('rtPw') + btn('pwatch', 'Save'))) +
+          form('ptrial', (x.watched ? '' : '2. ') + 'Score a trial', '<div class="sub">Tap 2, 1 or 0 on each line. Pass is ' + R.pass + ' of ' + R.max + ', with no 0. Safety and Right level must be 2. You do not need to stay the whole time: watch the start, 15 minutes in the middle, and the end.</div>' + day('rtPt', TR.d) + rubric(true) + '<div id="rtTrSum" class="rtSum" aria-live="polite">' + trSum() + '</div>' + '<label>What to improve<textarea id="rtPn" rows="2" maxlength="500">' + esc(TR.n) + '</textarea></label>' + btn('ptrial', 'Save the score'), Object.keys(TR.s).length > 0);
+      } else h += '<h3>How your trial is scored</h3><details class="card"><summary>See the 8 lines</summary><div class="sub">Pass is ' + R.pass + ' of ' + R.max + ', with no 0. Safety and Right level must be 2.</div>' + rubric(false, x.score && x.score.scores) + '</details>';
+    }
+    if (x.key === 'workshop') {
+      h += '<h3>Each workshop</h3>' + x.topics.map(function (o) { return '<div class="card"><div class="rtRow"><b>' + esc(o.topic) + '</b><span class="sub">Skill check: ' + (o.tool ? '✓ passed' : 'not yet') + '</span></div><div class="rtMini rt2">' + o.groups.map(function (g) { return '<span class="' + (g.ready ? 'y' : 'n') + '"><b>' + g.group + '</b>' + (g.ready ? '✓ Ready' : '✕ Not ready') + '<small>' + (g.built ? '✓' : '–') + ' built, ' + (g.assist ? '✓' : '–') + ' assisted</small></span>'; }).join('') + '</div></div>'; }).join('');
+      var pts = '<ul>' + R.tools.map(function (z) { return '<li>' + z + '</li>'; }).join('') + '</ul><div class="sub">For 3D modelling:</div><ul>' + R.soft.map(function (z) { return '<li>' + z + '</li>'; }).join('') + '</ul>';
+      if (D.kian) h += '<h3>Record a check</h3>' + form('pwork', 'Record a workshop check', '<label>Workshop<select id="rtWt"><option value="">Choose…</option>' + x.topics.map(function (o) { return '<option>' + esc(o.topic) + '</option>'; }).join('') + '<option value="__o">Other workshop</option></select></label><label id="rtWoL" hidden>Name of the workshop<input id="rtWo" maxlength="80"></label><label>Group<select id="rtWg"><option value="">Choose…</option>' + R.groups.map(function (g) { return '<option>' + g + '</option>'; }).join('') + '</select></label><fieldset><legend>Tick what they have done</legend>' + ck('id="rtW1"', 'Built the project of this group themselves') + ck('id="rtW2"', 'Passed the skill check: all points below') + ck('id="rtW3"', 'Assisted once with this group') + '</fieldset><details style="margin-top:12px"><summary>Skill check points</summary>' + pts + '</details><div class="sub" style="margin-top:8px">The skill check counts for both groups. The other two are for one group.</div>' + btn('pwork', 'Save'));
+      else h += '<details class="card"><summary>What the skill check looks at</summary>' + pts + '</details>';
+    }
+    if (x.key === 'camp') {
+      if (D.kian) h += '<h3>Record a check</h3>' + (x.missions ? '' : form('pmission', 'Camp robot missions are done', '<div class="sub">You saw the missions of this camp work on the robot.</div>' + btn('pmission', 'Yes, I saw them work'))) + form('pcamp', 'Walk through the camp day', '<div class="sub">Ask the trainer each point. Tick it when the answer is clear. All ' + R.camp.length + ' are needed.</div><fieldset><legend>The trainer can explain</legend>' + R.camp.map(function (z, i) { return ck('data-cp="' + i + '"', z); }).join('') + '</fieldset>' + btn('pcamp', 'Save'));
+      else h += '<details class="card"><summary>What Kian will ask you</summary><ul>' + R.camp.map(function (z) { return '<li>' + z + '</li>'; }).join('') + '</ul></details>';
+    }
+    if (D.kian && x.state !== 'ready') h += '<h3>Only you can do this</h3>' + form('pok', 'Give an exception', '<div class="sub">' + who + ' may ' + job + ' without the checks until this date.</div><label>Until<input type="date" id="rtXd" min="' + t + '" max="' + plus(t, R.okDays) + '"></label>' + ta('rtXn', 'Reason') + btn('pok', 'Give the exception'));
+    return h;
+  }
   function list() {
     var mine = [], rest = [], h = '';
     D.stages.forEach(function (s, k) { (s.mine ? mine : rest).push({ s: s, k: k }); });
@@ -48,7 +114,7 @@
       }
       h += stage(s, o.k) + badges(s);
     });
-    if (mine.length) h += tttCard(mine[0].s);
+    if (mine.length) h += progList() + tttCard(mine[0].s);
     if (D.kian) {
       var r = rest.filter(function (o) { return !notReady(o.s).length; }).length, lt = rest.filter(function (o) { return lates(o.s); }).length;
       h += hero(r === rest.length ? 'yes' : 'no', r + ' of ' + rest.length + ' READY', r === rest.length ? 'Every trainer is ready for their stage.' : (rest.length - r) + ' trainer stages are not ready.', lt ? lt + ' with a late level, shown first.' : 'Nothing is late today.');
@@ -56,19 +122,21 @@
     }
     if (D.kian || D.max) { rest.sort(function (a, b) { return lates(b.s) - lates(a.s) || a.k - b.k; }); h += '<h3>' + (D.kian ? 'Tap a trainer' : 'Other trainers') + '</h3>' + rest.map(function (o) { return big(o.s, o.k); }).join(''); }
     else if (rest.length) h += '<details class="card" style="margin-top:22px"><summary>See other trainers</summary>' + rest.map(function (o) { return small(o.s); }).join('') + '</details>';
+    if (!mine.length) h += progList();
     if (D.kian) h += (D.tttOpen ? '<button type="button" class="btn ghost" data-ans="1">TTT quiz questions and answers</button>' : '') + records();
     return h + rules();
   }
-  var KIND = { date: 'chose a date', final: 'date set by Kian', permit: '14-day permit', wrong: 'said something is wrong', answered: 'answered', count: 'counted as missed', ask: 'asked for a teach-back', assist: 'assisted a class', teachback: 'teach-back', observed: 'observed class', own: 'own project checked', bg: 'background check clear', ttt: 'TTT quiz', tttopen: 'quiz opened', 'void': 'record cancelled' };
+  var KIND = { date: 'chose a date', final: 'date set by Kian', permit: '14-day permit', wrong: 'said something is wrong', answered: 'answered', count: 'counted as missed', ask: 'asked for a teach-back', assist: 'assisted a class', teachback: 'teach-back', observed: 'observed class', own: 'own project checked', bg: 'background check clear', ttt: 'TTT quiz', tttopen: 'quiz opened', pwatch: 'watched a trial', ptrial: 'trial scored', pwork: 'workshop check', pmission: 'camp missions done', pcamp: 'camp walk-through', pok: 'exception', 'void': 'record cancelled' };
   function records() {
     var R = (D.records || []), gone = {}; R.forEach(function (r) { if (r.kind === 'void') gone[r.note] = 1; });
     if (!R.length) return '';
-    return '<details class="card"><summary>Records (only you see this)</summary>' + R.map(function (r) { return '<div class="rtRec"><span>' + (gone[r.id] ? '<s>' : '') + '<b>' + esc(r.trainer || 'All') + '</b> ' + (KIND[r.kind] || r.kind) + (r.level ? ', ' + (r.course === 'beginner' ? 'Beginner ' : 'Intermediate ') + (r.level === 'foundation' ? 'Foundation' : r.level.toUpperCase()) : '') + (r.day ? ', ' + fd(r.day) : '') + (gone[r.id] ? '</s>' : '') + '<small>' + new Date(r.at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) + ' by ' + esc(r.by) + '</small></span>' + (r.kind === 'void' || gone[r.id] ? '' : '<button type="button" class="btn ghost small" data-void="' + esc(r.id) + '" data-t="' + esc(r.trainer) + '">Cancel</button>') + '</div>'; }).join('') + '</details>';
+    return '<details class="card"><summary>Records (only you see this)</summary>' + R.map(function (r) { return '<div class="rtRec"><span>' + (gone[r.id] ? '<s>' : '') + '<b>' + esc(r.trainer || 'All') + '</b> ' + (KIND[r.kind] || r.kind) + (r.level ? ', ' + (r.course === 'programme' ? r.level : (r.course === 'beginner' ? 'Beginner ' : 'Intermediate ') + (r.level === 'foundation' ? 'Foundation' : r.level.toUpperCase())) : '') + (r.day ? ', ' + fd(r.day) : '') + (gone[r.id] ? '</s>' : '') + '<small>' + new Date(r.at).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) + ' by ' + esc(r.by) + '</small></span>' + (r.kind === 'void' || gone[r.id] ? '' : '<button type="button" class="btn ghost small" data-void="' + esc(r.id) + '" data-t="' + esc(r.trainer) + '">Cancel</button>') + '</div>'; }).join('') + '</details>';
   }
   function rules() {
     var d = function (t, b) { return '<details class="card"><summary>' + t + '</summary><ul>' + b.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>'; };
     return '<h3>Rules</h3>' + d('How deadlines work', ['Each level has a last date.', 'You choose your own date, on or before it. It locks when you save.', 'No date chosen by ' + fd(D.chooseBy) + '? The last date is used.', 'Missed it? Say why and set a new date, at most ' + D.newDays + ' days later. It locks too.', 'Missed twice? You meet Kian and he sets the final date.', 'Waiting for someone to check you is not counted as missed.', 'If a level is not ready by its date, you only assist at that level. Kian can give a 14-day permit.', 'Something wrong on the page? Tap "This is wrong". Your date is paused until Kian answers.']) +
       d('What makes a level ready', ['Every lesson finished, every quiz 80% or more, and the builds of the level checked.', 'TTT check passed. It lasts 6 months.', '3 classes assisted at that level, and 1 class observed.', 'Teach-back: 7 of 9 points, on 3 lessons picked by the system.', 'No students at that level? Your checker plays the student.', 'Nobody can check their own work.']) +
+      (D.programmes ? d('Trial classes, workshops and camps', ['Trial class: ready for Level 1, watched one trial, and one trial scored by Kian.', 'Workshop: for each workshop and each group, Beginner or Intermediate: build the project, pass the skill check, assist once.', 'Holiday camp: camp missions done, and the whole day explained to Kian.', 'All of them need the TTT check and the background check.', 'They do not change your Beginner or Intermediate levels.', 'Kian can give an exception until a date.']) : '') +
       d('New trainers: time for each level', ['Beginner: 1 week a level full-time, 2 weeks if you come once a week.', 'Intermediate Foundation and Level 1: 1 week each, or 2.', 'Intermediate Level 2 and Level 3: 2 weeks each, or 4.', 'Intermediate Level 4: 3 weeks, or 6.']);
   }
   function form(id, title, body, open) { return '<details class="card rtForm" data-f="' + id + '"' + (open || OPENF === id ? ' open' : '') + '><summary>' + title + '</summary>' + body + (OPENF === id && ERR ? '<div class="rtErr" role="alert">' + esc(ERR) + '</div>' : '') + '</details>'; }
@@ -134,24 +202,40 @@
   function render() {
     if (!D) { box.innerHTML = '<div class="card sub">Loading readiness…</div>'; return; }
     if (D.error) { box.innerHTML = '<div class="card">Could not load readiness. Please refresh the page.</div>'; return; }
-    var s = V.s != null && D.stages[V.s];
-    box.innerHTML = Q ? quiz() : V.ans ? answers() : s && !s.small ? (V.l != null ? level(s, V.l) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button>' + hero(notReady(s).length ? 'no' : 'yes', notReady(s).length ? 'NOT READY' : 'READY', esc(s.trainer) + ', ' + s.stage, notReady(s).length ? 'Tap a level to see why and what is next.' : '') + stage(s, V.s) + badges(s)) : list();
+    var s = V.s != null && D.stages[V.s], pr = V.p != null && (D.programmes || [])[V.p];
+    box.innerHTML = Q ? quiz() : V.ans ? answers() : pr && !pr.small ? (V.i != null ? prog(pr, pr.items[V.i]) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button><h3>' + esc(pr.trainer) + ': trial classes, workshops and camps</h3>' + pRows(pr, V.p)) : s && !s.small ? (V.l != null ? level(s, V.l) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button>' + hero(notReady(s).length ? 'no' : 'yes', notReady(s).length ? 'NOT READY' : 'READY', esc(s.trainer) + ', ' + s.stage, notReady(s).length ? 'Tap a level to see why and what is next.' : '') + stage(s, V.s) + badges(s)) : list();
   }
   function top() { var h = document.querySelector('.wrap h1'); if (h) h.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); }
   function save(p, f) { if (BUSY) return; BUSY = true; OPENF = f; ERR = ''; MSG = ''; send('rt-save', p); }
   var val = function (id) { var e = $(id); return e ? e.value : ''; };
-  box.addEventListener('change', function (e) { if (e.target.hasAttribute && e.target.hasAttribute('data-tb')) $('rtSum').innerHTML = '<b>' + box.querySelectorAll('[data-tb]:checked').length + ' of 9</b>'; });
+  box.addEventListener('input', function (e) { if (TR && e.target.id === 'rtPn') { TR.n = e.target.value; trSave(); } });
+  box.addEventListener('change', function (e) { var q = e.target.getAttribute && e.target.getAttribute('data-tr');
+    if (q) { q = q.split(','); TR.s[q[0]] = +q[1]; trSave(); $('rtTrSum').innerHTML = trSum(); }
+    if (e.target.id === 'rtWt') $('rtWoL').hidden = e.target.value !== '__o';
+    if (e.target.hasAttribute && e.target.hasAttribute('data-tb')) $('rtSum').innerHTML = '<b>' + box.querySelectorAll('[data-tb]:checked').length + ' of 9</b>'; });
   box.addEventListener('click', function (e) {
     var b = e.target.closest('button'), g = function (a) { return b.getAttribute(a); }, p; if (!b || !box.contains(b)) return;
-    if (g('data-up')) { ERR = MSG = OPENF = ''; if (Q) Q = null; else if (V.ans) V.ans = 0; else if (V.l != null && !D.stages[V.s].mine) V.l = null; else V = { s: null, l: null }; render(); top(); return; }
-    if (p = g('data-go')) { p = p.split(','); V = { s: +p[0], l: +p[1] }; ERR = MSG = OPENF = ''; render(); top(); return; }
-    if (p = g('data-open')) { V = { s: +p, l: null }; render(); top(); return; }
+    if (g('data-up')) { ERR = MSG = OPENF = ''; if (Q) Q = null; else if (V.ans) V.ans = 0; else if (V.p != null) { if (V.i != null && D.kian) V.i = null; else V = { s: null, l: null, p: null, i: null }; } else if (V.l != null && !D.stages[V.s].mine) V.l = null; else V = { s: null, l: null, p: null, i: null }; render(); top(); return; }
+    if (p = g('data-go')) { p = p.split(','); V = { s: +p[0], l: +p[1], p: null, i: null }; ERR = MSG = OPENF = ''; render(); top(); return; }
+    if (p = g('data-prog')) { p = p.split(','); V = { s: null, l: null, p: +p[0], i: +p[1] }; ERR = MSG = OPENF = ''; render(); top(); return; }
+    if (p = g('data-popen')) { V = { s: null, l: null, p: +p, i: null }; ERR = MSG = OPENF = ''; render(); top(); return; }
+    if (p = g('data-open')) { V = { s: +p, l: null, p: null, i: null }; render(); top(); return; }
     if (g('data-ans')) { V.ans = 1; ERR = ''; render(); top(); return; }
     if (g('data-quiz')) { Q = { i: 0, a: {} }; BUSY = false; ERR = ''; render(); top(); send('rt-quiz'); return; }
     if (p = g('data-o')) { var q = Q.quiz[Q.i]; Q.a[q.id] = q.options[+p]; render(); return; }
     if (p = g('data-qn')) { if (+p > 0 && Q.i === Q.quiz.length - 1) { BUSY = true; render(); send('rt-quiz-send', { answers: Q.a }); return; } Q.i += +p; render(); top(); return; }
     if (g('data-openq')) { b.disabled = true; b.textContent = 'Saving…'; save({ kind: 'tttopen' }, 'ans'); return; }
     if (p = g('data-void')) { if (b.textContent !== 'Tap again to cancel it') { b.textContent = 'Tap again to cancel it'; return; } b.disabled = true; save({ kind: 'void', id: p, trainer: g('data-t') }, ''); return; }
+    if (V.p != null && D && D.programmes && V.i != null) {
+      var a = g('data-act'), pp = D.programmes[V.p], on = function (id) { return !!$(id).checked; }; if (!a) return;
+      var Z = { trainer: pp.trainer, course: 'programme', level: pp.items[V.i].key, kind: a };
+      if (a === 'pwatch') Z.day = val('rtPw');
+      if (a === 'ptrial') Object.assign(Z, { day: val('rtPt'), scores: TR.s, note: val('rtPn') });
+      if (a === 'pwork') Object.assign(Z, { topic: val('rtWt') === '__o' ? val('rtWo') : val('rtWt'), group: val('rtWg'), built: on('rtW1'), tool: on('rtW2'), assist: on('rtW3') });
+      if (a === 'pcamp') Z.points = [].map.call(box.querySelectorAll('[data-cp]'), function (c) { return c.checked; });
+      if (a === 'pok') Object.assign(Z, { day: val('rtXd'), note: val('rtXn') });
+      b.disabled = true; b.setAttribute('data-was', b.textContent); b.textContent = 'Saving…'; save(Z, a); return;
+    }
     var s = D && D.stages[V.s], x = s && V.l != null && s.levels[V.l]; if (!x) return;
     var P = { trainer: s.trainer, course: s.course, level: x.key };
     if (p = g('data-count')) { b.disabled = true; save(Object.assign(P, { kind: 'count', id: p }), 'date'); return; }
@@ -167,14 +251,14 @@
     if (k === 'teachback') Object.assign(P, { note: val('rtTn'), topics: TB.t.map(function (t, i) { return { t: t, pts: [0, 1, 2].map(function (m) { return box.querySelector('[data-tb="' + i + ',' + m + '"]').checked; }) }; }) });
     b.disabled = true; b.setAttribute('data-was', b.textContent); b.textContent = 'Saving…'; save(P, k);
   });
-  var SAID = { date: '🔒 Saved. The date is locked.', final: 'Saved. The new date is set.', permit: 'Permit given.', wrong: 'Sent to Kian. Your date is paused.', answered: 'Sent. The date runs again.', ask: 'Sent. Your checker will agree a time with you.', assist: 'Saved.', teachback: 'Saved.', observed: 'Saved.', bg: 'Saved.', own: 'Saved.', count: 'Counted as missed.' };
+  var SAID = { date: '🔒 Saved. The date is locked.', final: 'Saved. The new date is set.', permit: 'Permit given.', wrong: 'Sent to Kian. Your date is paused.', answered: 'Sent. The date runs again.', ask: 'Sent. Your checker will agree a time with you.', assist: 'Saved.', teachback: 'Saved.', observed: 'Saved.', bg: 'Saved.', own: 'Saved.', count: 'Counted as missed.', pwatch: 'Saved.', ptrial: 'Trial score saved.', pwork: 'Workshop check saved.', pmission: 'Saved.', pcamp: 'Saved.', pok: 'Exception given.' };
   window.RT = {
     receive: function (d) {
       if (!d) return false;
-      if (d.source === 'readiness-tab') { D = d; if (D.stages && V.s != null && !D.stages[V.s]) V = { s: null, l: null }; if (!Q && !box.contains(document.activeElement && /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName) ? document.activeElement : null)) render(); return true; }
+      if (d.source === 'readiness-tab') { D = d; if (D.stages && V.s != null && !D.stages[V.s]) V = { s: null, l: null, p: null, i: null }; if (!Q && !box.contains(document.activeElement && /TEXTAREA|INPUT|SELECT/.test(document.activeElement.tagName) ? document.activeElement : null)) render(); return true; }
       if (d.source === 'rt-saved') {
         BUSY = false;
-        if (d.ok) { MSG = SAID[d.kind] || ''; OPENF = ''; TB = null; if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); render(); if (V.l != null) top(); return true; }
+        if (d.ok) { MSG = SAID[d.kind] || ''; OPENF = ''; TB = null; if (d.kind === 'ptrial' && TR) { try { localStorage.removeItem(trKey(TR.t)); } catch (e) {} TR = null; } if (document.activeElement && box.contains(document.activeElement)) document.activeElement.blur(); render(); if (V.l != null || V.i != null) top(); return true; }
         ERR = d.error || 'Could not save. Please try again.';
         // keep what the person typed: put the message next to the button instead of drawing the page again
         var b = box.querySelector('[data-was]'); if (b) { b.disabled = false; b.textContent = b.getAttribute('data-was'); b.removeAttribute('data-was'); var m = b.nextElementSibling && b.nextElementSibling.className === 'rtErr' ? b.nextElementSibling : document.createElement('div'); m.className = 'rtErr'; m.setAttribute('role', 'alert'); m.textContent = ERR; b.parentNode.insertBefore(m, b.nextSibling); ERR = ''; } else render();
@@ -200,5 +284,6 @@
     '.rtDate{font:700 22px "JetBrains Mono",monospace;margin:4px 0}.rtLate{border-color:#FF8A80!important}.rtErr{color:#FF9C93;font-weight:700;margin-top:10px}#rtApp label{display:block;font-weight:700;margin-top:12px}#rtApp input:not([type=checkbox]),#rtApp select,#rtApp textarea{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0B1120;color:#fff;font:400 16px "DM Sans",sans-serif;color-scheme:dark}' +
     '#rtApp fieldset{border:1px solid var(--line);border-radius:12px;margin:12px 0 0;padding:4px 12px 10px}#rtApp legend{font-weight:700;padding:0 6px}#rtApp .rtCk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px;margin:0}.rtCk input{width:22px;height:22px;flex:none}.rtRec{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.rtRec small{display:block;opacity:.8}#rtApp .btn.small{width:auto;margin:0;flex:none}' +
     '.rtOpt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px;min-height:56px;margin-top:10px;cursor:pointer}.rtOpt.on{border-color:var(--teal);background:rgba(0,201,167,.16)}.rtBar{height:8px;border-radius:9px;background:var(--line);margin-top:6px}.rtBar i{display:block;height:8px;border-radius:9px;background:var(--teal)}#rtApp .btn:disabled{opacity:.45}#rtApp button:focus-visible,#rtApp summary:focus-visible{outline:3px solid #fff;outline-offset:2px}';
+  st.textContent += '.rtMini.rt3{grid-template-columns:repeat(3,1fr)}.rtMini.rt2{grid-template-columns:repeat(2,1fr)}.rtMini small{display:block;opacity:.85;font-size:12px}.rtMini .m{border-color:#F5C542;color:#F5C542}.rtLv.mid{border-left-color:#F5C542}.rtLv.mid i{background:#F5C542;color:#0B1120}.rtLv.mid em{color:#F5C542}#rtApp h4{font:700 15px/1.3 Sora,system-ui,sans-serif;color:#F5C542;margin:20px 0 0}#rtApp input[type=radio]{display:block;width:22px;height:22px;min-height:0;margin:0;padding:0;flex:none}#rtApp .rtCk{padding:6px 0}.rtRb{padding:6px 8px;border-radius:8px;font-size:15px}.rtRb.on{background:rgba(0,201,167,.18);border:1px solid var(--teal)}.rtSum{position:sticky;bottom:0;background:#0B1120;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}';
   document.head.appendChild(st);
 })();
