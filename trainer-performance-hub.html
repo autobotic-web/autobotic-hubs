@@ -375,7 +375,7 @@
 </div>
 <div class="toast" id="toast">Copied</div>
 
-<script src="readiness-tab.js?v=20261229i"></script>
+<script src="readiness-tab.js?v=20261229j"></script>
 <script>
 (function () {
   var DATA = null, PERIOD = 'last4', COURSE = 'all', CENTRE = 'all', OBS_NOTE = '', CARE = null, CARE_MSG = '', CARE_OPEN = {};
@@ -1099,7 +1099,7 @@
       return r + '<label class="sub" style="display:block;margin-top:10px">' + (ok ? 'Or choose another trainer' : 'Choose a trainer') + pick(s) + '</label></div>';
     }).join('') + '</div>';
     if (C.load && C.load.length) h += '<div class="card"><b>How many children each trainer has</b>' + C.load.map(function (t) {
-      return '<div class="item" style="margin-top:6px"><span>' + esc(t.name) + (t.gone ? '<br><span class="sub" style="color:var(--ap)">No longer a trainer. Move the children to an active trainer.</span>' : cnt(t) > t.cap ? '<br><span class="sub" style="color:var(--ap)">Too many. Move some to another trainer.</span>' : !t.sessions60 && t.coached ? '<br><span class="sub" style="color:var(--ap)">No class in 60 days. Move the children to an active trainer.</span>' : '') + '</span><span class="n' + (cnt(t) > t.cap ? ' miss' : '') + '">' + cnt(t) + ' of ' + t.cap + (t.coached > cnt(t) ? '<br><span class="sub">+ ' + (t.coached - cnt(t)) + ' quiet</span>' : '') + '</span></div>'; }).join('') +
+      return '<div class="item" style="margin-top:6px"><span>' + esc(t.name) + (t.away ? '<br><span class="sub"' + (t.awayLong && cnt(t) ? ' style="color:var(--ap)"' : '') + '>Away.' + (t.awayLong && cnt(t) ? ' ' + cnt(t) + (cnt(t) === 1 ? ' active child needs' : ' active children need') + ' another Home Coach for now.' : '') + '</span>' : t.gone ? '<br><span class="sub" style="color:var(--ap)">No longer a trainer. Move the children to an active trainer.</span>' : cnt(t) > t.cap ? '<br><span class="sub" style="color:var(--ap)">Too many. Move some to another trainer.</span>' : !t.sessions60 && t.coached ? '<br><span class="sub" style="color:var(--ap)">No class in 60 days. Move the children to an active trainer.</span>' : '') + '</span><span class="n' + (cnt(t) > t.cap ? ' miss' : '') + '">' + cnt(t) + ' of ' + t.cap + (t.coached > cnt(t) ? '<br><span class="sub">+ ' + (t.coached - cnt(t)) + ' quiet</span>' : '') + '</span></div>'; }).join('') +
       '<div class="sub" style="margin-top:8px">The most: 50 active children for a trainer with 30 or more class logs in 60 days, 10 for others. Active = a class in the last 30 days. Quiet children keep their Home Coach but do not count.</div><div class="sub" style="margin-top:8px"><b>Add a trainer:</b> give them the facilitator badge in Wix. Their name shows here by itself. Take the badge away when they leave.</div></div>';
     if (quiet.length) h += '<div class="card"><b>📞 Call these families (' + quiet.length + ')</b><div class="sub">No class for more than 30 days. Start at the top: they stopped most recently. Check first that no class is booked.</div>' + quiet.map(function (s, i) {
       return (i === 5 ? '<details' + (CO_Q ? ' open' : '') + ' id="coQuiet" style="margin-top:10px"><summary style="cursor:pointer"><b>Show ' + (quiet.length - 5) + ' more</b></summary>' : '') + '<div class="item" style="margin-top:8px"><span><b>' + esc(s.name) + '</b><br><span class="sub">Home Coach: ' + esc(s.coachName) + '</span></span><span class="n">' + s.quietDays + ' days</span></div>'; }).join('') + (quiet.length > 5 ? '</details>' : '') + '</div>';
