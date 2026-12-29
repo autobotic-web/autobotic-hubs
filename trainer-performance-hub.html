@@ -375,7 +375,7 @@
 </div>
 <div class="toast" id="toast">Copied</div>
 
-<script src="readiness-tab.js?v=20261229h"></script>
+<script src="readiness-tab.js?v=20261229i"></script>
 <script>
 (function () {
   var DATA = null, PERIOD = 'last4', COURSE = 'all', CENTRE = 'all', OBS_NOTE = '', CARE = null, CARE_MSG = '', CARE_OPEN = {};
@@ -1084,7 +1084,7 @@
   function coachSection() {
     var C = CARE; if (!C || C.error || !C.canManage) return '';
     var T = coachTodo(), sug = T.filter(function (s) { return s.suggestedEmail && s.suggestedShare >= 50; });
-    var pick = function (s) { return '<select data-coach="' + esc(s.memberId) + '" aria-label="Home Coach of ' + esc(s.name) + '" style="width:100%;min-height:44px;margin-top:6px;' + SEL + '"><option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + (t.note ? ' (' + esc(t.note) + ')' : '') + '</option>'; }).join('') +
+    var pick = function (s) { return '<select data-coach="' + esc(s.memberId) + '" aria-label="Home Coach of ' + esc(s.name) + '" style="width:100%;min-height:44px;margin-top:6px;' + SEL + '"><option value="">No Home Coach</option>' + (C.trainers || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (t.email === s.coachEmail ? ' selected' : '') + '>' + esc(t.name) + (t.note ? ' (' + esc(/^away/.test(t.note) ? 'away' : t.note) + ')' : '') + '</option>'; }).join('') +
       (s.coachEmail && !(C.trainers || []).some(function (t) { return t.email === s.coachEmail; }) ? '<option value="' + esc(s.coachEmail) + '" selected disabled>' + esc(s.coachName) + ' (no longer a trainer)</option>' : '') + '</select>'; };
     var cnt = function (t) { return t.counted == null ? t.coached : t.counted; }, quiet = (C.students || []).filter(function (s) { return s.coachEmail && s.quietDays > 30; }).sort(function (a, b) { return a.quietDays - b.quietDays; });
     var full = function (e) { var t = (C.load || []).filter(function (x) { return x.email === e; })[0]; return !!t && cnt(t) >= t.cap; };
