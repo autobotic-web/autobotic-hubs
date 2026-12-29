@@ -656,13 +656,13 @@
   }
   function duLine(r) {   // every deadline on this task: anyone can see the dates; the reason shows only to the trainer and Kian
     var D = r.dues || []; if (!D.length) return '';
-    var T = { met: ['✓ on time', 'var(--teal)'], missed: ['✕ missed', 'var(--ap,#FF8A65)'], open: ['🔒 locked', 'var(--teal)'], asks: ['⏳ waiting for Kian', '#F5C542'], back: ['given back', 'inherit'] };
+    var T = { met: ['✓ on time', 'var(--teal)'], missed: ['✕ missed', 'var(--ap,#FF8A65)'], open: ['🔒 locked', 'var(--teal)'], asks: ['⏳ waiting for Kian', '#F5C542'], back: ['given back', 'inherit'], refused: ['too long, reopened', 'inherit'] };
     return '<div class="duH">' + D.map(function (x) { var t = T[x.state] || T.open; return '<div><span>' + esc(x.name) + ' · deadline ' + x.no + '</span><b>' + duOf(x.due) + '</b><em style="color:' + t[1] + '">' + t[0] + '</em></div>' + (x.why ? '<p>“' + esc(x.why) + '”</p>' : ''); }).join('') + '</div>';
   }
   function duQueue(C) {   // Kian: yes or no to a longer deadline
     return (C.dueQueue || []).map(function (r) {
       return '<div class="dec duDec" data-id="' + esc(r.id) + '"><div class="hd"><span>⏰ ' + esc(r.heldBy) + ' asks for more time</span></div><div class="bd"><h4>' + esc(r.page) + '</h4><div class="what"><small>Wants until</small><b style="font-size:20px">' + duOf(r.heldUntil) + '</b></div><div class="what"><small>Why</small>' + esc(r.dueWhy) + '</div>' +
-        '<button class="btn" data-dq="1">✓ Yes, until ' + duOf(r.heldUntil) + '</button><button class="btn ghost" data-dq="0">✕ No, keep it to ' + (C.claimDays || 3) + ' days</button><details style="margin-top:10px"><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">See the problem</summary><div class="what">' + esc(r.what) + '</div>' + duLine(r) + '</details></div></div>';
+        '<button class="btn" data-dq="1">✓ Yes, until ' + duOf(r.heldUntil) + '</button><button class="btn ghost" data-dq="0">✕ Too long: reopen it for everyone</button><details style="margin-top:10px"><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">See the problem</summary><div class="what">' + esc(r.what) + '</div>' + duLine(r) + '</details></div></div>';
     }).join('');
   }
   function duPace(C) {
@@ -776,7 +776,7 @@
     return '📅 Reported ' + crDate(r.createdAt) + ' (' + crAgo(r.createdAt) + ')' + (r.pending && r.solvedAt ? ' → fix sent ' + crDate(r.solvedAt) + ' → <b>not accepted yet</b>' : r.status === 'fixed' ? ' → fixed ' + crDate(r.fixedAt) + (r.daysToFix != null ? ' (' + (r.daysToFix < 1 ? 'less than 1 day' : Math.round(r.daysToFix) + (Math.round(r.daysToFix) === 1 ? ' day' : ' days')) + ')' : '') : r.held ? ' → with ' + esc(r.heldByMe ? 'you' : r.heldBy) + (r.heldUntil ? ' until ' + crDate(r.heldUntil) : '') : ' → nobody has it yet');
   }
   function crWho(first, sel) {   // the trainers Kian or a head facilitator can choose
-    return '<option value="">' + first + '</option>' + ((CARE && CARE.trainers) || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (sel && t.name === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('');
+    return '<option value="">' + first + '</option>' + ((CARE && CARE.trainers) || []).map(function (t) { return '<option value="' + esc(t.email) + '"' + (sel && t.name === sel ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') + (CR && CR.isReviewer && CR.dueMax ? '<option value="claude"' + (sel === 'Claude' ? ' selected' : '') + '>Claude</option>' : '');
   }
   /* Proof in one box (Kian, 28 Dec 2026). A web link is saved as the link; plain words go under the fix, so nobody has to make a file. */
   var LOOK = 'Where to look: ';
@@ -815,6 +815,7 @@
     // accepted things that are not in the task list (typos, changes to a measure)
     var open = (C.openList || []).map(function (r) { return r.id; }), rest = (C.toFix || []).filter(function (r) { return open.indexOf(r.id) < 0; });
     if (rest.length) h += '<div class="card"><b>You said yes, still to change (' + rest.length + ')</b>' + rest.map(function (r) { return '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>' + esc(r.page) + '</b><div>' + esc(r.what) + '</div><div class="sub">' + crTime(r).split(' → ')[0] + '</div><button class="btn small" data-st="fixed" style="margin-top:8px;width:100%">Mark as done</button></div>'; }).join('') + '</div>';
+    if (C.untaken) h += '<div class="card" style="border-color:#F5C542"><b>' + C.untaken + (C.untaken === 1 ? ' problem' : ' problems') + ' nobody has taken for over 7 days</b><div class="sub" style="margin-top:4px">Give it to a trainer or to Claude below. If this number stays up, you may need trainers with stronger problem-solving skills. Only you see this.</div></div>';
     return h + duPace(C) + '<div class="sub" style="margin:8px 0">Usual time to answer: ' + (k.medianDaysToDecide == null ? 'no data yet' : k.medianDaysToDecide + ' days') + ' (goal: ' + C.replyDays + ' or fewer). Usual time to fix: ' + (k.medianDaysToFix == null ? 'nothing fixed yet' : k.medianDaysToFix + ' days') + '.</div>';
   }
   function crSection() {
@@ -823,7 +824,7 @@
     var C = CR, mon = new Date(C.month + '-01T00:00:00+08:00').toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
     var html = '<div id="crBox"><h2>Make it better, earn points</h2><div class="sub">Lessons, BDIY, IMCC or our systems: anything you can improve. Your choice, after your classes, comments and meetings.</div>' + nextTask() +
       (C.isReviewer ? '@@REVIEW@@<details class="card"><summary style="cursor:pointer;font-weight:700">How it works for trainers</summary>' : '') + '<div class="mg"' + (C.isReviewer ? ' style="border:0;padding:8px 0;margin:0"' : '') + '><h3>How it works</h3><ol class="mg-flow">' +
-      '<li><i>1</i><b>✋ Take a task, choose a deadline</b>' + (C.dueMax ? 'Up to ' + C.claimDays + ' days. It locks. Need longer? Ask Kian.' : 'It is yours for ' + (C.claimDays || 7) + ' days.') + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
+      '<li><i>1</i><b>✋ Take a task, choose a deadline</b>' + (C.dueMax ? 'Up to ' + C.claimDays + ' days. It locks. Need longer? Ask Kian. If he says it is too long, the task opens for everyone.' : 'It is yours for ' + (C.claimDays || 7) + ' days.') + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
       '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code, and where Kian can see it.</li>' +
       '<li><i>3</i><b>🔍 Kian checks it</b>He replies in ' + C.replyDays + ' days.</li></ol>' +
       '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div>' + (C.dueMax ? '<div class="sub" style="margin-top:10px"><b>Missed the deadline?</b> Say why and set a second one. It locks too. Miss that and the task is free for others. Everyone sees the dates. Only you and Kian see your reason.</div>' : '') + '</div>' + (C.isReviewer ? '</details>' : '') +
@@ -942,8 +943,8 @@
       else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
       return;
     }
-    if (d.ok && 'assigned' in d) { CR_MSG = d.assigned ? 'Given to ' + d.assigned + '. They set the deadline. Please tell them: the page does not send a message.' : 'It is a free task again.'; render(); return; }
-    if (d.dueDecided) { CR_MSG = 'Saved. The trainer sees your answer on the page.'; render(); return; }
+    if (d.ok && 'assigned' in d) { CR_MSG = d.assigned === 'Claude' ? 'Given to Claude. Say "fix the tasks given to Claude" in a chat.' : d.assigned ? 'Given to ' + d.assigned + '. They set the deadline. Please tell them: the page does not send a message.' : 'It is a free task again.'; render(); return; }
+    if (d.dueDecided) { CR_MSG = 'Saved. The trainer and everyone else can see it on the page.'; render(); return; }
     if (d.ok && d.due) { duReset(); CR_MSG = d.asked ? 'Sent to Kian. You asked for ' + duOf(d.due) + '. You can start now.' : '🔒 Locked. Your deadline is ' + duOf(d.due) + '.'; render(); return; }
     if (!d.ok && DU_ID && $('duMsg')) { $('duMsg').textContent = d.error || 'Could not save. Please try again.'; $('duSave').disabled = false; $('duSave').textContent = DU.long ? 'Ask Kian' : 'Save and lock'; return; }
     if (d.released) { BACK_ID = ''; CR_MSG = 'Given back. Another trainer can take it now.'; render(); return; }
