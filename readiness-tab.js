@@ -19,7 +19,7 @@
   function badges(s) { return '<h3>' + s.stage + ' badges</h3><div class="rtBgs">' + s.levels.map(function (x, i) { return badge(s, i); }).join('') + '</div>'; }
   function stage(s, k) {
     var r = 5 - notReady(s).length;
-    return '<div class="rtRow" style="margin-top:22px"><h3 style="margin:0">' + esc(s.mine ? s.stage : s.trainer + ', ' + s.stage) + '</h3><span class="rtPill ' + (r === 5 ? 'yes' : 'no') + '">' + (r === 5 ? 'READY' : 'NOT READY') + '</span></div><div class="sub">' + r + ' of 5 levels ready. Finish by ' + fd(s.end) + (s.misses ? '. Missed dates: ' + s.misses : '') + '</div>' +
+    return '<div class="rtRow" style="margin-top:22px"><h3 style="margin:0">' + esc(s.mine ? s.stage : s.trainer + ', ' + s.stage) + '</h3><span class="rtPill ' + (r === 5 ? 'yes' : s.away ? 'away' : 'no') + '">' + (r === 5 ? 'READY' : s.away ? 'AWAY' : 'NOT READY') + '</span></div><div class="sub">' + r + ' of 5 levels ready. Finish by ' + fd(s.end) + (s.misses ? '. Missed dates: ' + s.misses : '') + '</div>' +
       s.levels.map(function (x, i) {
         var d = x.dates, st = x.ready ? 'READY' : 'NOT READY' + (d.permit ? ', PERMIT TO ' + fd(d.permit.to).replace(/ \d{4}$/, '').toUpperCase() : x.late ? ', LATE' : d.pause ? ', DATE PAUSED' : '');
         return '<button type="button" class="rtLv ' + (x.ready ? 'yes' : 'no') + '" data-go="' + k + ',' + i + '"><i aria-hidden="true">' + (x.ready ? '✓' : '✕') + '</i><span><b>' + x.label + '</b> <em>' + st + '</em>' + (x.ready ? '' : '<small>' + esc(cap(x.why.slice(0, 2).join(', '))) + '. Due ' + fd(d.due) + '</small>') + '</span><u aria-hidden="true">›</u></button>';
@@ -28,7 +28,7 @@
   function small(s) { var r = !notReady(s).length; return '<div class="card"><div class="rtRow"><b>' + esc(s.trainer) + ' <span class="sub">' + s.stage + '</span></b><span class="sub">' + (s.away ? 'Away' : r ? '✓ Ready' : 'In progress') + '</span></div><div class="rtMini">' + s.levels.map(function (x, i) { return '<span class="' + (x.ready ? 'y' : '') + '"><b>' + (i ? 'L' + i : 'Found.') + '</b>' + (x.ready ? '✓' : 'Not yet') + '</span>'; }).join('') + '</div></div>'; }
   function big(s, k) {
     var n = notReady(s), w = nextOf(s), asks = s.levels.filter(function (x) { return x.checks.ask; }).length, ps = s.levels.filter(function (x) { return x.dates.pause; }).length;
-    return '<button type="button" class="card rtBig" data-open="' + k + '"><span class="rtRow"><b>' + esc(s.trainer) + ' <span class="sub">' + s.stage + '</span></b><span class="rtPill ' + (s.away || (s.test && !s.mine) ? 'away' : n.length ? 'no' : 'yes') + '">' + (s.test && !s.mine ? 'TEST LOGIN' : s.away ? 'AWAY' : n.length ? 'NOT READY' : 'READY') + '</span></span><span class="rtMini">' + s.levels.map(function (x, i) { return '<span class="' + (x.ready ? 'y' : 'n') + '"><b>' + (i ? 'L' + i : 'Found.') + '</b>' + (x.ready ? '✓ Ready' : '✕ Not') + '</span>'; }).join('') + '</span><span class="sub">' + (lates(s) ? '<b style="color:#FF8A80">' + lates(s) + ' late.</b> ' : '') + (s.away ? 'Checks start when ' + esc(s.trainer) + ' is back. First: ' + w.label + ' by ' + fd(w.dates.due) + '. ' : w ? 'Next: ' + w.label + ' by ' + fd(w.dates.due) + '. ' : '') + 'Missed: ' + s.misses + '. Permits: ' + s.permits + '.' + (asks ? ' <b style="color:#F5C542">Asks for a teach-back.</b>' : '') + (ps && D.kian ? ' <b style="color:#F5C542">Report waiting for you.</b>' : '') + '</span></button>';
+    return '<button type="button" class="card rtBig" data-open="' + k + '"><span class="rtRow"><b>' + esc(s.trainer) + ' <span class="sub">' + s.stage + '</span></b><span class="rtPill ' + (s.away || (s.test && !s.mine) ? 'away' : n.length ? 'no' : 'yes') + '">' + (s.test && !s.mine ? 'TEST LOGIN' : s.away ? 'AWAY' : n.length ? 'NOT READY' : 'READY') + '</span></span><span class="rtMini">' + s.levels.map(function (x, i) { return '<span class="' + (x.ready ? 'y' : 'n') + '"><b>' + (i ? 'L' + i : 'Found.') + '</b>' + (x.ready ? '✓ Ready' : '✕ Not') + '</span>'; }).join('') + '</span><span class="sub">' + (lates(s) ? '<b style="color:#FF8A80">' + lates(s) + ' late.</b> ' : '') + (s.away && s.away.since ? 'Away since ' + fd(s.away.since) + '. Dates have stopped. ' : s.planned ? 'Away from ' + fd(s.planned.since) + '. ' + (w ? 'Next: ' + w.label + ' by ' + fd(w.dates.due) + '. ' : '') : s.away ? 'Dates have stopped. ' : w ? 'Next: ' + w.label + ' by ' + fd(w.dates.due) + '. ' : '') + 'Missed: ' + s.misses + '. Permits: ' + s.permits + '.' + (asks ? ' <b style="color:#F5C542">Asks for a teach-back.</b>' : '') + (ps && D.kian ? ' <b style="color:#F5C542">Report waiting for you.</b>' : '') + '</span></button>';
   }
   function tttCard(s) {
     var o = s.once, t = o.tttLast;
@@ -130,7 +130,8 @@
     D.stages.forEach(function (s, k) { (s.mine ? mine : rest).push({ s: s, k: k }); });
     mine.forEach(function (o) {
       var s = o.s, n = notReady(s), w = nextOf(s);
-      if (!n.length) h += hero('yes', 'READY', 'You are ready to teach all ' + s.stage + ' levels.');
+      if (s.away) h += hero('mid', 'AWAY', 'You are marked as away.', 'Your dates have stopped. They go on when you are back.');
+      else if (!n.length) h += hero('yes', 'READY', 'You are ready to teach all ' + s.stage + ' levels.');
       else {
         h += hero('no', 'NOT READY', 'You are not ready to teach ' + (n.length === 5 ? 'any ' + s.stage + ' level' : s.stage + ' ' + names(n.map(function (x) { return x.label; }))) + '.', "You may keep teaching until each level's date. After that, you only assist at a level that is not ready.");
         h += '<div class="rtFirst"><div class="sub">Do this first</div><b>' + esc(w.steps[0][0]) + '</b><div class="sub">' + esc(w.steps[0][1]) + '</div><button type="button" class="btn" data-go="' + o.k + ',' + s.levels.indexOf(w) + '">See all steps for ' + w.label + '</button></div>';
@@ -150,7 +151,7 @@
     if (D.kian) h += (D.tttOpen ? '<button type="button" class="btn ghost" data-ans="1">TTT quiz questions and answers</button>' : '') + records();
     return h + rules();
   }
-  var KIND = { date: 'chose a date', final: 'date set by Kian', permit: '14-day permit', wrong: 'said something is wrong', answered: 'answered', count: 'counted as missed', ask: 'asked for a teach-back', assist: 'assisted a class', teachback: 'teach-back', observed: 'observed class', own: 'own project checked', bg: 'background check clear', ttt: 'TTT quiz', tttopen: 'quiz opened', pwatch: 'watched a trial', ptrial: 'trial scored', pskill: 'robot check', ppract: 'practice trial', psecond: 'second look', pwork: 'workshop check', pmission: 'camp missions done', pcamp: 'camp walk-through', pok: 'exception', 'void': 'record cancelled' };
+  var KIND = { away: 'away from', back: 'back at work', date: 'chose a date', final: 'date set by Kian', permit: '14-day permit', wrong: 'said something is wrong', answered: 'answered', count: 'counted as missed', ask: 'asked for a teach-back', assist: 'assisted a class', teachback: 'teach-back', observed: 'observed class', own: 'own project checked', bg: 'background check clear', ttt: 'TTT quiz', tttopen: 'quiz opened', pwatch: 'watched a trial', ptrial: 'trial scored', pskill: 'robot check', ppract: 'practice trial', psecond: 'second look', pwork: 'workshop check', pmission: 'camp missions done', pcamp: 'camp walk-through', pok: 'exception', 'void': 'record cancelled' };
   function records() {
     var R = (D.records || []), gone = {}; R.forEach(function (r) { if (r.kind === 'void') gone[r.note] = 1; });
     if (!R.length) return '';
@@ -167,15 +168,23 @@
   var ta = function (id, label, ph) { return '<label>' + label + '<textarea id="' + id + '" rows="2" maxlength="500" placeholder="' + (ph || '') + '"></textarea></label>'; };
   var btn = function (act, text, ghost) { return '<button type="button" class="btn' + (ghost ? ' ghost' : '') + '" data-act="' + act + '">' + text + '</button>'; };
   function dateBox(s, x) {
-    var d = x.dates, t = D.today, h = '<h3>Deadline</h3><div class="card' + (x.late ? ' rtLate' : '') + '"><div class="rtRow"><span class="sub">' + (d.final ? 'Final date, set by Kian' : d.chosen ? (s.mine ? 'Your date' : 'Their date') : 'Last date') + '</span><b>' + (x.late ? '⚠ Late' : d.pause ? '⏸ Paused' : d.chosen ? '🔒 Locked' : 'Not chosen yet') + '</b></div><div class="rtDate">' + fd(d.due) + '</div>' + (d.chosen ? '<div class="sub">Last date for this level: ' + fd(d.company) + '</div>' : '') +
+    var d = x.dates, t = D.today, h = '<h3>Deadline</h3><div class="card' + (x.late ? ' rtLate' : '') + '"><div class="rtRow"><span class="sub">' + (d.final ? 'Final date, set by Kian' : d.chosen ? (s.mine ? 'Your date' : 'Their date') : 'Last date') + '</span><b>' + (s.away ? '⏸ Stopped' : x.late ? '⚠ Late' : d.pause ? '⏸ Paused' : d.chosen ? '🔒 Locked' : 'Not chosen yet') + '</b></div><div class="rtDate">' + (s.away && !s.away.back ? 'Set when back' : fd(d.due)) + '</div>' + (d.chosen ? '<div class="sub">Last date for this level: ' + fd(d.company) + '</div>' : '') +
       (d.hist.length ? '<ul class="sub">' + d.hist.map(function (y) { return '<li>' + fd(y.d) + ': ' + (y.counted ? 'missed. ' : 'moved, not counted. ') + esc(y.why) + (D.kian && !y.counted ? ' <button type="button" class="btn ghost small" data-count="' + esc(y.id) + '">Count as missed</button>' : '') + '</li>'; }).join('') + '</ul>' : '');
-    if (s.mine && !x.ready && !d.pause) {
+    if (s.mine && !x.ready && !d.pause && !s.away) {
       if (x.late && (d.final || d.miss >= 1)) h += '<div class="rtErr">This is your second missed date. Meet Kian to agree the final date.</div>';
       else if (x.late) h += '<label>1. Why was it missed?<select id="rtR"><option value="">Choose a reason</option>' + D.reasons.map(function (r) { return '<option>' + esc(r) + '</option>'; }).join('') + '</select></label>' + ta('rtN', '2. What will you do differently?') + '<label>3. New date, at most ' + D.newDays + ' days from today<input type="date" id="rtD" min="' + t + '" max="' + plus(t, D.newDays) + '"></label>' + btn('date', '🔒 Save and lock');
       else if (!d.chosen) h += '<label>Choose your date, on or before ' + fd(d.company) + '<input type="date" id="rtD" min="' + t + '" max="' + d.company + '" value="' + d.company + '"></label>' + btn('date', '🔒 Save and lock') + '<div class="sub">You cannot change it after you save.</div>';
     }
     if (OPENF === 'date' && ERR) h += '<div class="rtErr" role="alert">' + esc(ERR) + '</div>';
     return h + '</div>';
+  }
+  /* Away (Kian, 29 Dec 2026): marked on the admin login only. */
+  function awayBox(s) {
+    if (!D.kian || !('planned' in s)) return '';
+    var t = D.today, a = s.away, p = s.planned;
+    return '<h3>Only you can do this</h3>' + (a ? form('back', 'Back at work', '<div class="sub">' + esc(s.trainer) + ' is away since ' + fd(a.since) + (a.back ? ', back on ' + fd(a.back) : '') + '. The days away are added to the dates.</div><label>First day back at work<input type="date" id="rtBd" value="' + t + '" min="' + a.since + '" max="' + t + '"></label>' + btn('back', 'Save'))
+      : p ? form('back', 'Away from ' + fd(p.since) + (p.back ? ' to ' + fd(p.back) : ''), '<div class="sub">This has not started yet.</div>' + btn('back', 'Cancel it'))
+      : form('away', 'Mark as away', '<div class="sub">For a longer break. The dates of ' + esc(s.trainer) + ' stop, and the days away are added. For one day off, use Manage, then Mark trainer leave.</div><label>First day away<input type="date" id="rtAwd" value="' + t + '" min="' + plus(t, -90) + '" max="' + plus(t, 90) + '"></label><label>First day back, if you know it<input type="date" id="rtAwb" min="' + plus(t, 1) + '"></label><div class="sub">With a day here, the status ends by itself. If it is empty, tap Back at work when ' + esc(s.trainer) + ' returns.</div>' + btn('away', 'Mark as away')));
   }
   function level(s, i) {
     var x = s.levels[i], d = x.dates, c = x.checks, nm = s.stage + ' ' + x.label, who = s.mine ? 'You are' : esc(s.trainer) + ' is', h = '<button type="button" class="btn ghost" data-up="1">‹ Back</button>';
@@ -227,7 +236,7 @@
     if (!D) { box.innerHTML = '<div class="card sub">Loading readiness…</div>'; return; }
     if (D.error) { box.innerHTML = '<div class="card">Could not load readiness. Please refresh the page.</div>'; return; }
     var s = V.s != null && D.stages[V.s], pr = V.p != null && (D.programmes || [])[V.p];
-    box.innerHTML = Q ? quiz() : V.ans ? answers() : pr && (!pr.small || V.i != null) ? (V.i != null ? prog(pr, pr.items[V.i]) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button><h3>' + esc(pr.trainer) + ': trial classes, workshops and camps</h3>' + pRows(pr, V.p)) : s && !s.small ? (V.l != null ? level(s, V.l) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button>' + hero(notReady(s).length ? 'no' : 'yes', notReady(s).length ? 'NOT READY' : 'READY', esc(s.trainer) + ', ' + s.stage, notReady(s).length ? 'Tap a level to see why and what is next.' : '') + stage(s, V.s) + badges(s)) : list();
+    box.innerHTML = Q ? quiz() : V.ans ? answers() : pr && (!pr.small || V.i != null) ? (V.i != null ? prog(pr, pr.items[V.i]) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button><h3>' + esc(pr.trainer) + ': trial classes, workshops and camps</h3>' + pRows(pr, V.p)) : s && !s.small ? (V.l != null ? level(s, V.l) : '<button type="button" class="btn ghost" data-up="1">‹ All trainers</button>' + hero(s.away ? 'mid' : notReady(s).length ? 'no' : 'yes', s.away ? 'AWAY' : notReady(s).length ? 'NOT READY' : 'READY', esc(s.trainer) + ', ' + s.stage, notReady(s).length ? 'Tap a level to see why and what is next.' : '') + (MSG ? '<div class="card" role="status" style="color:var(--teal)">' + esc(MSG) + '</div>' : '') + awayBox(s) + stage(s, V.s) + badges(s)) : list();
   }
   function top() { var h = document.querySelector('.wrap h1'); if (h) h.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); }
   function save(p, f) { if (BUSY) return; BUSY = true; OPENF = f; ERR = ''; MSG = ''; send('rt-save', p); }
@@ -245,7 +254,7 @@
     if (p = g('data-tg')) { TG = p; ERR = MSG = OPENF = ''; render(); return; }
     if (p = g('data-prog')) { if (g('data-look')) TG = g('data-look'); p = p.split(','); V = { s: null, l: null, p: +p[0], i: +p[1] }; ERR = MSG = OPENF = ''; render(); top(); return; }
     if (p = g('data-popen')) { V = { s: null, l: null, p: +p, i: null }; ERR = MSG = OPENF = ''; render(); top(); return; }
-    if (p = g('data-open')) { V = { s: +p, l: null, p: null, i: null }; render(); top(); return; }
+    if (p = g('data-open')) { V = { s: +p, l: null, p: null, i: null }; ERR = MSG = OPENF = ''; render(); top(); return; }
     if (g('data-ans')) { V.ans = 1; ERR = ''; render(); top(); return; }
     if (g('data-quiz')) { Q = { i: 0, a: {} }; BUSY = false; ERR = ''; render(); top(); send('rt-quiz'); return; }
     if (p = g('data-o')) { var q = Q.quiz[Q.i]; Q.a[q.id] = q.options[+p]; render(); return; }
@@ -267,7 +276,12 @@
       if (a === 'pok') Object.assign(Z, { day: val('rtXd'), note: val('rtXn') });
       b.disabled = true; b.setAttribute('data-was', b.textContent); b.textContent = 'Saving…'; save(Z, a); return;
     }
-    var s = D && D.stages[V.s], x = s && V.l != null && s.levels[V.l]; if (!x) return;
+    var s = D && D.stages[V.s], x = s && V.l != null && s.levels[V.l];
+    if (s && !x && /^(away|back)$/.test(g('data-act') || '')) {
+      var A = { trainer: s.trainer, course: s.course, level: '', kind: g('data-act') }; if (A.kind === 'away') { A.day = val('rtAwd'); A.back = val('rtAwb'); } else A.day = val('rtBd');
+      b.disabled = true; b.setAttribute('data-was', b.textContent); b.textContent = 'Saving…'; save(A, A.kind); return;
+    }
+    if (!x) return;
     var P = { trainer: s.trainer, course: s.course, level: x.key };
     if (p = g('data-count')) { b.disabled = true; save(Object.assign(P, { kind: 'count', id: p }), 'date'); return; }
     var k = g('data-act'); if (!k) return; P.kind = k;
@@ -282,7 +296,7 @@
     if (k === 'teachback') Object.assign(P, { note: val('rtTn'), topics: TB.t.map(function (t, i) { return { t: t, pts: [0, 1, 2].map(function (m) { return box.querySelector('[data-tb="' + i + ',' + m + '"]').checked; }) }; }) });
     b.disabled = true; b.setAttribute('data-was', b.textContent); b.textContent = 'Saving…'; save(P, k);
   });
-  var SAID = { date: '🔒 Saved. The date is locked.', final: 'Saved. The new date is set.', permit: 'Permit given.', wrong: 'Sent to Kian. Your date is paused.', answered: 'Sent. The date runs again.', ask: 'Sent. Your checker will agree a time with you.', assist: 'Saved.', teachback: 'Saved.', observed: 'Saved.', bg: 'Saved.', own: 'Saved.', count: 'Counted as missed.', pwatch: 'Saved.', ptrial: 'Trial score saved.', pskill: 'Robot check saved.', ppract: 'Practice trial saved.', psecond: 'Second look saved.', pwork: 'Workshop check saved.', pmission: 'Saved.', pcamp: 'Saved.', pok: 'Exception given.' };
+  var SAID = { away: 'Marked as away. The dates have stopped.', back: 'Saved. The dates go on.', date: '🔒 Saved. The date is locked.', final: 'Saved. The new date is set.', permit: 'Permit given.', wrong: 'Sent to Kian. Your date is paused.', answered: 'Sent. The date runs again.', ask: 'Sent. Your checker will agree a time with you.', assist: 'Saved.', teachback: 'Saved.', observed: 'Saved.', bg: 'Saved.', own: 'Saved.', count: 'Counted as missed.', pwatch: 'Saved.', ptrial: 'Trial score saved.', pskill: 'Robot check saved.', ppract: 'Practice trial saved.', psecond: 'Second look saved.', pwork: 'Workshop check saved.', pmission: 'Saved.', pcamp: 'Saved.', pok: 'Exception given.' };
   window.RT = {
     receive: function (d) {
       if (!d) return false;
