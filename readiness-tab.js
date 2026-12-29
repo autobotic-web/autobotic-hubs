@@ -32,8 +32,8 @@
   }
   function tttCard(s) {
     var o = s.once, t = o.tttLast;
-    return '<h3>TTT check</h3><div class="card"><b>' + (o.ttt ? '✓ Passed. Next one by ' + fd(o.tttUntil) : t && !t.ok ? '✕ Not passed yet' : o.tttUntil ? '✕ Time to take it again' : 'Not taken yet') + '</b><div class="sub">' + (t && !t.ok ? 'Read these topics in the Trainer Handbook again: ' + esc(names(t.topics.filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }))) + '.' : '21 questions on safety, conduct and how we teach. About 10 minutes. Every 6 months.') + '</div>' +
-      (D.tttOpen ? '<button type="button" class="btn' + (o.ttt ? ' ghost' : '') + '" data-quiz="1">' + (t ? 'Take it again' : 'Start the quiz') + '</button>' : '<div class="sub" style="margin-top:8px">Opens soon: Kian is checking the questions.</div>') + '</div>';
+    return '<h3>TTT check</h3><div class="card"><b>' + (o.ttt ? '✓ Passed. Next one by ' + fd(o.tttUntil) : t && !t.ok ? '✕ Not passed yet' : o.tttUntil ? '✕ Time to take it again' : 'Not taken yet') + '</b><div class="sub">' + (t && !t.ok ? 'Read these topics in the Trainer Handbook again: ' + esc(names(t.topics.filter(function (x) { return !x.ok; }).map(function (x) { return x.label; }))) + '.' : (D.tttCount || 21) + ' questions on safety, conduct and how we teach. About 15 minutes. Every 6 months.') + '</div>' +
+      (D.tttOpen && D.tttWait ? '<div class="sub" style="margin-top:8px">You can try again on ' + fd(D.tttWait) + '.</div>' : D.tttOpen ? '<button type="button" class="btn' + (o.ttt ? ' ghost' : '') + '" data-quiz="1">' + (t ? 'Take it again' : 'Start the quiz') + '</button>' : '<div class="sub" style="margin-top:8px">Opens soon: Kian is checking the questions.</div>') + '</div>';
   }
   /* Trial classes, workshops and holiday camps (Kian, 29 Dec 2026). Rules: programmeCore.js. */
   var short = function (d) { return fd(d).replace(/ \d{4}$/, ''); };
@@ -118,7 +118,7 @@
     if (D.kian) {
       var r = rest.filter(function (o) { return !notReady(o.s).length; }).length, lt = rest.filter(function (o) { return lates(o.s); }).length;
       h += hero(r === rest.length ? 'yes' : 'no', r + ' of ' + rest.length + ' READY', r === rest.length ? 'Every trainer is ready for their stage.' : (rest.length - r) + ' trainer stages are not ready.', lt ? lt + ' with a late level, shown first.' : 'Nothing is late today.');
-      if (!D.tttOpen) h += '<div class="rtFirst"><div class="sub">Do this first</div><b>Check the TTT quiz answers</b><div class="sub">Trainers cannot take the quiz until you say the answers are right.</div><button type="button" class="btn" data-ans="1">Read the 21 questions</button></div>';
+      if (!D.tttOpen) h += '<div class="rtFirst"><div class="sub">Do this first</div><b>Check the TTT quiz answers</b><div class="sub">Trainers cannot take the quiz until you say the answers are right.</div><button type="button" class="btn" data-ans="1">Read the ' + D.answers.length + ' questions</button></div>';
     }
     if (D.kian || D.max) { rest.sort(function (a, b) { return lates(b.s) - lates(a.s) || a.k - b.k; }); h += '<h3>' + (D.kian ? 'Tap a trainer' : 'Other trainers') + '</h3>' + rest.map(function (o) { return big(o.s, o.k); }).join(''); }
     else if (rest.length) h += '<details class="card" style="margin-top:22px"><summary>See other trainers</summary>' + rest.map(function (o) { return small(o.s); }).join('') + '</details>';
@@ -163,7 +163,7 @@
     else if (d.reply) h += '<div class="card"><b>Kian answered</b><div>' + esc(d.reply) + '</div></div>';
     if (!x.ready) {
       h += '<h3>What to do next</h3>' + x.steps.map(function (z, j) { return '<div class="rtStep' + (j ? '' : ' now') + '"><i>' + (j + 1) + '</i><span>' + (j ? '' : '<em>Start here</em>') + '<b>' + esc(z[0]) + '</b><small>' + esc(z[1]) + '</small></span></div>'; }).join('');
-      if (s.mine && x.steps.some(function (z) { return /TTT check/.test(z[0]); }) && D.tttOpen) h += '<button type="button" class="btn ghost" data-quiz="1">Start the TTT quiz</button>';
+      if (s.mine && x.steps.some(function (z) { return /TTT check/.test(z[0]); }) && D.tttOpen && !D.tttWait) h += '<button type="button" class="btn ghost" data-quiz="1">Start the TTT quiz</button>';
       if (s.mine && !(c.teach && c.teach.ok)) h += c.ask ? '<div class="card sub">✓ You asked for a teach-back on ' + fd(c.ask) + '. ' + x.checker + ' will agree a time with you.</div>' : btn('ask', 'Ask for my teach-back', 1);
     }
     h += dateBox(s, x);
@@ -187,13 +187,13 @@
     return '<div class="sub">Picked at random. Tick what they did. Pass is 7 of 9, with at least 1 on each.</div>' + TB.t.map(function (t, k) { return '<fieldset><legend>' + esc(t) + '</legend>' + ["Explained it in a child's words", 'Found the fault without touching the kit', 'Said what the child should do next'].map(function (q, m) { return '<label class="rtCk"><input type="checkbox" data-tb="' + k + ',' + m + '">' + q + '</label>'; }).join('') + '</fieldset>'; }).join('') + '<div id="rtSum"><b>0 of 9</b></div>' + ta('rtTn', 'What to practise') + btn('teachback', 'Save');
   }
   function answers() {
-    return '<button type="button" class="btn ghost" data-up="1">‹ Back</button><h3>TTT quiz: questions and answers</h3><div class="sub">Child protection: all 6 right. Each other topic: 4 of 5. Trainers never see this list.</div>' + D.answers.map(function (q, i) { return '<div class="card"><div class="sub">' + (i + 1) + '. ' + q.topic + ' · Handbook ' + q.ref + '</div><b>' + esc(q.q) + '</b><div style="color:var(--teal);margin-top:6px">✓ ' + esc(q.a) + '</div>' + q.wrong.map(function (w) { return '<div class="sub">✕ ' + esc(w) + '</div>'; }).join('') + '</div>'; }).join('') +
+    return '<button type="button" class="btn ghost" data-up="1">‹ Back</button><h3>TTT quiz: questions and answers</h3><div class="sub">Child protection: all 6 right. Safety: 7 of 8. Conduct: 6 of 7. Teaching: 7 of 8. After a fail, a trainer waits until the next day. Trainers never see this list.</div>' + D.answers.map(function (q, i) { return '<div class="card"><div class="sub">' + (i + 1) + '. ' + q.topic + ' · Handbook ' + q.ref + (q.isNew ? ' · <b style="color:#F5C542">New</b>' : '') + '</div><b>' + esc(q.q) + '</b><div style="color:var(--teal);margin-top:6px">✓ ' + esc(q.a) + '</div>' + q.wrong.map(function (w) { return '<div class="sub">✕ ' + esc(w) + '</div>'; }).join('') + '</div>'; }).join('') +
       (D.tttOpen ? '<div class="card">✓ The quiz is open for trainers.</div>' : '<button type="button" class="btn" data-openq="1">I checked the answers. Open the quiz</button>') + '<button type="button" class="btn ghost" data-quiz="1">Try the quiz yourself</button>' + (ERR ? '<div class="rtErr">' + esc(ERR) + '</div>' : '');
   }
   function quiz() {
     var h = '<button type="button" class="btn ghost" data-up="1">‹ Leave the quiz</button>';
     if (Q.error) return h + '<div class="card">' + esc(Q.error) + '</div>';
-    if (Q.res) return h + (Q.res.pass ? hero('yes', 'PASSED', 'You passed the TTT check.', 'Next one in 6 months.') : hero('no', 'NOT YET', 'Read the topics marked ✕ in the Trainer Handbook, then try again.')) + '<div class="card">' + Q.res.topics.map(function (t) { return '<div class="rtRow"><span>' + (t.ok ? '✓ ' : '✕ ') + t.label + '</span><b>' + t.n + ' of ' + t.of + ' <span class="sub">need ' + t.need + '</span></b></div>'; }).join('') + '</div>' + (Q.res.saved ? '' : '<div class="sub">Your own try is not saved.</div>') + (Q.res.pass ? '' : '<button type="button" class="btn" data-quiz="1">Try again</button>');
+    if (Q.res) return h + (Q.res.pass ? hero('yes', 'PASSED', 'You passed the TTT check.', 'Next one in 6 months.') : hero('no', 'NOT YET', 'Read the topics marked ✕ in the Trainer Handbook, then try again tomorrow.')) + '<div class="card">' + Q.res.topics.map(function (t) { return '<div class="rtRow"><span>' + (t.ok ? '✓ ' : '✕ ') + t.label + '</span><b>' + t.n + ' of ' + t.of + ' <span class="sub">need ' + t.need + '</span></b></div>'; }).join('') + '</div>' + (Q.res.saved ? '' : '<div class="sub">Your own try is not saved.</div>') + (Q.res.pass || Q.res.saved ? '' : '<button type="button" class="btn" data-quiz="1">Try again</button>');
     if (!Q.quiz) return h + '<div class="card sub">Loading the questions…</div>';
     var q = Q.quiz[Q.i], n = Q.quiz.length;
     return h + '<div class="sub" style="margin-top:14px">Question ' + (Q.i + 1) + ' of ' + n + '</div><div class="rtBar"><i style="width:' + Math.round(100 * (Q.i + 1) / n) + '%"></i></div><h3 style="font-size:20px">' + esc(q.q) + '</h3>' + q.options.map(function (o, k) { return '<button type="button" class="rtOpt' + (Q.a[q.id] === o ? ' on' : '') + '" aria-pressed="' + (Q.a[q.id] === o) + '" data-o="' + k + '">' + esc(o) + '</button>'; }).join('') +
