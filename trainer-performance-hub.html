@@ -228,6 +228,15 @@
   .mg summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 15px; list-style: none; } .mg summary::-webkit-details-marker { display: none; }
   .mg summary::after { content: '＋'; color: var(--teal); } .mg details[open] > summary::after { content: '－'; }
   @media (prefers-reduced-motion: no-preference) { .mg-bar.play u { animation: mgfill 1.6s ease-out both; } @keyframes mgfill { from { transform: scaleX(0); } } }
+.duBox{background:rgba(0,201,167,.07);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}
+.duQ{font-weight:700;margin-bottom:8px}.duL+.duQ{margin-top:14px}
+.duG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.duB{min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:6px}
+.duB small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:2px}.duB.wide{grid-column:1/-1;min-height:52px}
+.duB.on{background:var(--teal);border-color:var(--teal);color:#0B1120}.duB:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.duL{display:block;font-weight:700;margin-top:14px}.duL input,.duL textarea,.duL select{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:#0B1120;color:#fff;font:inherit;font-weight:400;font-size:16px;color-scheme:dark}
+.duN{margin:14px 0 4px}.duBox[hidden]{display:none}
+.duH{margin-top:8px;border-left:3px solid var(--line);padding-left:10px;font-size:14px}.duH div{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}.duH span{flex:1 1 120px;opacity:.85}.duH em{font-style:normal}.duH p{margin:2px 0 6px;opacity:.85}
 </style>
 </head>
 <body>
@@ -621,6 +630,67 @@
   var CR_STATUS = { 'new': 'Waiting for Kian', accepted: 'Accepted', fixed: 'Fixed', duplicate: 'Duplicate (0 pts)', not_issue: 'Not an issue (0 pts)' };
   function crType(k) { return ((CR && CR.types) || []).filter(function (t) { return t.key === k; })[0] || { label: k, points: 0 }; }
   function crDate(t) { return t ? new Date(t).toLocaleDateString('en-MY', { day: 'numeric', month: 'short' }) : ''; }
+  /* Locked deadlines (Kian, 29 Dec 2026). One tap for a date up to claimDays; longer = a reason and Kian's yes. */
+  var DU_ID = '', DU = { d: '', w: '', long: false };
+  function duDay(n) { var t = new Date(Date.now() + 8 * 3600000 + n * 86400000); return t.toISOString().slice(0, 10); }
+  function duName(iso) { return new Date(iso + 'T12:00:00+08:00').toLocaleDateString('en-MY', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kuala_Lumpur' }); }
+  function duOf(t) { return duName(new Date(new Date(t).getTime() + 8 * 3600000).toISOString().slice(0, 10)); }
+  function duPick(second) {
+    var n = CR.claimDays || 3, h = '<div class="duQ">' + (second ? '2. Your second deadline' : 'When will you finish it?') + '</div><div class="duG" role="group" aria-label="Choose your deadline">';
+    for (var i = 1; i <= n; i++) h += '<button type="button" class="duB' + (!DU.long && DU.d === duDay(i) ? ' on' : '') + '" aria-pressed="' + (!DU.long && DU.d === duDay(i)) + '" data-du="' + duDay(i) + '">' + (i === 1 ? 'Tomorrow' : 'In ' + i + ' days') + '<small>' + duName(duDay(i)) + '</small></button>';
+    h += '<button type="button" class="duB wide' + (DU.long ? ' on' : '') + '" aria-pressed="' + DU.long + '" data-du="long">I need longer<small>Kian must say yes</small></button></div>';
+    if (DU.long) h += '<label class="duL">Which day?<input type="date" id="duDate" min="' + duDay(n + 1) + '" max="' + duDay(CR.dueMax || 14) + '" value="' + esc(DU.d) + '"></label>' + (second ? '' : '<label class="duL">Why do you need longer?<textarea id="duWhy" rows="2" maxlength="500" placeholder="Example: I must test it with the kit in Sunday class">' + esc(DU.w) + '</textarea></label>');
+    return h;
+  }
+  function duLock() { return DU.d ? '<div class="duN" id="duN">🔒 ' + (DU.long ? 'You ask Kian for <b>' + duName(DU.d) + '</b>.' : 'Your deadline: <b>' + duName(DU.d) + '</b>.') + ' You cannot change it after you save.</div>' : '<div class="duN" id="duN">🔒 It locks when you save.</div>'; }
+  function duForm(r) {
+    var second = r.missed;
+    return '<div class="duBox" id="duBox">' + (second ? '<label class="duL" style="margin-top:0">1. What stopped you?<textarea id="duWhy" rows="2" maxlength="500" placeholder="Example: I could not test it, the kit was at another centre">' + esc(DU.w) + '</textarea></label>' : '') + duPick(second) + duLock() +
+      '<div class="sub" id="duMsg" role="alert" style="color:var(--ap)"></div><button class="btn" id="duSave" data-id="' + esc(r.id) + '">' + (DU.long ? 'Ask Kian' : 'Save and lock') + '</button><button class="btn ghost" id="duNo">Cancel</button></div>';
+  }
+  function duMiss(d, w, long, second) {
+    if (second && String(w || '').trim().length < 10) return 'Write what stopped you, in a few words.';
+    if (!d) return 'Choose your deadline.';
+    if (long && String(w || '').trim().length < 10) return 'Write why you need longer, in a few words.';
+    return '';
+  }
+  function duLine(r) {   // every deadline on this task: anyone can see the dates; the reason shows only to the trainer and Kian
+    var D = r.dues || []; if (!D.length) return '';
+    var T = { met: ['✓ on time', 'var(--teal)'], missed: ['✕ missed', 'var(--ap,#FF8A65)'], open: ['🔒 locked', 'var(--teal)'], asks: ['⏳ waiting for Kian', '#F5C542'], back: ['given back', 'inherit'] };
+    return '<div class="duH">' + D.map(function (x) { var t = T[x.state] || T.open; return '<div><span>' + esc(x.name) + ' · deadline ' + x.no + '</span><b>' + duOf(x.due) + '</b><em style="color:' + t[1] + '">' + t[0] + '</em></div>' + (x.why ? '<p>“' + esc(x.why) + '”</p>' : ''); }).join('') + '</div>';
+  }
+  function duQueue(C) {   // Kian: yes or no to a longer deadline
+    return (C.dueQueue || []).map(function (r) {
+      return '<div class="dec duDec" data-id="' + esc(r.id) + '"><div class="hd"><span>⏰ ' + esc(r.heldBy) + ' asks for more time</span></div><div class="bd"><h4>' + esc(r.page) + '</h4><div class="what"><small>Wants until</small><b style="font-size:20px">' + duOf(r.heldUntil) + '</b></div><div class="what"><small>Why</small>' + esc(r.dueWhy) + '</div>' +
+        '<button class="btn" data-dq="1">✓ Yes, until ' + duOf(r.heldUntil) + '</button><button class="btn ghost" data-dq="0">✕ No, keep it to ' + (C.claimDays || 3) + ' days</button><details style="margin-top:10px"><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">See the problem</summary><div class="what">' + esc(r.what) + '</div>' + duLine(r) + '</details></div></div>';
+    }).join('');
+  }
+  function duPace(C) {
+    var P = C.pace || []; if (!P.length) return '';
+    return '<details class="card"><summary style="cursor:pointer;font-weight:700">How long each trainer takes</summary><div class="sub" style="margin-top:4px">Only you see this. Days run from taking the task to sending the fix you accepted.</div><table class="ct"><tr><th></th><th>Solved</th><th>Usual days</th><th>Missed</th></tr>' + P.map(function (x) { return '<tr><td>' + esc(x.name) + '</td><td>' + x.solved + '</td><td>' + (x.days == null ? '–' : x.days < 1 ? 'under 1' : x.days) + '</td><td>' + x.missed + '</td></tr>'; }).join('') + '</table></details>';
+  }
+  function duReset() { DU_ID = ''; DU = { d: '', w: '', long: false }; }
+  function wireDu() {
+    var keep = function () { if ($('duWhy')) DU.w = $('duWhy').value; if ($('duDate')) DU.d = $('duDate').value; };
+    Array.prototype.forEach.call(document.querySelectorAll('.duGo'), function (b) { b.onclick = function () { duReset(); DU_ID = b.getAttribute('data-id'); SV_ID = ''; BACK_ID = ''; CR_MSG = ''; render(); if ($('duBox')) $('duBox').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('#duBox [data-du]'), function (b) { b.onclick = function () { keep(); var v = b.getAttribute('data-du'), was = DU.long; DU.long = v === 'long'; DU.d = DU.long ? (was ? DU.d : '') : v; render(); }; });
+    if ($('duBox') && $('duDate')) $('duDate').onchange = function () { DU.d = this.value; $('duN').innerHTML = DU.d ? '🔒 You ask Kian for <b>' + duName(DU.d) + '</b>. You cannot change it after you save.' : '🔒 It locks when you save.'; };
+    if ($('duBox') && $('duWhy')) $('duWhy').oninput = function () { DU.w = this.value; };
+    if ($('duNo')) $('duNo').onclick = function () { duReset(); render(); };
+    if ($('duSave')) $('duSave').onclick = function () {
+      keep(); var id = this.getAttribute('data-id'), row = ((CR && CR.openList) || []).filter(function (r) { return r.id === id; })[0] || {}, m = duMiss(DU.d, DU.w, DU.long, row.missed);
+      if (m) { $('duMsg').textContent = m; return; }
+      this.disabled = true; this.textContent = 'Saving…';
+      try { parent.postMessage({ source: 'cr-claim', payload: { id: id, due: DU.d, why: DU.w } }, '*'); } catch (e) {}
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('.duDec [data-dq]'), function (b) { b.onclick = function () { b.disabled = true; b.textContent = 'Saving…'; try { parent.postMessage({ source: 'cr-due-review', payload: { id: b.closest('.duDec').getAttribute('data-id'), yes: b.getAttribute('data-dq') === '1' } }, '*'); } catch (e) {} }; });
+    // the report form: the date boxes show only when "I will fix this myself" is ticked
+    var k = document.querySelector('#crForm [data-keep]'), kb = $('kpBox');
+    if (k && kb) {
+      k.onchange = function () { kb.hidden = !k.checked; };
+      $('kpDay').onchange = function () { $('kpLong').hidden = $('kpDay').value !== 'long'; };
+    }
+  }
   /* Open reports that anyone can solve (Kian, 27 Dec 2026): the solver gets the points. */
   var SV_ID = '', SV_TEXT = '', SV_LINK = '', OTHER_OPEN = false, BACK_ID = '';
   function crOpenList() {
@@ -628,29 +698,34 @@
     var one = function (r) {
       var t = crType(r.finalType || r.type), st, act = '';
       if (r.pending) st = '⏳ Fix sent by ' + esc(r.heldByMe ? 'you' : r.heldBy) + ', waiting for Kian';
-      else if (r.held) st = (r.heldByMe ? 'Next: write your fix' : 'Taken by ' + esc(r.heldBy)) + (r.heldUntil ? (r.heldByMe ? ' by ' : ', until ') + crDate(r.heldUntil) : '');
+      else if (r.missed) st = r.heldByMe ? '<b style="color:var(--ap,#FF8A65)">You missed your deadline.</b> Say why and set a second one by ' + duOf(r.heldUntil) + ', or the task becomes free.' : esc(r.heldBy) + ' missed the deadline and must set a second one';
+      else if (r.asks) st = r.heldByMe ? '⏳ You asked for ' + duOf(r.heldUntil) + '. Kian will say yes or no. You can start now.' : 'Taken by ' + esc(r.heldBy) + ', who asked for more time';
+      else if (r.held) st = (r.heldByMe ? (r.needDate && CR.dueMax ? 'Next: set your deadline' : 'Next: write your fix') : 'Taken by ' + esc(r.heldBy)) + (r.heldUntil && !(r.needDate && r.heldByMe && CR.dueMax) ? (r.heldByMe ? ' by ' : ', until ') + (CR.dueMax ? duOf(r.heldUntil) : crDate(r.heldUntil)) : '');
       else st = r.daysOpen > (CR.claimDays || 7) ? '<span style="color:var(--ap,#FF8A65)">Nobody has taken this for ' + r.daysOpen + ' days</span>' : '';
       if (r.held && !r.pending && r.assignedBy) st += ' · given by ' + esc(r.assignedBy);
       if (SV_ID === r.id) act = '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step that can be pasted in<textarea id="svText" rows="4" placeholder="Example: Step 4 should say: connect the signal wire to pin D9, not D6." maxlength="1500" style="width:100%;margin-top:4px;' + SEL + '">' + esc(SV_TEXT) + '</textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">👀 Where can Kian see it?<input id="svLink" maxlength="500" placeholder="Paste a link, or write: Lesson 3, step 4" aria-describedby="svMsg" value="' + esc(SV_LINK) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '"></label>' +
-        '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Close, keep the task</button></div><div class="sub" id="svMsg" style="margin-top:6px">It is yours for ' + (CR.claimDays || 7) + ' days. Not sent by then? It opens for others again, and you lose no points.</div>';
+        '<div style="display:flex;gap:8px;margin-top:10px"><button class="tab on" id="svSend" data-id="' + esc(r.id) + '">Send my fix</button><button class="tab" id="svCancel">Close, keep the task</button></div><div class="sub" id="svMsg" style="margin-top:6px">' + (CR.dueMax && r.heldUntil ? '🔒 Your deadline: ' + duOf(r.heldUntil) + '. Miss it and you must say why and set a second one.' : 'It is yours for ' + (CR.claimDays || 7) + ' days.') + '</div>';
+      else if (DU_ID === r.id && !r.pending) act = duForm(r);
+      else if (!r.held && r.had && CR.dueMax) act = '<div class="sub" style="margin-top:8px">You had this task before. Ask Kian if you want it again.</div>';
+      else if (CR.dueMax && !r.pending && (!r.held || r.heldByMe && (r.missed || r.needDate))) act = '<button class="btn duGo" data-id="' + esc(r.id) + '">' + (r.missed ? 'Say why and set a second deadline' : r.held ? 'Set my deadline' : 'Take this task (' + t.points + ' pts)') + '</button>';
       else if (!r.pending && (!r.held || r.heldByMe)) act = !r.heldByMe ? '<button class="btn svGo" data-id="' + esc(r.id) + '" data-held="0">Take this task (' + t.points + ' pts)</button>'
         : BACK_ID === r.id ? '<div class="sub" style="margin-top:8px">Give this task back? Another trainer can then take it. You lose no points.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="btn small svBackYes" data-id="' + esc(r.id) + '">Yes, give it back</button><button class="btn ghost small svBackNo">No, keep it</button></div>'
         : '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn small svGo" data-id="' + esc(r.id) + '" data-held="1">Write my fix</button>' + (CR.canRelease ? '<button class="btn ghost small svBack" data-id="' + esc(r.id) + '">Give it back</button>' : '') + '</div>';
       return '<div class="svRow" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><div class="item"><span><b>' + esc(r.page) + '</b> <span class="sub">· ' + esc(t.label) + ' · found by ' + esc(r.reporter) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>' +
         '<div style="margin-top:4px;white-space:pre-wrap">' + esc(r.what) + '</div>' + (r.link ? '<div class="sub" style="margin-top:4px"><a href="' + esc(r.link) + '" target="_blank" rel="noopener" style="color:var(--teal)">Screenshot</a></div>' : '') +
         (r.solutionStatus === 'back' || r.solutionStatus === 'reopened' ? '<div class="sub" style="margin-top:4px">' + (r.solutionStatus === 'back' ? 'An earlier fix was not good enough' : 'The problem came back after an earlier fix') + (r.fixNote ? ': ' + esc(r.fixNote) : '') + '.</div>' : '') +
-        (r.held || r.pending ? '<div class="trk"><span class="ok">✓ Taken</span><span class="' + (r.pending ? 'ok">✓ Fix written' : 'now">Write the fix') + '</span><span' + (r.pending ? ' class="now"' : '') + '>Kian decides</span></div>' : '') + '<div class="sub" style="margin-top:4px">' + crTime(r) + '</div>' + (st ? '<div class="sub" style="margin-top:4px">' + st + '</div>' : '') + act +
+        (r.held || r.pending ? '<div class="trk"><span class="ok">✓ Taken</span><span class="' + (r.pending ? 'ok">✓ Fix written' : 'now">Write the fix') + '</span><span' + (r.pending ? ' class="now"' : '') + '>Kian decides</span></div>' : '') + '<div class="sub" style="margin-top:4px">' + crTime(r) + '</div>' + (st ? '<div class="sub" style="margin-top:4px">' + st + '</div>' : '') + duLine(r) + act +
         (CR.canAssign && !r.pending && CARE && (CARE.trainers || []).length ? '<label class="sub" style="display:block;margin-top:10px">Give this task to<select data-assign="' + esc(r.id) + '" style="width:100%;min-height:44px;margin-top:4px;' + SEL + '">' + crWho('Anyone: free task', r.held ? r.heldBy : '') + '</select></label>' : '') + '</div>';
     };
     var mine = L.filter(function (r) { return r.heldByMe; }), free = L.filter(function (r) { return !r.held && !r.pending; }), other = L.filter(function (r) { return !r.heldByMe && (r.held || r.pending); });
     return (mine.length ? '<div class="card"><b>Your tasks (' + mine.length + ')</b>' + mine.map(one).join('') + '</div>' : '') +
-      '<div class="card"><b>Free tasks: take one (' + free.length + ')</b>' + (free.length ? '<div class="sub">Oldest first. Taking a task keeps it for you for ' + (CR.claimDays || 7) + ' days.' + (CR.canRelease ? ' You can give it back at any time.' : '') + '</div>' + free.map(one).join('') : '<div class="sub" style="margin-top:6px">No free task now. Seen a problem in a lesson? Report it below.</div>') + '</div>' +
+      '<div class="card"><b>Free tasks: take one (' + free.length + ')</b>' + (free.length ? '<div class="sub">Oldest first. ' + (CR.dueMax ? 'Take one and choose your deadline.' : 'Taking a task keeps it for you for ' + (CR.claimDays || 7) + ' days.') + (CR.canRelease ? ' You can give it back at any time.' : '') + '</div>' + free.map(one).join('') : '<div class="sub" style="margin-top:6px">No free task now. Seen a problem in a lesson? Report it below.</div>') + '</div>' +
       (other.length ? '<details class="card" id="crOther"' + (OTHER_OPEN ? ' open' : '') + '><summary style="cursor:pointer;font-weight:700">With another trainer or Kian (' + other.length + ')</summary>' + other.map(one).join('') + '</details>' : '');
   }
   function nextTask() {
     var L = CR.openList || [], m = L.filter(function (r) { return r.heldByMe && !r.pending; })[0], w = L.filter(function (r) { return r.heldByMe && r.pending; }).length, f = L.filter(function (r) { return !r.held && !r.pending; }).length, k = CR.isReviewer ? crWaiting() : 0;
-    var t = k ? ['Check what is waiting for you (' + k + ')', 'Trainers are waiting for your reply. Start with number 1.'] : m ? ['Write your fix: ' + esc(m.page), 'By ' + crDate(m.heldUntil) + '.' + (CR.canRelease ? ' Or give it back.' : '')] : w ? ['Wait for Kian', 'Your fix is sent. You can take another task.'] : f ? ['Take a free task', f + ' waiting below.'] : ['Look for a problem in your next class', 'No task is waiting. Report what you see.'];
+    var t = k ? ['Check what is waiting for you (' + k + ')', 'Trainers are waiting for your reply. Start with number 1.'] : m && m.missed ? ['Set a second deadline: ' + esc(m.page), 'You missed the first one. Say why, by ' + duOf(m.heldUntil) + '.'] : m && m.needDate && CR.dueMax ? ['Set your deadline: ' + esc(m.page), 'Kian gave you this task.'] : m ? ['Write your fix: ' + esc(m.page), 'By ' + crDate(m.heldUntil) + '.' + (CR.canRelease ? ' Or give it back.' : '')] : w ? ['Wait for Kian', 'Your fix is sent. You can take another task.'] : f ? ['Take a free task', f + ' waiting below.'] : ['Look for a problem in your next class', 'No task is waiting. Report what you see.'];
     return '<div class="nx">👉 Do this next<b>' + t[0] + '</b>' + t[1] + '</div>';
   }
   function wireWhen() {   // show the extra boxes only for the answer that needs them
@@ -659,6 +734,7 @@
     });
   }
   function wireSv() {
+    wireDu();
     Array.prototype.forEach.call(document.querySelectorAll('[data-dc]'), function (b) { b.onclick = function () { var id = b.closest('.dec').getAttribute('data-id'); DC_OPEN[id] = b.getAttribute('data-dc'); render(); }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-other]'), function (d) { d.ontoggle = function () { DC_OTHER[d.getAttribute('data-other')] = d.open; }; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-assign]'), function (x) { x.onchange = function () { x.disabled = true; try { parent.postMessage({ source: 'cr-assign', payload: { id: x.getAttribute('data-assign'), assignTo: x.value } }, '*'); } catch (e) {} }; });
@@ -706,12 +782,12 @@
   var LOOK = 'Where to look: ';
   function crProof(text, where) { where = String(where || '').trim(); return /^https?:\/\/\S+$/i.test(where) ? { text: text, link: where } : { text: where ? String(text).trim().slice(0, 1480 - LOOK.length - Math.min(where.length, 300)) + '\n' + LOOK + where.slice(0, 300) : text, link: '' }; }
   function crSeen(r) { var t = String(r.solution || ''), i = t.lastIndexOf(LOOK); return { fix: i < 0 ? t : t.slice(0, i).trim(), where: i < 0 ? '' : t.slice(i + LOOK.length).trim(), link: r.solutionLink || '' }; }
-  function crWaiting() { var ids = (CR.fixQueue || []).map(function (r) { return r.id; }); return ids.length + (CR.queue || []).filter(function (r) { return ids.indexOf(r.id) < 0; }).length; }
+  function crWaiting() { var ids = (CR.fixQueue || []).map(function (r) { return r.id; }); return ids.length + (CR.dueQueue || []).length + (CR.queue || []).filter(function (r) { return ids.indexOf(r.id) < 0; }).length; }
   var DC_OPEN = {}, DC_OTHER = {};
   function crDecide(C) {
     var fx = C.fixQueue || [], fixIds = fx.map(function (r) { return r.id; }), nw = (C.queue || []).filter(function (r) { return fixIds.indexOf(r.id) < 0; }), n = fx.length + nw.length, i = 0, k = C.kpis || {}, W = 'width:100%;min-height:44px;margin-top:4px;' + SEL;
     var hd = function (t) { i++; return '<div class="hd"><span>' + t + '</span><span>' + i + ' of ' + n + '</span></div>'; };
-    var h = n ? '<h2 id="decTop">Waiting for you: ' + n + '</h2>' : '';
+    var dq = duQueue(C), nq = (C.dueQueue || []).length, h = n + nq ? '<h2 id="decTop">Waiting for you: ' + (n + nq) + '</h2>' + dq : '';
     h += fx.map(function (r) {
       var pts = crType(r.finalType || r.type).points, o = DC_OPEN[r.id], see = crSeen(r);
       return '<div class="dec crFix" data-id="' + esc(r.id) + '">' + hd('🔍 Check a fix') + '<div class="bd"><h4>' + esc(r.page) + '</h4><div class="sub">' + crTime(r) + '</div>' +
@@ -739,7 +815,7 @@
     // accepted things that are not in the task list (typos, changes to a measure)
     var open = (C.openList || []).map(function (r) { return r.id; }), rest = (C.toFix || []).filter(function (r) { return open.indexOf(r.id) < 0; });
     if (rest.length) h += '<div class="card"><b>You said yes, still to change (' + rest.length + ')</b>' + rest.map(function (r) { return '<div class="crRev" data-id="' + esc(r.id) + '" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>' + esc(r.page) + '</b><div>' + esc(r.what) + '</div><div class="sub">' + crTime(r).split(' → ')[0] + '</div><button class="btn small" data-st="fixed" style="margin-top:8px;width:100%">Mark as done</button></div>'; }).join('') + '</div>';
-    return h + '<div class="sub" style="margin:8px 0">Usual time to answer: ' + (k.medianDaysToDecide == null ? 'no data yet' : k.medianDaysToDecide + ' days') + ' (goal: ' + C.replyDays + ' or fewer). Usual time to fix: ' + (k.medianDaysToFix == null ? 'nothing fixed yet' : k.medianDaysToFix + ' days') + '.</div>';
+    return h + duPace(C) + '<div class="sub" style="margin:8px 0">Usual time to answer: ' + (k.medianDaysToDecide == null ? 'no data yet' : k.medianDaysToDecide + ' days') + ' (goal: ' + C.replyDays + ' or fewer). Usual time to fix: ' + (k.medianDaysToFix == null ? 'nothing fixed yet' : k.medianDaysToFix + ' days') + '.</div>';
   }
   function crSection() {
     if (!CR || CR.error) return '';
@@ -747,15 +823,15 @@
     var C = CR, mon = new Date(C.month + '-01T00:00:00+08:00').toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
     var html = '<div id="crBox"><h2>Make it better, earn points</h2><div class="sub">Lessons, BDIY, IMCC or our systems: anything you can improve. Your choice, after your classes, comments and meetings.</div>' + nextTask() +
       (C.isReviewer ? '@@REVIEW@@<details class="card"><summary style="cursor:pointer;font-weight:700">How it works for trainers</summary>' : '') + '<div class="mg"' + (C.isReviewer ? ' style="border:0;padding:8px 0;margin:0"' : '') + '><h3>How it works</h3><ol class="mg-flow">' +
-      '<li><i>1</i><b>✋ You take a free task</b>It is yours for ' + (C.claimDays || 7) + ' days.' + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
+      '<li><i>1</i><b>✋ Take a task, choose a deadline</b>' + (C.dueMax ? 'Up to ' + C.claimDays + ' days. It locks. Need longer? Ask Kian.' : 'It is yours for ' + (C.claimDays || 7) + ' days.') + (C.canRelease ? ' Changed your mind? Tap "Give it back".' : '') + '</li>' +
       '<li><i>2</i><b>✍️ You write the fix</b>The exact new words, step or code, and where Kian can see it.</li>' +
       '<li><i>3</i><b>🔍 Kian checks it</b>He replies in ' + C.replyDays + ' days.</li></ol>' +
-      '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div></div>' + (C.isReviewer ? '</details>' : '') +
-      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
+      '<div class="mg-split"><div><b>✓ Accepted</b>You get the points.</div><div class="no"><b>↩ Not yet</b>Kian writes what is missing. You or another trainer tries again.</div></div>' + (C.dueMax ? '<div class="sub" style="margin-top:10px"><b>Missed the deadline?</b> Say why and set a second one. It locks too. Miss that and the task is free for others. Everyone sees the dates. Only you and Kian see your reason.</div>' : '') + '</div>' + (C.isReviewer ? '</details>' : '') +
+      (CR_MSG ? '<div class="card" style="color:var(--teal)" role="status">' + esc(CR_MSG) + '</div>' : '') + crOpenList() + '<div class="card"><b>Found a new problem?</b><div class="sub">Something wrong or unclear in a lesson, BDIY, IMCC or our systems. Report it any time, from anywhere, on your phone or computer. Please don\'t do it during class or while you prepare. A safety problem: tell Kian at once. If it is not in the list, choose "Other page".</div>@@FORM@@</div>';
     html += '<details class="card"><summary style="cursor:pointer;font-weight:700">How many points?</summary>' +
       '<div class="item" style="margin-top:8px"><span>Report a real problem</span><span class="n">' + FP + ' pt</span></div>' + (C.types || []).filter(function (t) { return t.key !== 'typo'; }).map(function (t) { return '<div class="item"><span>Solve: ' + esc(t.label) + ' <span class="sub">· ' + esc(t.example) + '</span></span><span class="n" style="flex:none;margin-left:10px">' + t.points + ' pts</span></div>'; }).join('') +
       '<div class="item"><span>Typo, found and fixed <span class="sub">· up to ' + C.typoCap + ' points a month</span></span><span class="n" style="flex:none;margin-left:10px">1 pt</span></div>' +
-      '<div class="sub" style="margin-top:8px"><b>When?</b> Only when Kian accepts it. If two people report the same problem, only the first gets the point.<br><b>Who?</b> The solving points go to the person who writes the fix. You can solve your own report.<br><b>Is there a limit?</b> Your first 2 accepted fixes each month also add to your score (2 points each). Every fix after that still earns points on the monthly list. There is no limit there, except for typos.</div></details>';
+      '<div class="sub" style="margin-top:8px"><b>When?</b> Only when Kian accepts it. If two people report the same problem, only the first gets the point. A report with no place or no proof does not count.<br><b>Who?</b> The solving points go to the person who writes the fix. You can solve your own report.<br><b>Is there a limit?</b> Your first 2 accepted fixes each month also add to your score (2 points each). Every fix after that still earns points on the monthly list. There is no limit there, except for typos.</div></details>';
     html += '<details class="card"><summary style="cursor:pointer;font-weight:700">' + esc(mon) + ' list</summary><div>' + (C.board && C.board.length ? C.board.map(function (b, i) {
       return '<div class="item"><span>' + (i + 1) + '. ' + esc(b.name) + ' <span class="sub">· ' + (b.solved == null ? b.accepted + ' accepted' : b.found + ' found · ' + b.solved + ' solved') + (b.capped ? ' · typo cap reached' : '') + '</span></span><span class="n">' + b.points + ' pts</span></div>';
     }).join('') : '<div class="sub">Nothing accepted yet this month. Be the first to solve one.</div>') + '</div>';
@@ -767,8 +843,12 @@
         '<label class="sub" style="display:block;margin-top:8px">Page<select data-r="page" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.pages || []).map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '<option value="__other">Other page or system (write it below)</option></select></label>' +
         '<label class="sub" style="display:block;margin-top:8px">Other page or system, if not in the list<input data-r="other" maxlength="160" style="width:100%;' + SEL + '"></label>' +
         '<label class="sub" style="display:block;margin-top:8px">What kind<select data-r="type" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.types || []).map(function (t) { return '<option value="' + esc(t.key) + '">' + esc(t.label) + ' (' + t.points + ')</option>'; }).join('') + '</select></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">What to improve, and where on the page (step, picture, quiz question)<textarea data-r="what" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
-        '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step. Write it and you are the solver. Leave it empty and anyone can solve it.<textarea data-r="fix" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Where exactly? The step, picture or quiz question<input data-r="where" maxlength="200" placeholder="Step 4, second picture" style="width:100%;' + SEL + '"></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">What goes wrong?<textarea data-r="what" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
+        '<label class="sub" style="display:block;margin-top:8px">Proof: a photo link, or the class and date when it happened (not needed for a typo)<input data-r="proof" maxlength="400" placeholder="Sunday class, 27 Dec: 2 students got stuck" style="width:100%;' + SEL + '"></label>' +
+        '<label style="display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px"><input type="checkbox" data-keep style="width:22px;height:22px;flex:none"><span>I will fix this myself <span class="sub">Not ticked, or a safety problem: anyone can fix it.</span></span></label>' +
+        '<div class="duBox" id="kpBox" hidden><label class="duL" style="margin-top:0">When will you finish it?<select id="kpDay">' + [1, 2, 3].slice(0, C.claimDays || 3).map(function (i) { return '<option value="' + duDay(i) + '"' + (i === (C.claimDays || 3) ? ' selected' : '') + '>' + (i === 1 ? 'Tomorrow' : 'In ' + i + ' days') + ', ' + duName(duDay(i)) + '</option>'; }).join('') + '<option value="long">I need longer: ask Kian</option></select></label><div id="kpLong" hidden><label class="duL">Which day?<input type="date" id="kpDate" min="' + duDay((C.claimDays || 3) + 1) + '" max="' + duDay(C.dueMax || 14) + '"></label><label class="duL">Why do you need longer?<textarea id="kpWhy" rows="2" maxlength="500"></textarea></label></div><div class="duN">🔒 It locks when you send the report.</div></div>' +
+        '<label class="sub" style="display:block;margin-top:8px">Your fix: the exact new text, code or step. Write it now if you have it.<textarea data-r="fix" rows="3" maxlength="1500" style="width:100%;' + SEL + '"></textarea></label>' +
         '<label class="sub" style="display:block;margin-top:8px">👀 Where can Kian see it? Needed only if you wrote a fix.<input data-r="link" maxlength="500" placeholder="Paste a link, or write: Lesson 3, step 4" style="width:100%;' + SEL + '"></label>' +
         '<button class="btn" id="crSend">Send report</button> <button class="btn ghost" id="crCancel">Cancel</button></div>';
     }
@@ -778,7 +858,7 @@
         '<div class="sub">' + esc(CR_STATUS[r.status] || r.status) + (r.note ? ' · Kian: ' + esc(r.note) : '') + (r.solutionStatus === 'accepted' ? ' · Solved by ' + esc(r.solver) : r.pending ? ' · Fix by ' + esc(r.solver) + ', waiting for Kian' : r.open ? ' · Not solved yet' : '') + (r.fixNote ? ' · Kian on the fix: ' + esc(r.fixNote) : '') + '</div></div>';
     }).join('') + '</details>';
     if (C.recentFixes && C.recentFixes.length) html += '<details style="margin-top:8px"><summary style="cursor:pointer"><b>Recently fixed, thanks to you</b></summary>' + C.recentFixes.map(function (r) {
-      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.daysToFix != null ? 'fixed in ' + (r.daysToFix < 1 ? 'less than 1 day' : Math.round(r.daysToFix) + ' days') + ' · ' : '') + (r.solver ? 'solved by ' + esc(r.solver) + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
+      return '<div class="item" style="margin-top:4px"><span>' + esc(r.page) + ' <span class="sub">· ' + (r.daysToFix != null ? 'fixed in ' + (r.daysToFix < 1 ? 'less than 1 day' : Math.round(r.daysToFix) + ' days') + ' · ' : '') + (r.solver ? 'solved by ' + esc(r.solver) + (r.workDays != null ? ' in ' + (r.workDays < 1 ? 'under 1 day' : Math.round(r.workDays) + (Math.round(r.workDays) === 1 ? ' day' : ' days')) : '') + ((r.dues || []).filter(function (x) { return x.state === 'missed'; }).length ? ', ' + r.dues.filter(function (x) { return x.state === 'missed'; }).length + ' missed' : '') + ', found by ' + esc(r.reporter) : 'thanks to ' + esc(r.reporter)) + '</span></span><span class="n">' + crDate(r.fixedAt) + '</span></div>' +
         (C.isReviewer && r.solutionStatus === 'accepted' ? '<div class="crFix" data-id="' + esc(r.id) + '" style="margin:4px 0 8px"><input data-k="note" maxlength="500" placeholder="Problem came back? Say what happened" style="width:100%;' + SEL + '"><button class="tab" data-d="reopen" style="margin-top:4px">Problem came back: reopen</button></div>' : '');
     }).join('') + '</details>';
     var rev = C.isReviewer ? crDecide(C) : '';
@@ -838,11 +918,15 @@
       var f = $('crForm'), v = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-r]'), function (x) { v[x.getAttribute('data-r')] = x.value; });
       if (v.page === '__other' || (!v.page && v.other)) v.page = v.other;
       if (!v.page) { CR_MSG = 'Choose the page, or write it in "Other page".'; return render(); }
+      var miss = String(v.where || '').trim().length < 5 ? ['where', 'Say where it is: the step, picture or quiz question.'] : String(v.what || '').trim().length < 10 ? ['what', 'Say what goes wrong, in at least a few words.'] : v.type !== 'typo' && String(v.proof || '').trim().length < 5 ? ['proof', 'Add proof: a photo link, or the class and date when it happened.'] : null;
+      if (miss) { var me = $('crErr') || document.createElement('div'); me.id = 'crErr'; me.className = 'sub'; me.setAttribute('role', 'alert'); me.style.color = 'var(--ap)'; me.textContent = miss[1]; this.parentNode.insertBefore(me, this); f.querySelector('[data-r="' + miss[0] + '"]').focus(); return; }
       var hasFix = String(v.fix || '').trim().length > 0, lk = f.querySelector('[data-r="link"]');
       if (hasFix && String(v.link || '').trim().length < 5) { var er = $('crErr') || document.createElement('div'); er.id = 'crErr'; er.className = 'sub'; er.setAttribute('role', 'alert'); er.style.color = 'var(--ap)'; er.textContent = 'You wrote a fix. Say where Kian can see it: paste a link, or write the page and the step.'; this.parentNode.insertBefore(er, this); lk.focus(); return; }
       var pf = crProof(hasFix ? v.fix : v.what, v.link); if (hasFix) v.fix = pf.text; else v.what = pf.text; v.link = pf.link;
+      var kp = !!(f.querySelector('[data-keep]') || {}).checked && v.type !== 'typo' && v.type !== 'safety', kl = kp && $('kpDay').value === 'long', kd = kp ? (kl ? $('kpDate').value : $('kpDay').value) : '', kw = kl ? $('kpWhy').value : '';
+      if (kp && String(v.fix || '').trim().length < (CR.solutionMin || 30)) { var km = duMiss(kd, kw, kl, false); if (km) { var ke = $('crErr') || document.createElement('div'); ke.id = 'crErr'; ke.className = 'sub'; ke.setAttribute('role', 'alert'); ke.style.color = 'var(--ap)'; ke.textContent = km; this.parentNode.insertBefore(ke, this); return; } }
       this.disabled = true; this.textContent = 'Sending…';
-      try { parent.postMessage({ source: 'cr-submit', payload: { page: v.page, type: v.type, what: v.what, fix: v.fix, link: v.link } }, '*'); } catch (e) {}
+      try { parent.postMessage({ source: 'cr-submit', payload: { due: kd, dueWhy: kw, page: v.page, type: v.type, what: v.what, where: v.where, proof: v.proof, keep: kp, fix: v.fix, link: v.link } }, '*'); } catch (e) {}
     };
     Array.prototype.forEach.call(document.querySelectorAll('.crRev [data-st]'), function (b) {
       b.onclick = function () {
@@ -858,7 +942,10 @@
       else { var b = $('chSend'); if (b) { b.disabled = false; b.textContent = 'Send to Kian'; } var e = document.createElement('div'); e.className = 'sub'; e.style.color = 'var(--ap)'; e.textContent = d.error || 'Could not send. Please try again.'; if (b) b.parentNode.insertBefore(e, b); }
       return;
     }
-    if (d.ok && 'assigned' in d) { CR_MSG = d.assigned ? 'Given to ' + d.assigned + ' for 7 days. Please tell them: the page does not send a message.' : 'It is a free task again.'; render(); return; }
+    if (d.ok && 'assigned' in d) { CR_MSG = d.assigned ? 'Given to ' + d.assigned + '. They set the deadline. Please tell them: the page does not send a message.' : 'It is a free task again.'; render(); return; }
+    if (d.dueDecided) { CR_MSG = 'Saved. The trainer sees your answer on the page.'; render(); return; }
+    if (d.ok && d.due) { duReset(); CR_MSG = d.asked ? 'Sent to Kian. You asked for ' + duOf(d.due) + '. You can start now.' : '🔒 Locked. Your deadline is ' + duOf(d.due) + '.'; render(); return; }
+    if (!d.ok && DU_ID && $('duMsg')) { $('duMsg').textContent = d.error || 'Could not save. Please try again.'; $('duSave').disabled = false; $('duSave').textContent = DU.long ? 'Ask Kian' : 'Save and lock'; return; }
     if (d.released) { BACK_ID = ''; CR_MSG = 'Given back. Another trainer can take it now.'; render(); return; }
     if (d.ok && SV_ID && d.id === SV_ID) return;                 // the claim went through: the fix form stays open
     if (d.ok) { CR_FORM = false; if (SV_ID) { SV_ID = ''; SV_TEXT = ''; SV_LINK = ''; } CR_MSG = 'Saved. Refreshing…'; }
