@@ -147,9 +147,13 @@
   #pageTabs button { min-height: 46px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 4px 8px; }
   #pageTabs button[aria-selected="true"] { border-color: var(--teal); background: rgba(0,201,167,.14); } #pageTabs .ic { display: inline; font-size: 16px; }
   #pageTabs .n { position: absolute; top: -8px; right: -4px; margin: 0; }
-  @media (max-width: 560px) { #pageTabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; } #pageTabs button { grid-column: span 2; flex-direction: column; gap: 1px; min-width: 0; min-height: 52px; font-size: 13px; line-height: 1.2; padding: 4px 2px; } #pageTabs .ic { font-size: 17px; line-height: 20px; } #pageTabs .n { right: 4px; } #pageTabs button:first-child:nth-last-child(4), #pageTabs button:first-child:nth-last-child(4) ~ button { grid-column: span 3; } #pageTabs button:nth-last-child(2):nth-child(3n+1), #pageTabs button:nth-last-child(2):nth-child(3n+1) ~ button { grid-column: span 3; } }
+  /* One row that scrolls left and right (Kian, 29 Dec 2026). The arrows show only when there is more on that side. */
+  .tabsWrap { position: sticky; top: 0; z-index: 5; background: var(--navy); margin-top: 10px; border-bottom: 1px solid var(--line); }
+  .tabsWrap #pageTabs { position: static; margin: 0; border: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; padding: 10px 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; } .tabsWrap #pageTabs::-webkit-scrollbar { display: none; }
+  .tabsWrap #pageTabs button { flex: 0 0 auto; min-height: 48px; padding: 4px 14px; font-size: 14px; }
+  .tabAr { position: absolute; top: 0; bottom: 0; width: 52px; border: 0; padding: 0; color: var(--teal); font: 700 30px/1 'Sora', sans-serif; cursor: pointer; z-index: 1; } .tabAr[hidden] { display: none; }
+  .tabAr.l { left: 0; text-align: left; background: linear-gradient(90deg, var(--navy) 55%, transparent); } .tabAr.r { right: 0; text-align: right; background: linear-gradient(270deg, var(--navy) 55%, transparent); } .tabAr:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
   #pageTabs[hidden] { display: none; }
-  @media (min-width: 561px) { #pageTabs { flex-wrap: wrap; } }
   body[data-tab="coach"] [data-pane="coach"] { display: block; }
   .dec { background: var(--panel); border: 2px solid var(--good); border-radius: 14px; padding: 0 0 14px; margin: 18px 0; overflow: hidden; } .dec > .hd { background: rgba(245,197,66,.16); color: var(--good); font: 700 14px/1.4 'Sora', sans-serif; padding: 10px 14px; display: flex; justify-content: space-between; gap: 10px; } .dec > .bd { padding: 12px 14px 0; }
   .dec h4 { font: 700 17px/1.35 'Sora', sans-serif; margin: 0 0 4px; } .dec .q { font-weight: 700; font-size: 16px; margin: 14px 0 0; } .dec .what { white-space: pre-wrap; background: var(--panel2); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 15px; } .dec .what small { display: block; color: var(--muted); font-size: 13px; }
@@ -248,7 +252,7 @@
   <h1>Trainer Performance</h1>
   <div class="sub" id="gen">Loading…</div>
 
-  <div class="pageTabs" id="pageTabs" role="tablist" hidden></div>
+  <div class="tabsWrap"><button type="button" class="tabAr l" id="tabL" aria-label="Show tabs on the left" tabindex="-1" hidden>‹</button><div class="pageTabs" id="pageTabs" role="tablist" hidden></div><button type="button" class="tabAr r" id="tabR" aria-label="Show tabs on the right" tabindex="-1" hidden>›</button></div>
   <div id="mine" data-pane="score"></div>
   <div data-pane="help">
   <div class="mg"><h3>Where do I go?</h3><button type="button" class="whereTo" data-goto="score"><i aria-hidden="true">🎯</i><span>What should I do this week?<b>My score</b></span></button><button type="button" class="whereTo" data-goto="meet"><i aria-hidden="true">🤝</i><span>Which child or parent must I talk to?<b>Meetings</b></span></button><button type="button" class="whereTo" data-goto="fix"><i aria-hidden="true">🛠️</i><span>I found a problem, or I want to fix one<b>Improve</b></span></button><button type="button" class="whereTo" data-goto="team"><i aria-hidden="true">🏆</i><span>How is the team doing?<b>Ranking</b></span></button><div class="sub" style="border-top:1px dashed var(--line);padding-top:10px">❓ How do points work? Read the boxes below.</div></div>
@@ -1954,12 +1958,18 @@
     var L = [['score', 'My score', 0], ['ready', 'Readiness', window.RT ? RT.count() : 0], ['meet', 'Meetings', due], ['coach', 'Home Coach', CARE && !CARE.error && CARE.canManage ? coachTodo().length : 0], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'ready' || window.RT && RT.ready()) && (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr) && (t[0] !== 'coach' || (CARE ? !CARE.error && CARE.canManage : isMgr)); });
     if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
     document.body.setAttribute('data-tab', TAB);
-    var e = $('pageTabs'); e.hidden = false;
+    var e = $('pageTabs'), was = e.scrollLeft, first = e.hidden; e.hidden = false;
     e.innerHTML = L.map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === TAB) + '"><span class="ic" aria-hidden="true">' + ({ score: '🎯', ready: '🚦', meet: '🤝', coach: '🏠', fix: '🛠️', team: '🏆', help: '❓', manage: '⚙️' })[t[0]] + '</span>' + t[1] + (t[2] ? '<span class="n" title="' + t[2] + ' still to do' + (late ? ', ' + late + ' overdue' : '') + '">' + t[2] + '</span>' : '') + '</button>'; }).join('');
     [].forEach.call(e.children, function (b) { b.onclick = function () { showTab(b.getAttribute('data-t')); try { localStorage.setItem('tpTab', TAB); } catch (x) {} window.scrollTo(0, 0); }; });
     // arrow keys move between tabs
-    e.onkeydown = function (k) { var d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var c = [].slice.call(e.children), n = c[(c.indexOf(document.activeElement) + d + c.length) % c.length]; n.click(); n.focus(); };
+    e.onkeydown = function (k) { var d = k.key === 'ArrowRight' ? 1 : k.key === 'ArrowLeft' ? -1 : 0; if (!d) return; var c = [].slice.call(e.children), n = c[(c.indexOf(document.activeElement) + d + c.length) % c.length]; n.click(); n.focus({ preventScroll: true }); };
+    e.scrollLeft = was; tabArrows(); if (first) tabSeen();
   }
+  function tabArrows() { var e = $('pageTabs'), m = e.scrollWidth - e.clientWidth; $('tabL').hidden = e.hidden || e.scrollLeft < 8; $('tabR').hidden = e.hidden || e.scrollLeft > m - 8; }
+  /** Bring the open tab into the row, without moving the page. */
+  function tabSeen() { var e = $('pageTabs'), b = e.querySelector('[aria-selected="true"]'); if (!b) return; var x = b.offsetLeft - e.offsetLeft, w = 56; if (x - w < e.scrollLeft) e.scrollLeft = x - w; else if (x + b.offsetWidth + w > e.scrollLeft + e.clientWidth) e.scrollLeft = x + b.offsetWidth + w - e.clientWidth; tabArrows(); }
+  $('pageTabs').addEventListener('scroll', tabArrows, { passive: true }); window.addEventListener('resize', tabArrows);
+  [['tabL', -1], ['tabR', 1]].forEach(function (a) { $(a[0]).onclick = function () { var e = $('pageTabs'); e.scrollBy({ left: a[1] * e.clientWidth * .7, behavior: 'smooth' }); }; });
   /** My score opens with the next meeting, so it is not missed in a closed tab. */
   function nextMeeting() {
     var L = []; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') L.push({ s: s, x: x }); }); });
@@ -1977,6 +1987,7 @@
   function showTab(t) {
     TAB = t; document.body.setAttribute('data-tab', t);
     [].forEach.call($('pageTabs').children, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === t); });
+    tabSeen();
   }
   /** Before jumping to something: open the tab it is in. */
   function tabOf(el) { var p = el && el.closest('[data-pane]'); if (p && p.getAttribute('data-pane') !== TAB) showTab(p.getAttribute('data-pane')); return el; }
