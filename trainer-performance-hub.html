@@ -1044,7 +1044,7 @@
           '<button class="btn" data-save="' + esc(k) + '">Save parent meeting</button></div>';
   }
   /** With 1 Starter class left the trainer must set the meeting on the day of the last class (Kian, 29 Dec 2026). */
-  function mustSet() { var L = []; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.meetings || []).forEach(function (m) { if (m.early && m.state === 'nodate') L.push({ s: s, m: m }); }); }); return L.sort(function (a, b) { return (a.m.lastDay || '9') < (b.m.lastDay || '9') ? -1 : 1; }); }
+  function mustSet() { var L = []; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.meetings || []).forEach(function (m) { if ((m.early || m.quiet) && m.state === 'nodate') L.push({ s: s, m: m }); }); }); return L.sort(function (a, b) { return (a.m.lastDay || '9') < (b.m.lastDay || '9') ? -1 : 1; }); }
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
@@ -1053,8 +1053,9 @@
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
     due.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
     var own = due.filter(function (d) { return !C.canManage || d.s.coachEmail === C.myEmail; }), nx = own[0];
-    var ms1 = mustSet().filter(function (x) { return x.m.lastDay; })[0];
+    var must = mustSet(), ms1 = must.filter(function (x) { return x.m.lastDay; })[0], quiet1 = must.filter(function (x) { return x.m.quiet; })[0];
     if (ms1) html += '<div class="nx">👉 Do this next<b>Set the parent meeting for ' + esc(ms1.s.name) + '</b>Last Starter class: ' + pmWhen(ms1.m.lastDay, ms1.m.lastStart) + '. The meeting must be on that day.</div>';
+    else if (!nx && quiet1) html += '<div class="nx">👉 Do this next<b>Call the parent of ' + esc(quiet1.s.name) + '</b>No class for ' + quiet1.m.quiet + ' days, and the parent meeting is not done.</div>';
     else html += '<div class="nx">👉 Do this next<b>' + (!nx ? 'Nothing due now. Well done!' : (nx.x.interviewDone ? 'Talk to the parent of ' : 'Interview ') + esc(nx.s.name)) + '</b>' + (nx ? (nx.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(nx.x.dueBy) : 'A child shows here after Starter class 4, or every 12 sessions.') + '</div>';
     html += (C.canManage ? filterBar('meet') : '') + meetCard(C) + othersCard(C) + careRules();
     html += '<div class="card" data-fg="due"><b>' + (C.canManage ? 'Interviews due (all coaches)' : 'Your interviews due') + ': <span data-fc="due">' + due.length + '</span></b>';
@@ -1148,6 +1149,15 @@
       '<label>👤 Teacher (Home Coach)<select data-fco><option value="">All teachers (' + L.length + ')</option>' + es.map(function (e) { return '<option value="' + esc(e) + '"' + (FIL[p].co === e ? ' selected' : '') + '>' + esc(nm[e]) + ' (' + (n[e] || 0) + ')</option>'; }).join('') +
       '<option value="none"' + (FIL[p].co === 'none' ? ' selected' : '') + '>No Home Coach (' + (n.none || 0) + ')</option></select></label></div><div class="fSay"><span data-fsay role="status"></span><button type="button" class="fClr" data-fclr hidden>✕ Clear</button></div></div>';
   }
+  /** Nothing found: say if the child is with us but has no meeting due, so a right name is never called a spelling mistake (Kian, 29 Dec 2026). */
+  function fNone(p, words, co) {
+    if (p === 'coach') return 'No child found. Check the spelling, or choose All teachers.';
+    var hit = words.length && p === 'meet' ? (CARE.students || []).filter(function (s) { var x = String(s.name || '').toLowerCase(); return words.every(function (w) { return x.indexOf(w) >= 0; }); }) : [];
+    var none = hit.filter(function (s) { return !(s.meetings || []).length && !(s.due || []).some(function (x) { return x.status !== 'done'; }); });
+    if (none.length) return none.slice(0, 2).map(function (s) { return s.name; }).join(' and ') + ': no meeting is due now.';
+    if (hit.length && co) return hit[0].name + ' has another Home Coach. Choose All teachers.';
+    return words.length ? 'No meeting is due for this name. If you expected one, check the spelling' + (co ? ' or choose All teachers.' : '.') : 'No meeting is due for this teacher.';
+  }
   function filterGo(p) {
     var pane = p === 'others' ? $('pmOthers') : document.querySelector('#out [data-pane="' + p + '"]'), bar = pane && pane.querySelector('[data-fbar]'); if (!bar) return;
     var words = FIL[p].q.trim().toLowerCase().split(/\s+/).filter(Boolean), co = FIL[p].co, on = fOn(p), names = {}, all = {}, shown = 0;
@@ -1165,7 +1175,7 @@
     else if (FIL[p].was) { if ($('poMore')) $('poMore').open = PO_MORE; if ($('poDone')) $('poDone').open = PO_DONE; if ($('restBox')) $('restBox').open = REST_OPEN; if ($('catchBox')) $('catchBox').open = CATCH_OPEN; if ($('pmMore')) $('pmMore').open = PM_MORE; if ($('pmDone')) $('pmDone').open = PM_DONE; }
     FIL[p].was = on;
     var n = Object.keys(names).length, t = Object.keys(all).length, more = $('coMore'), cut = p === 'coach' && !on && !CO_ALL && t > CO_FIRST;
-    bar.querySelector('[data-fsay]').textContent = !n && on ? 'No child found. Check the spelling, or choose All teachers.' : on ? n + (n === 1 ? ' child' : ' children') + ' found' : cut ? 'Showing the first ' + CO_FIRST + ' of ' + t + ' children' : 'Showing all ' + t + ' children';
+    bar.querySelector('[data-fsay]').textContent = !n && on ? fNone(p, words, co) : on ? n + (n === 1 ? ' child' : ' children') + ' found' : cut ? 'Showing the first ' + CO_FIRST + ' of ' + t + ' children' : 'Showing all ' + t + ' children';
     bar.querySelector('[data-fclr]').hidden = !on;
     if (p === 'coach' && more) more.hidden = !cut;
   }
@@ -1183,6 +1193,7 @@
     var d = new Date(iso + 'T12:00:00Z'), days = Math.round((d - new Date(todayMy() + 'T12:00:00Z')) / 86400000), h = time ? +time.slice(0, 2) : 0;
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + niceDay(iso) + (time ? ', ' + (h % 12 || 12) + ':' + time.slice(3) + (h < 12 ? 'am' : 'pm') : '') + (days === 0 ? ' (today)' : days === 1 ? ' (tomorrow)' : '');
   }
+  function pmQuiet(m, done) { return m.quiet && !done ? '<b style="color:var(--ni)">No class for ' + m.quiet + ' days. Call the parent.</b> ' : ''; }
   function pmEarly(m, done, ro) {
     if (done) return 'Starter Month (3 of 4 classes)';
     if (ro) return m.over ? '3 of 4 Starter classes, no more booked' : '1 Starter class left. ' + (m.lastDay ? 'Last class: ' + pmWhen(m.lastDay, m.lastStart) + '.' + (m.moved ? ' ⚠️ The class has moved.' : '') : 'The last class is not booked yet.');
@@ -1205,17 +1216,17 @@
       var R = [{ s: s, m: m }]; if (g) seen[g] = R; G[m.state].push(R); }); });
     var by = function (f) { return function (a, b) { var x = f(a[0].m), y = f(b[0].m); return x < y ? -1 : x > y ? 1 : 0; }; };
     G.missed.sort(by(function (m) { return m.date + m.time; })); G.coming.sort(by(function (m) { return m.date + m.time; })); G.done.sort(by(function (m) { return m.doneOn; })).reverse();
-    G.nodate.sort(by(function (m) { return (m.early ? '0' + (m.lastDay || '9') : m.catchUp ? '2' : '1') + m.dueBy; }));
+    G.nodate.sort(by(function (m) { return (m.quiet ? '08' : m.early ? '0' + (m.lastDay || '9') : m.catchUp ? '2' : '1') + m.dueBy; }));
     var row = function (R) {
       var m = R[0].m, k = R[0].s.memberId + '|' + m.key, open = PM_OPEN === k, can = !ro || C.students.some(function (s) { return s.memberId === R[0].s.memberId && s.memberId.charAt(0) !== 'o'; }), done = m.state === 'done';
       var h = '<div class="pmR fRow"' + fAttr(R.map(function (x) { return x.s; })) + ' data-pm="' + esc(k) + '"><b>' + names(R) + '</b>' + (C.canManage ? ' <span class="sub">· ' + esc(R[0].s.coachName || 'no Home Coach') + '</span>' : '') +
         (done ? '<div class="pmD">✅ ' + pmWhen(m.doneOn) + (m.doneHow ? ' · ' + esc(m.doneHow) : '') + '</div>' : m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') + (m.setBy && m.setBy !== R[0].s.coachName ? '<div class="sub">Date set by ' + esc(m.setBy) + '</div>' : '') : '') +
-        '<div class="sub">' + (m.early ? pmEarly(m, done, ro) : esc(m.label)) + (!done && m.dueBy ? ' · finish by ' + niceDay(m.dueBy) : '') + (done && m.doneBy ? ' · by ' + esc(m.doneBy) : '') + (done && !ro && !m.interviewDone ? ' · <b style="color:var(--ni)">child interview still to do</b>' : '') + '</div>';
+        '<div class="sub">' + pmQuiet(m, done) + (m.early ? pmEarly(m, done, ro) : esc(m.label)) + (!done && m.dueBy ? ' · finish by ' + niceDay(m.dueBy) : '') + (done && m.doneBy ? ' · by ' + esc(m.doneBy) : '') + (done && !ro && !m.interviewDone && !m.quiet ? ' · <b style="color:var(--ni)">child interview still to do</b>' : '') + '</div>';
       if (done || !can) return h + '</div>';
       h += '<div class="pmB">' + (m.early && m.lastKnown && !m.lastDay && !m.over ? '' : '<button class="btn small' + (m.state === 'nodate' ? '' : ' ghost') + '" data-pmset="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '▲ Close' : m.date ? 'Change date' : m.lastDay ? '📅 Set the meeting' : '📅 Set date') + '</button>') +
         R.map(function (x) { return ro || x.m.early && !x.m.over ? '' : '<button class="btn small' + (m.state === 'missed' ? '' : ' ghost') + '" data-pmrec="' + esc(x.s.memberId + '|' + x.m.key) + '">' + (R.length > 1 ? 'Record: ' + esc(x.s.name) : 'Record meeting') + '</button>'; }).join('') + '</div>' +
         (!ro && m.early && !m.over && m.state !== 'nodate' ? '<div class="sub" style="margin-top:6px">You can record the meeting after Starter class 4 is logged.</div>' : '');
-      R.forEach(function (x) { var j = x.s.memberId + '|' + x.m.key; if (x.m.over && CARE_OPEN[j] === 'meeting') h += meetForm(C, j); });
+      R.forEach(function (x) { var j = x.s.memberId + '|' + x.m.key; if ((x.m.over || x.m.quiet && !(x.s.due || []).some(function (d) { return d.key === x.m.key && d.status !== 'done'; })) && CARE_OPEN[j] === 'meeting') h += meetForm(C, j); });
       if (open) {
         var t = todayMy(), max = new Date(Date.now() + 8 * 3600000 + 59 * 86400000).toISOString().slice(0, 10), D = PM_D[k] || { date: m.date >= t ? m.date : '', time: m.time, how: m.how, sib: '' }, last1 = m.early && m.lastDay, nf = last1 && (D.notFree != null ? D.notFree : m.notFree && !m.moved), fix = last1 && !nf;
         if (last1 && !nf && PM_D[k] && PM_D[k].notFree === false && !D.time) { D.time = m.lastEnd; D.how = D.how || 'at pickup'; }
