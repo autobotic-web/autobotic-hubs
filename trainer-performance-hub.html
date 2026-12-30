@@ -185,7 +185,13 @@
   .fTwo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .fTwo > * { min-width: 0; } @media (max-width: 420px) { .fTwo { grid-template-columns: 1fr; } }
   .fSay { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-size: 14px; color: var(--muted); } .fClr { background: transparent; border: 0; color: var(--teal); font: 700 14px 'Sora', sans-serif; min-height: 44px; padding: 0 4px; cursor: pointer; }
   .pmF { background: var(--panel2); border-radius: 10px; padding: 12px; margin-top: 10px; } .pmF label { display: block; font-size: 14px; margin-top: 8px; } .pmF input, .pmF select { background: var(--navy); }
-  .fRow[hidden], .fSay [hidden] { display: none; }
+  .fRow[hidden], .fSay [hidden], .fSay[hidden], .mlMore[hidden] { display: none; }
+  /* Meetings tab: one row for each child (Kian, 30 Dec 2026) */
+  .mlF { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } .mlF button { min-height: 56px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font: 700 14px/1.25 'Sora', sans-serif; cursor: pointer; } .mlF button b { display: block; font: 700 18px/1.2 'JetBrains Mono', monospace; color: var(--text); }
+  .mlF button[aria-pressed="true"] { border-color: var(--teal); background: rgba(0,201,167,.14); color: var(--teal); } .mlF button[aria-pressed="true"] b { color: var(--teal); } .mlF button:focus-visible, .mlO:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .mlR { border-top: 1px solid var(--line); scroll-margin: 80px 0 20px; } .mlO { width: 100%; min-height: 56px; padding: 8px 0; background: transparent; border: 0; color: var(--text); text-align: left; font: 15px/1.35 'DM Sans', sans-serif; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 10px; } .mlO > span:first-child { min-width: 0; overflow-wrap: anywhere; } .mlO small { display: block; font-size: 13px; color: var(--muted); } .mlO small.late { color: var(--ni); }
+  .mlN { flex: none; max-width: 46%; border: 1px solid var(--teal); border-radius: 99px; padding: 4px 10px; color: var(--teal); font: 700 13px/1.3 'Sora', sans-serif; text-align: center; } .mlN.wait { border-color: var(--line); color: var(--muted); } .mlO[aria-expanded="true"] .mlN { background: var(--teal); color: var(--navy); }
+  .mlI { padding: 2px 0 14px; } .mlI + .mlI { border-top: 1px dashed var(--line); padding-top: 10px; }
   .btn:active { transform: scale(.98); opacity: .75; }
   .btn.ghost { background: transparent; color: var(--teal); border: 1px solid var(--teal); }
   .disabled { opacity: .45; pointer-events: none; }
@@ -318,13 +324,13 @@
       <li><b>Comments in by 8pm:</b> classes you logged with a comment by 8:00pm on the class day, counted from 26 Dec 2026. Shown under Comments; open Details to see any late ones.</li>
       <li><b>Lesson comments graded:</b> each comment scored on Did, Stuck, Next, Help (Handbook 5.1), out of 8. Good = 6 or more.</li>
       <li><b>Students still coming:</b> of the active students you are Home Coach for, how many had a class in the last 15 days. This is the number you can move: follow up quiet students and their parents. Unscored trial for January 2027 (school holidays make December look low).</li>
-      <li><b>Home Coach:</b> the students you look after. The steps and points are in the <b>Meetings</b> tab.</li>
+      <li><b>Home Coach:</b> the students you look after. The steps and points are in the <b>Help</b> tab, under Interviews and parent meetings.</li>
     </ul>
     <p><b>Think a result is wrong?</b> Tap <b>Challenge a measure</b> in the Help tab, by Monday, with proof (screenshot or link). Kian replies there within 7 days with a reason. This page shows it only to you and Kian. People who manage the website can also open the records. If you're right, it gets corrected. <b>Comment grades:</b> tap "I disagree with this grade" under the comment. The grade is checked again, up to 3 a week.</p>
     <p><b>When rules change:</b> new or changed rules are announced once a month in the trainer group, with the date they start. Fixes for a bug or a safety issue can happen at once.</p>
     <p>Not tracked here yet: weekly random videos, and showcase and group videos in Lark. Those are checked in the weekly sheet.</p>
     <p><b>How the ranking works:</b> highest score first. Same score? More classes comes first. The rank uses the last 4 weeks. A trainer on class for fewer than half of the class days is not in the ranking, and gets a score from 15 classes, so one class cannot swing it.</p>
-    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = student interviews and parent meetings; the orange number shows how many are still to do, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Home Coach</b> (Kian and head facilitator only) = who looks after which child. <b>Improve</b> = extra tasks: improve our lessons and systems, and earn points. <b>Help</b> = the rules, and Challenge a measure.</p>
+    <p><b>The tabs at the top:</b> <b>My score</b> = your score and next challenge. <b>Meetings</b> = one list, one row for each child, with the next step. Tap a child to see the buttons. <b>Do now</b> = new marks, and meetings in the next 7 days. <b>Catch-up</b> = marks from before 21 Dec 2026. <b>Stopped coming</b> = no class for 60 days or more. The orange number shows how many of your children are waiting, and My score opens with your next one. <b>Ranking</b> = the team ranking. <b>Home Coach</b> (Kian and head facilitator only) = who looks after which child. <b>Improve</b> = extra tasks: improve our lessons and systems, and earn points. <b>Help</b> = the rules, and Challenge a measure.</p>
     <p><b>Your coaching card</b> is in the My score tab and always shows the last 4 weeks: your numbers, what you do well, and what to do next. <b>Your row in the ranking</b> opens the rest: tiles (tap <b>?</b> to see what each one means), <b>Do this week</b> (up to 3 actions), and <b>Details</b> with every line.</p>
     <p><b>Readiness:</b> one list per course, one row per level. A green tick means ready; a red cross means not ready yet, and the grey text says what is missing (lessons left, a quiz to redo, a BDIY, or IMCC missions). The lines under it name each one: the lesson to finish, the quiz to redo with your score and the score you need, the BDIY step, the mission step. A level is ready when every lesson is finished on your own login, no quiz is under 80%, its two BDIYs are done (Beginner Level 1 to 4: page finished, quiz at 80%, build marked by Kian), and for Intermediate its IMCC missions are done (quiz at 80% and practical marked by Kian): missions 1 to 3 for Level 2, missions 4 and 5.1 to 5.5 for Level 3. Intermediate follows the student roadmap: Foundation, Level 1, Level 2, Level 3, Level 4 (own project, checked by Kian). Ready by 31 Jan 2027 for Beginner and 28 Feb 2027 for Intermediate. Readiness is not part of your rank. Details names each lesson, quiz, BDIY and mission. How to get ready: Handbook section 15.</p>
     <p><b>Improvements:</b> spotted a problem in a lesson, BDIY, IMCC or our systems? Open the <b>Improve</b> tab. The points are explained there. Doing none costs you nothing.</p>
@@ -998,7 +1004,7 @@
   var RULES_OPEN = {}, RULES_PLAYED = false;
   var QF = function (k, title, text) { return '<details data-rule="' + k + '"' + (RULES_OPEN[k] ? ' open' : '') + '><summary>' + title + '</summary><p>' + text + '</p></details>'; };
   function careRules() {
-    var play = RULES_PLAYED ? '' : ' play'; if (TAB === 'meet') RULES_PLAYED = true;
+    var play = RULES_PLAYED ? '' : ' play'; if (TAB === 'help') RULES_PLAYED = true;
     return '<div class="mg"><h3>What to do for each of your students</h3><ol class="mg-flow">' +
       '<li><i>1</i><b>🚩 The child reaches a mark</b>Starter class 4, or every 12 sessions. The 14 days start.</li>' +
       '<li><i>2</i><b>🧒 Talk to the child</b>Ask the 4 questions. Save the interview.</li>' +
@@ -1028,10 +1034,14 @@
     var d = +p[2] + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][p[1] - 1];
     return d + (n > 1 ? ', ' + n + ' days left' : n === 1 ? ', 1 day left' : n === 0 ? ', today' : '');
   }
+  /** The highlights work for a mark the child reached, and for a child with 3 of 4 Starter classes once the website code allows it (briefEarly). */
+  function briefCan(C, k) { var q = k.split('|'), s = (C.students || []).filter(function (x) { return x.memberId === q[0]; })[0]; return !!C.briefEarly || !s || !s.milestones || s.milestones.some(function (m) { return m.key === q[1]; }); }
+  /** Is a student interview still waiting for this mark? A child who stopped coming has a parent meeting only. */
+  function ivWaits(k) { var q = k.split('|'); return ((CARE && CARE.students) || []).some(function (s) { return s.memberId === q[0] && (s.due || []).some(function (x) { return x.key === q[1] && !x.interviewDone; }); }); }
   function meetForm(C, k) {
         var today = new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
         return '<div class="careForm" data-k="' + esc(k) + '" data-part="meeting">' +
-          (C.briefOn ? '<button class="btn ghost" data-brief="' + esc(k) + '">📋 Show the highlights for the parent</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' : '') +
+          (C.briefOn && briefCan(C, k) ? '<button class="btn ghost" data-brief="' + esc(k) + '">📋 Show the highlights for the parent</button><div class="mb" data-mb="' + esc(k) + '">' + briefHtml(k) + '</div>' : '') +
           '<label class="sub" style="display:block;margin-top:8px">Date<input type="date" data-f="date" value="' + today + '" max="' + today + '" style="width:100%;' + SEL + '"></label>' +
           '<label class="sub" style="display:block;margin-top:8px">How<select data-f="how" style="width:100%;' + SEL + '"><option value="">Choose…</option>' + (C.meetHow || []).map(function (h) { return '<option>' + esc(h) + '</option>'; }).join('') + '</select></label>' +
           '<div class="sub" data-when="parent declined" hidden style="margin-top:8px">Use the date you asked, and write what the parent said. It counts as done. Kian sees how often this is used.</div>' +
@@ -1048,7 +1058,7 @@
   function careSection() {
     if (!CARE || CARE.error) return '';
     var C = CARE, html = '<h2 id="careTop">Interviews and parent meetings</h2>';
-    if (CARE_MSG) html += '<div class="card sub" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
+    if (CARE_MSG && !mlShown(C, ML_OPEN)) html += '<div class="card sub" role="status" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>';
     var due = [];
     (C.students || []).forEach(function (s) { (s.due || []).forEach(function (x) { if (x.status !== 'done') due.push({ s: s, x: x }); }); });
     due.sort(function (a, b) { return a.x.dueBy < b.x.dueBy ? -1 : 1; });
@@ -1056,41 +1066,8 @@
     var must = mustSet(), ms1 = must.filter(function (x) { return x.m.lastDay; })[0], quiet1 = must.filter(function (x) { return x.m.quiet; })[0];
     if (ms1) html += '<div class="nx">👉 Do this next<b>Set the parent meeting for ' + esc(ms1.s.name) + '</b>Last Starter class: ' + pmWhen(ms1.m.lastDay, ms1.m.lastStart) + '. The meeting must be on that day.</div>';
     else if (!nx && quiet1) html += '<div class="nx">👉 Do this next<b>Call the parent of ' + esc(quiet1.s.name) + '</b>No class for ' + quiet1.m.quiet + ' days, and the parent meeting is not done.</div>';
-    else html += '<div class="nx">👉 Do this next<b>' + (!nx ? 'Nothing due now. Well done!' : (nx.x.interviewDone ? 'Talk to the parent of ' : 'Interview ') + esc(nx.s.name)) + '</b>' + (nx ? (nx.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(nx.x.dueBy) : 'A child shows here after Starter class 4, or every 12 sessions.') + '</div>';
-    html += (C.canManage ? filterBar('meet') : '') + meetCard(C) + othersCard(C) + careRules();
-    html += '<div class="card" data-fg="due"><b>' + (C.canManage ? 'Interviews due (all coaches)' : 'Your interviews due') + ': <span data-fc="due">' + due.length + '</span></b>';
-    if (!due.length) html += '<div class="sub" style="margin-top:6px">Nothing due.</div>';
-    var dueRow = function (d) {
-      var k = d.s.memberId + '|' + d.x.key, open = CARE_OPEN[k] || '';
-      html += '<div class="fRow"' + fAttr([d.s]) + ' style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">' +
-        '<div class="item"><span><b>' + esc(d.s.name) + '</b> · ' + esc(d.x.label) + (C.canManage ? ' · ' + esc(d.s.coachName || 'no Home Coach') : '') + '</span></div>' +
-        '<div class="sub"' + (d.x.status === 'overdue' ? ' style="color:var(--ap)"' : '') + '>📅 ' + (d.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(d.x.dueBy) + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:6px">' +
-        '<button class="btn small' + (d.x.interviewDone ? ' ghost' : '') + '" style="' + (d.x.interviewDone ? 'border-color:transparent' : '') + '" aria-expanded="' + (open === 'interview') + '" data-care="' + esc(k) + '|interview"' + (d.x.interviewDone ? ' disabled' : '') + '>' + (d.x.interviewDone ? '✓ Interview done' : open === 'interview' ? '▲ Close interview' : '1. Interview') + '</button>' +
-        '<button class="btn small' + (d.x.interviewDone && !d.x.meetingDone ? '' : ' ghost') + '" style="' + (d.x.meetingDone ? 'border-color:transparent' : '') + '" aria-expanded="' + (open === 'meeting') + '" data-care="' + esc(k) + '|meeting"' + (d.x.meetingDone ? ' disabled' : '') + '>' + (d.x.meetingDone ? '✓ Parent done' : open === 'meeting' ? '▲ Close meeting' : '2. Parent meeting') + '</button></div>';
-      if (open === 'interview') {
-        html += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
-          return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
-        }).join('') + '<button class="btn" data-save="' + esc(k) + '">Save interview</button></div>';
-      }
-      if (open === 'meeting') {
-        html += meetForm(C, k);
-      }
-      html += '</div>';
-    };
-    var regular = due.filter(function (d) { return !d.x.catchUp; }), catchUp = due.filter(function (d) { return d.x.catchUp; });
-    regular.slice(0, 5).forEach(dueRow);
-    if (regular.length > 5) {
-      var restOpen = REST_OPEN || regular.slice(5).some(function (d) { return CARE_OPEN[d.s.memberId + '|' + d.x.key]; });
-      html += '<details id="restBox"' + (restOpen ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Show ' + (regular.length - 5) + ' more</b></summary>';
-      regular.slice(5).forEach(dueRow); html += '</details>';
-    }
-    if (catchUp.length) {
-      html += '<details id="catchBox"' + (CATCH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Catch-up interviews: ' + catchUp.length + '</b> <span class="sub">· students who passed Starter or a 12-session mark before 21 Dec 2026 and were never interviewed. One each, for their latest mark. Finish by 31 Jan 2027.</span></summary>';
-      catchUp.forEach(dueRow);
-      html += '</details>';
-    }
-    html += '</div>' + monthList(C) + careAnswers();
+    else if (nx || !C.canManage) html += '<div class="nx">👉 Do this next<b>' + (!nx ? 'Nothing due now. Well done!' : (nx.x.interviewDone ? 'Talk to the parent of ' : 'Interview ') + esc(nx.s.name)) + '</b>' + (nx ? (nx.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(nx.x.dueBy) : 'A child shows here after Starter class 4, or every 12 sessions.') + '</div>';
+    html += mlSection(C, false) + (monthList(C) ? '<details id="monthBox"' + (MONTH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Finished this month, by trainer</b></summary>' + monthList(C) + '</details>' : '') + othersCard(C);
     if (C.canManage && (C.noMeeting || []).length) {
       html += '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Parent declined or not reachable (Kian and head facilitator only)</summary>' + C.noMeeting.map(function (t) {
         return '<div class="item"><span><b>' + esc(t.name) + '</b></span><span class="n">' + t.declined + ' declined, ' + t.notReachable + ' not reachable, of ' + t.saved + '</span></div>' + t.list.map(function (x) { return '<div class="sub">' + esc(x.day) + ' · ' + esc(x.student) + ' · ' + esc(x.how) + ': ' + esc(x.notes) + '</div>'; }).join(''); }).join('') + '</details>';
@@ -1141,7 +1118,7 @@
   function fOn(p) { return !!(FIL[p].q.trim() || FIL[p].co); }
   function fAttr(L) { return ' data-nm="' + esc(L.map(function (s) { return String(s.name || '').toLowerCase(); }).join(' | ')) + '" data-co="' + esc(L.map(function (s) { return s.coachEmail || 'none'; }).join(' ')) + '"'; }
   function filterBar(p, from) {
-    var n = {}, nm = {}, L = (from || CARE.students || []).filter(function (s) { return p !== 'meet' || (s.meetings || []).length || (s.due || []).some(function (x) { return x.status !== 'done'; }); });
+    var n = {}, nm = {}, L = (from || CARE.students || []).filter(function (s) { return p === 'coach' || mlItems(s).some(function (i) { return !i.done; }); });
     (CARE.trainers || []).forEach(function (t) { nm[t.email] = t.name; });
     L.forEach(function (s) { var e = s.coachEmail || 'none'; n[e] = (n[e] || 0) + 1; if (e !== 'none' && !nm[e]) nm[e] = s.coachName || e; });
     var es = Object.keys(nm).sort(function (a, b) { return nm[a].localeCompare(nm[b]); });
@@ -1159,7 +1136,8 @@
     return words.length ? 'No meeting is due for this name. If you expected one, check the spelling' + (co ? ' or choose All teachers.' : '.') : 'No meeting is due for this teacher.';
   }
   function filterGo(p) {
-    var pane = p === 'others' ? $('pmOthers') : document.querySelector('#out [data-pane="' + p + '"]'), bar = pane && pane.querySelector('[data-fbar]'); if (!bar) return;
+    if (p !== 'coach') return mlGo(p);
+    var pane = document.querySelector('#out [data-pane="' + p + '"]'), bar = pane && pane.querySelector('[data-fbar]'); if (!bar) return;
     var words = FIL[p].q.trim().toLowerCase().split(/\s+/).filter(Boolean), co = FIL[p].co, on = fOn(p), names = {}, all = {}, shown = 0;
     [].forEach.call(pane.querySelectorAll('.fRow'), function (r) {
       var N = r.getAttribute('data-nm').split(' | '), E = r.getAttribute('data-co').split(' ');
@@ -1172,8 +1150,6 @@
       if (g.hasAttribute('data-fhide')) g.hidden = !n;
     });
     if (on) [].forEach.call(pane.querySelectorAll('details'), function (d) { if (d.querySelector('.fRow:not([hidden])')) d.open = true; });
-    else if (FIL[p].was) { if ($('poMore')) $('poMore').open = PO_MORE; if ($('poDone')) $('poDone').open = PO_DONE; if ($('restBox')) $('restBox').open = REST_OPEN; if ($('catchBox')) $('catchBox').open = CATCH_OPEN; if ($('pmMore')) $('pmMore').open = PM_MORE; if ($('pmDone')) $('pmDone').open = PM_DONE; }
-    FIL[p].was = on;
     var n = Object.keys(names).length, t = Object.keys(all).length, more = $('coMore'), cut = p === 'coach' && !on && !CO_ALL && t > CO_FIRST;
     bar.querySelector('[data-fsay]').textContent = !n && on ? fNone(p, words, co) : on ? n + (n === 1 ? ' child' : ' children') + ' found' : cut ? 'Showing the first ' + CO_FIRST + ' of ' + t + ' children' : 'Showing all ' + t + ' children';
     bar.querySelector('[data-fclr]').hidden = !on;
@@ -1187,8 +1163,8 @@
     bar.querySelector('[data-fclr]').onclick = function () { FIL[p].q = FIL[p].co = ''; q.value = ''; c.value = ''; filterGo(p); q.focus(); };
     filterGo(p);
   }
-  /* ---- Parent meetings card (Kian, 29 Dec 2026): what is coming up and what is done. Rules in studentCareCore.parentMeetings. ---- */
-  var PM_OPEN = '', PM_ERR = '', PM_SENT = false, PM_MORE = false, PM_DONE = false, PO_MORE = false, PO_DONE = false, PM_D = {};
+  /* ---- Meetings tab: one list, one row for each child, with the next step (Kian, 30 Dec 2026). Rules in studentCareCore: dueItems and parentMeetings. ---- */
+  var PM_OPEN = '', PM_ERR = '', PM_SENT = false, PM_D = {};
   function pmWhen(iso, time) {
     var d = new Date(iso + 'T12:00:00Z'), days = Math.round((d - new Date(todayMy() + 'T12:00:00Z')) / 86400000), h = time ? +time.slice(0, 2) : 0;
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()] + ' ' + niceDay(iso) + (time ? ', ' + (h % 12 || 12) + ':' + time.slice(3) + (h < 12 ? 'am' : 'pm') : '') + (days === 0 ? ' (today)' : days === 1 ? ' (tomorrow)' : '');
@@ -1206,62 +1182,136 @@
   /** Trainers see the other trainers' meetings and can set the date for a colleague who is away (Kian, 29 Dec 2026). Recording stays with the Home Coach. */
   function othersCard(C) {
     if (C.canManage || !(C.others || []).length) return '';
-    return '<h2>All trainers\' parent meetings</h2><div id="pmOthers"><div class="sub">If a Home Coach is away or busy, you can set or change the meeting date for them. Tell the Home Coach after. Only the Home Coach, Kian or the head facilitator records the meeting here.</div>' + filterBar('others', C.others) + meetCard({ students: C.others.map(function (s, i) { return Object.assign({ memberId: 'o' + i }, s); }), canManage: true, planHow: C.planHow }, true) + '</div>';
+    return '<details id="poBox"' + (PO_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>All trainers\' parent meetings</b></summary><div class="sub">If a Home Coach is away or busy, you can set or change the meeting date for them. Tell the Home Coach after. Only the Home Coach, Kian or the head facilitator records the meeting here.</div>' +
+      mlSection({ students: C.others.map(function (s, i) { return Object.assign({ memberId: 'o' + i }, s); }), canManage: true, planHow: C.planHow }, true) + '</details>';
   }
-  function meetCard(C, ro) {
-    if (!(C.students || []).some(function (s) { return s.meetings; })) return '';   // the page can be newer than the Wix code
-    var G = { missed: [], coming: [], nodate: [], done: [] }, seen = {}, names = function (R) { return R.map(function (x) { return esc(x.s.name); }).join(' and '); };
-    C.students.forEach(function (s) { (s.meetings || []).forEach(function (m) {
-      var g = m.group && m.state !== 'done' && m.state + m.group; if (g && seen[g]) { seen[g].push({ s: s, m: m }); return; }
-      var R = [{ s: s, m: m }]; if (g) seen[g] = R; G[m.state].push(R); }); });
-    var by = function (f) { return function (a, b) { var x = f(a[0].m), y = f(b[0].m); return x < y ? -1 : x > y ? 1 : 0; }; };
-    G.missed.sort(by(function (m) { return m.date + m.time; })); G.coming.sort(by(function (m) { return m.date + m.time; })); G.done.sort(by(function (m) { return m.doneOn; })).reverse();
-    G.nodate.sort(by(function (m) { return (m.quiet ? '08' : m.early ? '0' + (m.lastDay || '9') : m.catchUp ? '2' : '1') + m.dueBy; }));
-    var row = function (R) {
-      var m = R[0].m, k = R[0].s.memberId + '|' + m.key, open = PM_OPEN === k, can = !ro || C.students.some(function (s) { return s.memberId === R[0].s.memberId && s.memberId.charAt(0) !== 'o'; }), done = m.state === 'done';
-      var h = '<div class="pmR fRow"' + fAttr(R.map(function (x) { return x.s; })) + ' data-pm="' + esc(k) + '"><b>' + names(R) + '</b>' + (C.canManage ? ' <span class="sub">· ' + esc(R[0].s.coachName || 'no Home Coach') + '</span>' : '') +
-        (done ? '<div class="pmD">✅ ' + pmWhen(m.doneOn) + (m.doneHow ? ' · ' + esc(m.doneHow) : '') + '</div>' : m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') + (m.setBy && m.setBy !== R[0].s.coachName ? '<div class="sub">Date set by ' + esc(m.setBy) + '</div>' : '') : '') +
-        '<div class="sub">' + pmQuiet(m, done) + (m.early ? pmEarly(m, done, ro) : esc(m.label)) + (!done && m.dueBy ? ' · finish by ' + niceDay(m.dueBy) : '') + (done && m.doneBy ? ' · by ' + esc(m.doneBy) : '') + (done && !ro && !m.interviewDone && !m.quiet ? ' · <b style="color:var(--ni)">child interview still to do</b>' : '') + '</div>';
-      if (done || !can) return h + '</div>';
-      h += '<div class="pmB">' + (m.early && m.lastKnown && !m.lastDay && !m.over ? '' : '<button class="btn small' + (m.state === 'nodate' ? '' : ' ghost') + '" data-pmset="' + esc(k) + '" aria-expanded="' + open + '">' + (open ? '▲ Close' : m.date ? 'Change date' : m.lastDay ? '📅 Set the meeting' : '📅 Set date') + '</button>') +
-        R.map(function (x) { return ro || x.m.early && !x.m.over ? '' : '<button class="btn small' + (m.state === 'missed' ? '' : ' ghost') + '" data-pmrec="' + esc(x.s.memberId + '|' + x.m.key) + '">' + (R.length > 1 ? 'Record: ' + esc(x.s.name) : 'Record meeting') + '</button>'; }).join('') + '</div>' +
-        (!ro && m.early && !m.over && m.state !== 'nodate' ? '<div class="sub" style="margin-top:6px">You can record the meeting after Starter class 4 is logged.</div>' : '');
-      R.forEach(function (x) { var j = x.s.memberId + '|' + x.m.key; if ((x.m.over || x.m.quiet && !(x.s.due || []).some(function (d) { return d.key === x.m.key && d.status !== 'done'; })) && CARE_OPEN[j] === 'meeting') h += meetForm(C, j); });
-      if (open) {
+  var ML = { meet: { f: '', all: false }, others: { f: '', all: false } }, ML_OPEN = '', ML_DONE = false, MONTH_OPEN = false, PO_OPEN = false, ML_FIRST = 10;
+  var ML_CAT = [['now', 'Do now', 'New marks, and meetings in the next 7 days.'], ['old', 'Catch-up', 'Passed Starter or a 12-session mark before 21 Dec 2026. One each, for the latest mark. Finish by 31 Jan 2027.'], ['stop', 'Stopped coming', 'No class for 60 days or more. Call the parent. No interview is needed.']];
+  /** Every mark of one child: m = the parent meeting, x = the interview and meeting that are due. */
+  function mlItems(s) {
+    var o = {}, L = [];
+    (s.meetings || []).forEach(function (m) { L.push(o[m.key] = { s: s, m: m, x: null }); });
+    (s.due || []).forEach(function (x) { if (o[x.key]) o[x.key].x = x; else if (x.status !== 'done') L.push({ s: s, m: null, x: x }); });
+    L.forEach(function (i) { i.done = (!i.m || i.m.state === 'done') && (!i.x || i.x.status === 'done'); });
+    return L;
+  }
+  function mlIn(iso, days) { return !!iso && iso <= new Date(Date.now() + 8 * 3600000 + days * 86400000).toISOString().slice(0, 10); }
+  function mlCat(i) {
+    var m = i.m || {};
+    if (m.state === 'missed') return 'now';
+    if (m.quiet && m.state !== 'done') return 'stop';
+    if ((i.x || m).catchUp) return m.state === 'coming' && mlIn(m.date, 7) ? 'now' : 'old';
+    return 'now';
+  }
+  /** The next step for one mark: [button text, why, late, order]. */
+  function mlNext(i) {
+    var m = i.m || {}, x = i.x, open = m.state && m.state !== 'done', due = (x && x.dueBy) || m.dueBy || '', lab = String((x || m).label || '').replace(' (catch-up)', ''), late = !!x && x.status === 'overdue';
+    var by = due ? (late ? ' · overdue since ' : ' · by ') + niceDay(due) : '';
+    if (m.state === 'missed') return ['Record meeting', 'The meeting was on ' + pmWhen(m.date), true, '0' + m.date];
+    if (m.state === 'coming' && mlIn(m.date, 0)) return ['Meeting today', pmWhen(m.date, m.time) + ' · ' + m.how, false, '0' + m.date];
+    if (open && m.quiet) return m.state === 'coming' ? ['Meeting set', pmWhen(m.date, m.time) + ' · ' + m.how, false, '1' + m.date] : ['Call parent', 'No class for ' + m.quiet + ' days', true, '5' + (1000 + m.quiet)];
+    if (open && m.early && m.over && m.state === 'nodate') return ['Call parent', '3 of 4 Starter classes, no more booked', true, '1'];
+    if (open && m.early && m.moved) return [m.lastDay ? 'Change date' : 'Book last class', 'The last class has moved', true, '1'];
+    if (open && m.early && m.state === 'nodate') return m.lastDay ? ['Set date', 'Last Starter class: ' + pmWhen(m.lastDay, m.lastStart), false, '2' + m.lastDay] : m.lastKnown ? ['Book last class', '1 Starter class left, not booked yet', false, '3'] : ['Set date', '1 Starter class left', false, '3'];
+    if (x && !x.interviewDone) return ['Interview', lab + by, late, '2' + due];
+    if (m.state === 'coming') return ['Meeting set', pmWhen(m.date, m.time) + ' · ' + m.how, false, '2' + m.date];
+    return [m.state === 'nodate' ? 'Set date' : 'Parent meeting', lab + by, late, '2' + due];
+  }
+  /** One entry for each child who still has something to do, most urgent first. */
+  function mlKids(C) {
+    var rank = { now: 0, stop: 1, old: 2 };
+    return (C.students || []).map(function (s) {
+      var L = mlItems(s).filter(function (i) { return !i.done; }).map(function (i) { i.cat = mlCat(i); i.n = mlNext(i); return i; }).sort(function (a, b) { return rank[a.cat] - rank[b.cat] || (a.n[3] < b.n[3] ? -1 : 1); });
+      return { s: s, L: L };
+    }).filter(function (k) { return k.L.length; }).sort(function (a, b) { return a.L[0].n[3] < b.L[0].n[3] ? -1 : a.L[0].n[3] > b.L[0].n[3] ? 1 : a.s.name.localeCompare(b.s.name); });
+  }
+  function mlShown(C, id) { return !!id && mlKids(C).some(function (k) { return k.s.memberId === id; }); }
+  /** Open one child, whatever the filters say. */
+  function mlShow(id) { var k = mlKids(CARE).filter(function (x) { return x.s.memberId === id; })[0]; ML_OPEN = id; PM_OPEN = ''; FIL.meet.q = FIL.meet.co = ''; if (k) ML.meet.f = k.L[0].cat; }
+  function mlSection(C, ro) {
+    var p = ro ? 'others' : 'meet', K = mlKids(C), ALL = [], done = [];
+    K.forEach(function (k) { ALL = ALL.concat(k.L); });
+    (C.students || []).forEach(function (s) { (s.meetings || []).forEach(function (m) { if (m.state === 'done') done.push({ s: s, m: m }); }); });
+    done.sort(function (a, b) { return a.m.doneOn < b.m.doneOn ? 1 : -1; });
+    var coach = function (s) { return C.canManage ? ' <span class="sub">· ' + esc(s.coachName || 'no Home Coach') + '</span>' : ''; };
+    return '<div id="' + (ro ? 'pmOthers' : 'mlOwn') + '">' + (C.canManage ? filterBar(p, C.students) : '') +
+      '<div class="mlF" role="group" aria-label="Which children to show">' + ML_CAT.map(function (c) { return '<button type="button" data-mlf="' + c[0] + '" aria-pressed="false"><b>0</b>' + c[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="card" style="margin-top:10px"><div class="sub" data-mlsay role="status" style="margin-bottom:6px"></div>' + K.map(function (k) {
+        var n = k.L[0].n, open = ML_OPEN === k.s.memberId;
+        return '<div class="mlR fRow"' + fAttr([k.s]) + ' data-cat="' + k.L[0].cat + '" data-ml="' + esc(k.s.memberId) + '"><button type="button" class="mlO" aria-expanded="' + open + '"><span><b>' + esc(k.s.name) + '</b>' + coach(k.s) + '<small' + (n[2] ? ' class="late"' : '') + '>' + esc(n[1]) + (k.L.length > 1 ? ' · ' + (k.L.length - 1) + ' more' : '') + '</small></span><span class="mlN' + (n[0] === 'Meeting set' ? ' wait' : '') + '">' + esc(n[0]) + '</span></button>' +
+          (open ? (CARE_MSG ? '<div class="sub" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '') + k.L.map(function (i) { return mlBody(C, ro, i, ALL); }).join('') : '') + '</div>';
+      }).join('') + '<button type="button" class="btn ghost mlMore" data-mlall hidden></button></div>' +
+      (done.length ? '<details data-mldone' + (ML_DONE ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>✅ Parent meetings done in the last 60 days: <span>' + done.length + '</span></b></summary>' + done.map(function (d) {
+        return '<div class="pmR fRow"' + fAttr([d.s]) + ' data-cat="done"><b>' + esc(d.s.name) + '</b>' + coach(d.s) + '<div class="sub">✅ ' + pmWhen(d.m.doneOn) + (d.m.doneHow ? ' · ' + esc(d.m.doneHow) : '') + (d.m.doneBy ? ' · by ' + esc(d.m.doneBy) : '') + '</div></div>'; }).join('') + '</details>' : '') +
+      (ro ? '' : '<button type="button" class="whereTo" id="meetHow"><i aria-hidden="true">❓</i><span>What are the steps, and how many points?<b>Open the rules in Help</b></span></button>') + '</div>';
+  }
+  /** What shows when a child is open: the facts, up to three buttons, and one form. */
+  function mlBody(C, ro, i, ALL) {
+    var m = i.m, x = i.x, s = i.s, k = s.memberId + '|' + (m || x).key, form = CARE_OPEN[k] || '', live = m && m.state !== 'done', can = !ro || s.memberId.charAt(0) !== 'o';
+    var sib = live && m.group ? ALL.filter(function (y) { return y !== i && y.m && y.m.group === m.group && y.m.state === m.state; }) : [], R = [i].concat(sib), pm = !!live && PM_OPEN === k;
+    var due = (x && x.dueBy) || (m && m.dueBy) || '';
+    var h = '<div class="mlI"><div class="sub">' + (live ? pmQuiet(m, false) + (m.early ? pmEarly(m, false, ro) : esc(m.label)) : esc((x || m).label)) + (due ? ' · finish by ' + niceDay(due) : '') + '</div>' +
+      (live && m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') + (m.setBy && m.setBy !== s.coachName ? '<div class="sub">Date set by ' + esc(m.setBy) + '</div>' : '') : '') +
+      (sib.length ? '<div class="sub">Same meeting as ' + sib.map(function (y) { return esc(y.s.name); }).join(' and ') + '. Record it for each child.</div>' : '');
+    var set = live && can && !(m.early && m.lastKnown && !m.lastDay && !m.over), rec = !ro && (x ? !x.meetingDone && !(live && m.early && !m.over) : live && (!m.early || m.over)), first = !ro && x && !x.interviewDone ? 'i' : live && m.state === 'nodate' ? 's' : 'r';
+    h += '<div class="pmB">' +
+      (!ro && x ? '<button class="btn small' + (first === 'i' ? '' : ' ghost') + '" aria-expanded="' + (form === 'interview') + '" data-care="' + esc(k) + '|interview"' + (x.interviewDone ? ' disabled style="border-color:transparent"' : '') + '>' + (x.interviewDone ? '✓ Interview done' : form === 'interview' ? '▲ Close interview' : 'Interview') + '</button>' : '') +
+      (set ? '<button class="btn small' + (first === 's' ? '' : ' ghost') + '" data-pmset="' + esc(k) + '" aria-expanded="' + pm + '">' + (pm ? '▲ Close date' : m.date ? 'Change date' : '📅 Set date') + '</button>' : '') +
+      (rec ? '<button class="btn small' + (first === 'r' ? '' : ' ghost') + '" aria-expanded="' + (form === 'meeting') + '" data-care="' + esc(k) + '|meeting">' + (form === 'meeting' ? '▲ Close meeting' : 'Record meeting') + '</button>' : x && x.meetingDone ? '<button class="btn small ghost" disabled style="border-color:transparent">✓ Parent done</button>' : '') + '</div>' +
+      (!ro && live && m.early && !m.over && m.state !== 'nodate' ? '<div class="sub" style="margin-top:6px">You can record the meeting after Starter class 4 is logged.</div>' : '');
+    if (!ro && x && form === 'interview') h += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
+      return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
+    }).join('') + '<button class="btn" data-save="' + esc(k) + '">Save interview</button></div>';
+    if (rec && form === 'meeting') h += meetForm(C, k);
+    return h + (pm && set ? pmForm(C, R, ALL, k) : '') + '</div>';
+  }
+  function pmForm(C, R, ALL, k) {
+        var m = R[0].m;
         var t = todayMy(), max = new Date(Date.now() + 8 * 3600000 + 59 * 86400000).toISOString().slice(0, 10), D = PM_D[k] || { date: m.date >= t ? m.date : '', time: m.time, how: m.how, sib: '' }, last1 = m.early && m.lastDay, nf = last1 && (D.notFree != null ? D.notFree : m.notFree && !m.moved), fix = last1 && !nf;
         if (last1 && !nf && PM_D[k] && PM_D[k].notFree === false && !D.time) { D.time = m.lastEnd; D.how = D.how || 'at pickup'; }
         if (last1) { var x7 = new Date(Date.parse(m.lastDay + 'T12:00:00Z') + 7 * 86400000).toISOString().slice(0, 10); if (x7 < max) max = x7; }
         if (fix) { D.date = m.lastDay; if (!PM_D[k] && (!m.date || m.moved)) { D.time = m.lastEnd; D.how = m.how || 'at pickup'; } }
-        var sibs = R.length > 1 ? [] : G.nodate.filter(function (y) { return y[0].s.memberId !== R[0].s.memberId && !y[0].m.moved && !(y[0].m.early && y[0].m.lastKnown && !y[0].m.over && y[0].m.lastDay !== (last1 || y[0].m.lastDay)); }).map(function (y) { return y[0]; }).sort(function (a, b) { return a.s.name.localeCompare(b.s.name); });
-        h += '<div class="pmF" data-items="' + esc(R.map(function (x) { return x.s.memberId + '|' + x.m.key; }).join(',')) + '">' + (PM_ERR ? '<div class="mbWarn" role="alert">' + esc(PM_ERR) + '</div>' : '') +
+        var sibs = R.length > 1 ? [] : ALL.filter(function (y) { return y.m && !y.done && y.m.state === 'nodate' && y.s.memberId !== R[0].s.memberId && !y.m.moved && !(y.m.early && y.m.lastKnown && !y.m.over && y.m.lastDay !== (last1 || y.m.lastDay)); }).sort(function (a, b) { return a.s.name.localeCompare(b.s.name); });
+        return '<div class="pmF" data-items="' + esc(R.map(function (x) { return x.s.memberId + '|' + x.m.key; }).join(',')) + '">' + (PM_ERR ? '<div class="mbWarn" role="alert">' + esc(PM_ERR) + '</div>' : '') +
           (fix ? '<div class="pmD">📅 ' + pmWhen(m.lastDay) + '</div><div class="sub">The day of the last Starter class, ' + pmWhen(m.lastDay, m.lastStart).split(', ')[1].split(' (')[0] + (m.lastEnd ? ' to ' + pmWhen(m.lastDay, m.lastEnd).split(', ')[1].split(' (')[0] : '') + '. The meeting must be on this day.</div><input type="hidden" data-p="date" value="' + m.lastDay + '">' : '') + '<div class="fTwo">' + (fix ? '' : '<label>Date<input type="date" data-p="date" min="' + t + '" max="' + max + '" value="' + esc(D.date) + '"></label>') + '<label>' + (fix ? 'Time (pick-up)' : 'Time') + '<input type="time" data-p="time" value="' + esc(D.time) + '"></label></div>' +
           (last1 ? '<label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" data-pmnf style="width:22px;height:22px;min-height:0;margin:0;flex:none"' + (nf ? ' checked' : '') + '> The parent is not free that day</label>' + (nf ? '<div class="sub">First offer an online or phone call on the same day. If that is not possible, choose another day, at most 7 days after the last class (' + pmWhen(m.lastDay).split(' (')[0] + ').</div>' : '') : '') +
           '<label>How<select data-p="how"><option value="">Choose…</option>' + (C.planHow || []).map(function (x) { return '<option' + (x === D.how ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>' +
           (sibs.length ? '<label>Brother or sister in the same meeting? (only if there is one)<select data-p="sib"><option value="">No</option>' + sibs.map(function (y) { var v = y.s.memberId + '|' + y.m.key; return '<option value="' + esc(v) + '"' + (v === D.sib ? ' selected' : '') + '>' + esc(y.s.name) + '</option>'; }).join('') + '</select></label>' : '') +
           '<button class="btn" data-pmsave="1">Save date</button>' + (m.date ? '<button class="btn ghost" data-pmdel="1">Remove date</button>' : '') + '<div class="sub" style="margin-top:8px">This is a reminder for you. The page does not message the parent.</div></div>';
-      }
-      return h + '</div>';
-    };
-    var part = function (k, title, L, body) { return '<div data-fg="pm' + k + '" data-fhide' + (L.length ? '' : ' hidden') + '><div class="pmH ' + k + '"><span>' + title + '</span><span data-fc="pm' + k + '">' + L.length + '</span></div>' + body + '</div>'; };
-    var late = G.nodate.slice(5), lateOpen = (ro ? PO_MORE : PM_MORE) || late.some(function (R) { return PM_OPEN === R[0].s.memberId + '|' + R[0].m.key; });
-    var none = !G.missed.length && !G.coming.length && !G.nodate.length;
-    return '<div class="card" id="' + (ro ? 'poCard' : 'pmCard') + '">' + (ro ? '' : '<b>👪 Parent meetings</b><div class="sub">Set the date first. After the meeting, tap Record meeting.</div>') + (none ? '<div class="sub" style="margin-top:8px">No parent meeting is waiting.</div>' : '') +
-      part('missed', '⚠️ Date passed, not recorded', G.missed, G.missed.map(row).join('')) + part('coming', '📅 Coming up', G.coming, G.coming.map(row).join('')) +
-      part('nodate', '❓ No date yet', G.nodate, G.nodate.slice(0, 5).map(row).join('') + (late.length ? '<details id="' + (ro ? 'poMore' : 'pmMore') + '"' + (lateOpen ? ' open' : '') + '><summary style="cursor:pointer"><b>Show ' + late.length + ' more</b></summary>' + late.map(row).join('') + '</details>' : '')) +
-      (G.done.length ? '<details id="' + (ro ? 'poDone' : 'pmDone') + '" data-fg="pmdone" data-fhide' + ((ro ? PO_DONE : PM_DONE) ? ' open' : '') + ' style="margin-top:12px"><summary style="cursor:pointer"><b>✅ Done in the last 60 days: <span data-fc="pmdone">' + G.done.length + '</span></b></summary>' + G.done.map(row).join('') + '</details>' : '') + '</div>';
+  }
+  /** Which rows show: a name looks in all three groups; without a name, one group at a time, the first 10. */
+  function mlGo(p) {
+    var box = $(p === 'others' ? 'pmOthers' : 'mlOwn'); if (!box) return;
+    var st = ML[p], words = FIL[p].q.trim().toLowerCase().split(/\s+/).filter(Boolean), co = FIL[p].co, n = { now: 0, stop: 0, old: 0, done: 0 }, rows = [].slice.call(box.querySelectorAll('.fRow'));
+    rows.forEach(function (r) { r._hit = (!co || r.getAttribute('data-co') === co) && words.every(function (w) { return r.getAttribute('data-nm').indexOf(w) >= 0; }); if (r._hit) n[r.getAttribute('data-cat')]++; });
+    var f = st.f || ['now', 'old', 'stop'].filter(function (c) { return n[c]; })[0] || 'now', found = n.now + n.stop + n.old, vis = 0;
+    rows.forEach(function (r) {
+      var c = r.getAttribute('data-cat'), show = r._hit && (c === 'done' || !!words.length || c === f);
+      if (show && c !== 'done') { vis++; if (!words.length && !st.all && vis > ML_FIRST && r.getAttribute('data-ml') !== ML_OPEN) show = false; }
+      r.hidden = !show;
+    });
+    [].forEach.call(box.querySelectorAll('[data-mlf]'), function (b) { var c = b.getAttribute('data-mlf'); b.querySelector('b').textContent = n[c]; b.setAttribute('aria-pressed', String(!words.length && c === f)); });
+    var cat = ML_CAT.filter(function (c) { return c[0] === f; })[0], more = box.querySelector('[data-mlall]'), d = box.querySelector('[data-mldone]');
+    box.querySelector('[data-mlsay]').textContent = words.length ? (found ? found + (found === 1 ? ' child' : ' children') + ' found' : fNone(p, words, co)) : n[f] ? cat[2] : !found ? (co ? fNone(p, words, co) : 'Nothing is waiting. Well done!') : 'Nothing here. Tap another group above.';
+    more.hidden = !!words.length || st.all || vis <= ML_FIRST; more.textContent = 'Show all ' + n[f];
+    if (d) { d.hidden = !n.done; d.querySelector('summary span').textContent = n.done; }
+    var bar = box.querySelector('[data-fbar]'); if (bar) { var on = fOn(p); bar.querySelector('.fSay').hidden = !on; bar.querySelector('[data-fclr]').hidden = !on; }
   }
   function wireMeet() {
-    var all = function (q, fn) { [].forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); }, card = $('pmCard') || $('poCard'); if (!card) return;
-    if ($('pmMore')) $('pmMore').ontoggle = function () { if (!fOn('meet')) PM_MORE = this.open; };
-    if ($('poMore')) $('poMore').ontoggle = function () { if (!fOn('others')) PO_MORE = this.open; };
-    if ($('poDone')) $('poDone').ontoggle = function () { if (!fOn('others')) PO_DONE = this.open; };
-    if ($('pmDone')) $('pmDone').ontoggle = function () { if (!fOn('meet')) PM_DONE = this.open; };
-    all('[data-pmset]', function (b) { var k = b.getAttribute('data-pmset'); PM_ERR = ''; CARE_MSG = ''; PM_OPEN = PM_OPEN === k ? '' : k; if (!PM_OPEN) delete PM_D[k]; render(); });
-    all('[data-pmrec]', function (b) {
-      var k = b.getAttribute('data-pmrec'), s = CARE.students.filter(function (x) { return x.memberId === k.split('|')[0]; })[0], x = s && s.due.concat(s.meetings).filter(function (i) { return i.key === k.split('|')[1]; })[0]; if (!x) return;
-      CARE_OPEN = {}; CARE_OPEN[k] = 'meeting'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; CARE_ERR = ''; render();
-      var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) f.parentNode.scrollIntoView({ block: 'start' });
+    var all = function (q, fn) { [].forEach.call(document.querySelectorAll(q), function (b) { b.onclick = function () { fn(b); }; }); }; if (!$('mlOwn')) return;
+    var of = function (b) { return b.closest('#pmOthers') ? 'others' : 'meet'; };
+    all('[data-mlf]', function (b) { var p = of(b); ML[p].f = b.getAttribute('data-mlf'); ML[p].all = false; if (FIL[p].q) { FIL[p].q = ''; var q = b.closest('#pmOthers, #mlOwn').querySelector('[data-fq]'); if (q) q.value = ''; } mlGo(p); });
+    all('[data-mlall]', function (b) { ML[of(b)].all = true; mlGo(of(b)); });
+    all('.mlO', function (b) {
+      var id = b.parentNode.getAttribute('data-ml'); ML_OPEN = ML_OPEN === id ? '' : id; CARE_OPEN = {}; PM_OPEN = ''; PM_ERR = ''; CARE_MSG = ''; CARE_ERR = ''; render();
+      var r = document.querySelector('.mlR[data-ml="' + id + '"]'); if (r) { r.firstChild.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); }
     });
+    [].forEach.call(document.querySelectorAll('[data-mldone]'), function (d) { d.ontoggle = function () { ML_DONE = d.open; }; });
+    if ($('monthBox')) $('monthBox').ontoggle = function () { MONTH_OPEN = this.open; };
+    if ($('poBox')) $('poBox').ontoggle = function () { PO_OPEN = this.open; };
+    if ($('meetHow')) $('meetHow').onclick = function () { showTab('help'); $('meetHelp').scrollIntoView({ block: 'start' }); };
+    mlGo('meet'); mlGo('others');
+    all('[data-pmset]', function (b) { var k = b.getAttribute('data-pmset'); PM_ERR = ''; CARE_MSG = ''; CARE_OPEN = {}; PM_OPEN = PM_OPEN === k ? '' : k; if (!PM_OPEN) delete PM_D[k]; render(); });
     var f = document.querySelector('#out .pmF'); if (!f) return;
     var read = function () { var o = { sib: '' }, n = f.querySelector('[data-pmnf]'); [].forEach.call(f.querySelectorAll('[data-p]'), function (t) { o[t.getAttribute('data-p')] = t.value; }); if (n) o.notFree = n.checked; return o; };
     f.oninput = f.onchange = function (e) { PM_D[PM_OPEN] = read(); if (e.type === 'change' && e.target.hasAttribute('data-pmnf')) { if (e.target.checked) { PM_D[PM_OPEN].date = ''; PM_D[PM_OPEN].time = ''; PM_D[PM_OPEN].how = ''; } else { PM_D[PM_OPEN].time = ''; } render(); } };
@@ -1372,7 +1422,7 @@
     var id = b.identity || {};
     h += '<div class="sub">Check that this is the right child: <b>' + esc(b.name) + '</b>, ' + esc(b.course || '') + (id.card ? ', student card ' + esc(id.card) : '') + (id.coach ? ', Home Coach ' + esc(id.coach) : '') + '.</div>';
     h += (id.warn || []).map(function (x) { return '<div class="mbWarn">' + esc(x) + '</div>'; }).join('');
-    if (!b.interview) h += '<div class="mbWarn">Do the student interview first. It is not recorded yet.</div>';
+    if (!b.interview && ivWaits(k)) h += '<div class="mbWarn">Do the student interview first. It is not recorded yet.</div>';
     h += mbAdvice(b);
     var rec = '<ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + mbDay(f.from) + ' to ' + mbDay(f.to) + '), with ' + esc(f.trainers.join(', '))) +
       li('Lessons finished', f.finished.length ? f.finished.map(esc).join(', ') : 'none recorded') +
@@ -1449,7 +1499,7 @@
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-mb]'), mbWire);
     Array.prototype.forEach.call(document.querySelectorAll('[data-care]'), function (b) {
-      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1], same = CARE_OPEN[k] === p[2]; CARE_OPEN = {}; if (!same) CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
+      b.onclick = function () { var p = b.getAttribute('data-care').split('|'); var k = p[0] + '|' + p[1], same = CARE_OPEN[k] === p[2]; CARE_OPEN = {}; PM_OPEN = ''; if (!same) CARE_OPEN[k] = p[2]; CARE_MSG = ''; CARE_ERR = ''; render(); };
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-save]'), function (b) {
       b.onclick = function () {
@@ -1553,7 +1603,7 @@
     else if (m) m.textContent = d.error || 'Could not save.';
   }
 
-  var REFRESHING = false, REFRESHED = '', CATCH_OPEN = false;
+  var REFRESHING = false, REFRESHED = '';
   var CONSOLE = { beginner: 'https://autoboticedu.com/beginner-teacher-console', intermediate: 'https://autoboticedu.com/intermediate-teacher-console' };
   // One list of actions per trainer, in a fixed order. Used by the card and by the private Lark messages.
   // Readiness, check 1 of 5 (Handbook 15). Courses = the ones this trainer logged sessions in this year.
@@ -2116,13 +2166,12 @@
       '<p class="sub"><b>The number before ×</b> is how many: 8 students × 2 means 8 students, 2 points each.<br><b>Not stuck</b> = fewer than 3 classes with you on the same lesson, 6 on the same build, 10 on a project. At the limit? Write a stuck plan and tell the parent within 7 days, and you keep the 2 points. 2 points for each student, once in 4 weeks.<br><b>Rank:</b> highest score first. Same score? More classes comes first.</p>';
     box.setAttribute('data-sum', rows.reduce(function (t, x) { return t + x[1] * x[2]; }, 0) + '=' + r.points);
   }
-  var REST_OPEN = false, ME_OPEN = false, TAB = ''; try { TAB = localStorage.getItem('tpTab') || ''; } catch (e) {}
+  var ME_OPEN = false, TAB = ''; try { TAB = localStorage.getItem('tpTab') || ''; } catch (e) {}
   /* Page tabs. The number is what is still waiting, so work in a closed tab is not forgotten. */
   function pageTabs(hasMine, isMgr) {
     // what is waiting for YOU: tasks you took, and for Kian the reports and fixes to decide
     var fixN = !CR || CR.error ? 0 : (CR.openList || []).filter(function (r) { return r.heldByMe && !r.pending; }).length + (CR.isReviewer ? crWaiting() : 0);
-    var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; (s.due || []).forEach(function (x) { if (x.status !== 'done') { due++; if (x.status === 'overdue') late++; } }); });
-    due += mustSet().length;
+    var late = 0, due = 0; if (CARE && !CARE.error) (CARE.students || []).forEach(function (s) { if (CARE.canManage && s.coachEmail !== CARE.myEmail) return; if (mlItems(s).some(function (i) { return !i.done; })) due++; (s.due || []).forEach(function (x) { if (x.status === 'overdue') late++; }); });
     var L = [['score', 'My score', 0], ['ready', 'Readiness', window.RT ? RT.count() : 0], ['meet', 'Meetings', due], ['coach', 'Home Coach', CARE && !CARE.error && CARE.canManage ? coachTodo().length : 0], ['fix', 'Improve', fixN], ['team', 'Ranking', 0], ['help', 'Help', 0], ['manage', 'Manage', 0]].filter(function (t) { return (t[0] !== 'ready' || window.RT && RT.ready()) && (t[0] !== 'score' || hasMine) && (t[0] !== 'manage' || isMgr) && (t[0] !== 'coach' || (CARE ? !CARE.error && CARE.canManage : isMgr)); });
     if (!L.some(function (t) { return t[0] === TAB; })) TAB = L[0][0];
     document.body.setAttribute('data-tab', TAB);
@@ -2149,7 +2198,7 @@
   function wireNext() {
     var b = $('nextMeet'); if (!b) return;
     b.onclick = function () { var k = b.getAttribute('data-k'), s = (CARE.students || []).filter(function (x) { return x.memberId === k.split('|')[0]; })[0], x = s && s.due.filter(function (i) { return i.key === k.split('|')[1]; })[0]; if (!x) return;
-      CARE_OPEN = {}; CARE_OPEN[k] = x.interviewDone ? 'meeting' : 'interview'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; render(); var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) tabOf(f).scrollIntoView({ block: 'center' }); };
+      CARE_OPEN = {}; CARE_OPEN[k] = x.interviewDone ? 'meeting' : 'interview'; mlShow(s.memberId); CARE_MSG = ''; render(); var f = document.querySelector('.careForm[data-k="' + k + '"]'); if (f) tabOf(f).scrollIntoView({ block: 'center' }); };
   }
   Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function (b) { b.onclick = function () { var t = b.getAttribute('data-goto'); if (!document.querySelector('#pageTabs [data-t="' + t + '"]')) t = 'team'; showTab(t); try { localStorage.setItem('tpTab', TAB); } catch (x) {} document.querySelector('.wrap h1').scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); }; });
   function showTab(t) {
@@ -2186,7 +2235,7 @@
     if (PERIOD === 'year' && CENTRE === 'all') html += history(c.history);
     html += '<button class="btn ghost" id="reloadBtn">Refresh scores</button></div>' +
       '<div data-pane="ready" id="rtHere"></div><div data-pane="meet">' + (careSection() || '<div class="card sub">Loading the meetings…</div>') + '</div>' +
-      '<div data-pane="help">' + chSection() + '</div><div data-pane="coach">' + (coachSection() || '<div class="card sub">Loading the Home Coaches…</div>') + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
+      '<div data-pane="help"><h2 id="meetHelp">Interviews and parent meetings</h2>' + careRules() + careAnswers() + chSection() + '</div><div data-pane="coach">' + (coachSection() || '<div class="card sub">Loading the Home Coaches…</div>') + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
       (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
         '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
     $('out').innerHTML = html;
@@ -2205,8 +2254,6 @@
     msGuide();
     wireOld();
     document.querySelectorAll('[data-rule]').forEach(function (el) { el.ontoggle = function () { RULES_OPEN[el.getAttribute('data-rule')] = this.open; }; });
-    if ($('restBox')) $('restBox').ontoggle = function () { if (!fOn('meet')) REST_OPEN = this.open; };
-    if ($('catchBox')) $('catchBox').ontoggle = function () { if (!fOn('meet')) CATCH_OPEN = this.open; };
     if (OBS_NOTE && $('obsBox')) { if ($('mgrBox')) $('mgrBox').open = true; $('obsBox').open = true; $('obMsg').textContent = OBS_NOTE; }
     var copyOut = function (txt, btn) {
       var label = btn.getAttribute('data-label') || btn.textContent; btn.setAttribute('data-label', label);
@@ -2235,7 +2282,7 @@
     CARE_WENT = true;
     var s = (CARE.students || []).filter(function (x) { return x.memberId === id; })[0];
     var x = s && (s.due || []).filter(function (i) { return i.key === 'starter' && i.status !== 'done'; })[0];
-    if (x) { CARE_OPEN = {}; CARE_OPEN[id + '|starter'] = x.interviewDone ? 'meeting' : 'interview'; if (x.catchUp) CATCH_OPEN = true; CARE_MSG = ''; }
+    if (x) { CARE_OPEN = {}; CARE_OPEN[id + '|starter'] = x.interviewDone ? 'meeting' : 'interview'; mlShow(id); CARE_MSG = ''; }
     else CARE_MSG = s ? 'The interview and parent meeting after Starter are already recorded for ' + s.name + '.'
       : 'This child is not in your list. Only the child\'s Home Coach records the interview and parent meeting. Ask Kian or the head facilitator who the Home Coach is.';
     render();
