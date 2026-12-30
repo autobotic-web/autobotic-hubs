@@ -1389,10 +1389,10 @@
     var fact = []; if (f.classes) fact.push(f.classes + (f.classes === 1 ? ' class' : ' classes')); if ((f.finished || []).length) fact.push(f.finished.length + (f.finished.length === 1 ? ' lesson' : ' lessons') + ' finished'); if (f.quizAverage >= 60) fact.push('quiz average ' + f.quizAverage + '%');
     if (!done.length) done = (f.finished || []).slice(-3).map(function (x) { return 'Finished: ' + x; });
     var cut = function (x) { return String(x || '').split(/(?<=[.!?])\s+/).map(mbLow).filter(Boolean); }, good = a.strong ? cut(a.strong) : [];
-    G.push(['1. ⭐ What ' + b.name + ' does well', good.concat(done.slice(0, good.length ? 2 : 3))]);
-    G.push(['2. 🌱 What we are working on', cut(a.grow || v.stuck)]);
-    G.push(['3. 👉 What happens next', [a.cls || v.next ? 'In class: ' + mbLow(a.cls || v.next) : '', a.home ? 'At home: ' + mbLow(a.home) : ''].filter(Boolean)]);
-    return { more: done.slice(good.length ? 2 : 3), fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }) };
+    G.push(['⭐ What ' + b.name + ' does well', good.concat(done.slice(0, good.length ? 2 : 3))]);
+    G.push(['🌱 What we are working on', cut(a.grow || v.stuck)]);
+    G.push(['👉 What happens next', [a.cls || v.next ? 'In class: ' + mbLow(a.cls || v.next) : '', a.home ? 'At home: ' + mbLow(a.home) : ''].filter(Boolean)]);
+    return { more: done.slice(good.length ? 2 : 3), fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }).map(function (g, i) { return [(i + 1) + '. ' + g[0], g[1]]; }) };   // numbered after the empty ones are left out: never '1' then '3'
   }
   function mbAdvice(b) {
     var H = mbHigh(b), c = (b.facts && b.facts.comments) || [], lc = (b.facts && b.facts.lessonComments) || [];
