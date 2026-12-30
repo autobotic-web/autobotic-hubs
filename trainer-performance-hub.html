@@ -1186,7 +1186,7 @@
       mlSection({ students: C.others.map(function (s, i) { return Object.assign({ memberId: 'o' + i }, s); }), canManage: true, planHow: C.planHow }, true) + '</details>';
   }
   var ML = { meet: { f: '', all: false }, others: { f: '', all: false } }, ML_OPEN = '', ML_DONE = false, MONTH_OPEN = false, PO_OPEN = false, ML_FIRST = 10;
-  var ML_CAT = [['now', 'Do now', 'New marks, and meetings in the next 7 days.'], ['old', 'Catch-up', 'Passed Starter or a 12-session mark before 21 Dec 2026. One each, for the latest mark. Finish by 31 Jan 2027.'], ['stop', 'Stopped coming', 'No class for 60 days or more. Call the parent. No interview is needed.']];
+  var ML_CAT = [['now', 'Do now', 'New marks, and meetings in the next 7 days.'], ['old', 'Catch-up', 'Passed Starter or a 12-session mark before 21 Dec 2026. One each, for the latest mark. Finish by 31 Jan 2027.'], ['stop', 'Stopped coming', 'No class for 60 days or more. Call the parent. Interview the child too, if you can.']];
   /** Every mark of one child: m = the parent meeting, x = the interview and meeting that are due. */
   function mlItems(s) {
     var o = {}, L = [];
@@ -1254,12 +1254,14 @@
       (live && m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') + (m.setBy && m.setBy !== s.coachName ? '<div class="sub">Date set by ' + esc(m.setBy) + '</div>' : '') : '') +
       (sib.length ? '<div class="sub">Same meeting as ' + sib.map(function (y) { return esc(y.s.name); }).join(' and ') + '. Record it for each child.</div>' : '');
     var set = live && can && !(m.early && m.lastKnown && !m.lastDay && !m.over), rec = !ro && (x ? !x.meetingDone && !(live && m.early && !m.over) : live && (!m.early || m.over)), first = !ro && x && !x.interviewDone ? 'i' : live && m.state === 'nodate' ? 's' : 'r';
+    // No rule on when: any child on the list can be interviewed (Kian, 30 Dec 2026). ivEarly = the website code can save it.
+    var canIv = !ro && (!!x || !!C.ivEarly && live && m.key === 'starter'), ivDone = x ? x.interviewDone : !!(m && m.interviewDone);
     h += '<div class="pmB">' +
-      (!ro && x ? '<button class="btn small' + (first === 'i' ? '' : ' ghost') + '" aria-expanded="' + (form === 'interview') + '" data-care="' + esc(k) + '|interview"' + (x.interviewDone ? ' disabled style="border-color:transparent"' : '') + '>' + (x.interviewDone ? '✓ Interview done' : form === 'interview' ? '▲ Close interview' : 'Interview') + '</button>' : '') +
+      (canIv ? '<button class="btn small' + (first === 'i' ? '' : ' ghost') + '" aria-expanded="' + (form === 'interview') + '" data-care="' + esc(k) + '|interview"' + (ivDone ? ' disabled style="border-color:transparent"' : '') + '>' + (ivDone ? '✓ Interview done' : form === 'interview' ? '▲ Close interview' : 'Interview') + '</button>' : '') +
       (set ? '<button class="btn small' + (first === 's' ? '' : ' ghost') + '" data-pmset="' + esc(k) + '" aria-expanded="' + pm + '">' + (pm ? '▲ Close date' : m.date ? 'Change date' : '📅 Set date') + '</button>' : '') +
       (rec ? '<button class="btn small' + (first === 'r' ? '' : ' ghost') + '" aria-expanded="' + (form === 'meeting') + '" data-care="' + esc(k) + '|meeting">' + (form === 'meeting' ? '▲ Close meeting' : 'Record meeting') + '</button>' : x && x.meetingDone ? '<button class="btn small ghost" disabled style="border-color:transparent">✓ Parent done</button>' : '') + '</div>' +
       (!ro && live && m.early && !m.over && m.state !== 'nodate' ? '<div class="sub" style="margin-top:6px">You can record the meeting after Starter class 4 is logged.</div>' : '');
-    if (!ro && x && form === 'interview') h += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
+    if (canIv && !ivDone && form === 'interview') h += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
       return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
     }).join('') + '<button class="btn" data-save="' + esc(k) + '">Save interview</button></div>';
     if (rec && form === 'meeting') h += meetForm(C, k);
@@ -1393,12 +1395,13 @@
     return { more: done.slice(good.length ? 2 : 3), fact: fact.join(' · '), groups: G.filter(function (g) { return g[1].length; }) };
   }
   function mbAdvice(b) {
-    var H = mbHigh(b), c = (b.facts && b.facts.comments) || [];
+    var H = mbHigh(b), c = (b.facts && b.facts.comments) || [], lc = (b.facts && b.facts.lessonComments) || [];
+    var one = function (x) { return '<p><b>' + [x.on ? mbDay(x.on) : 'Date not saved', esc(x.item), esc(x.by)].filter(Boolean).join(' · ') + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; };
     return '<div class="hl"><b style="font-size:16px">' + (!H.groups.length ? 'No points to show yet' : H.groups.length === 1 ? 'Tell the parent this' : 'Tell the parent these ' + H.groups.length + ' things') + '</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
       H.groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
       (H.more.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--teal);font-weight:700">More things ' + esc(b.name) + ' did (' + H.more.length + ')</summary><ul>' + H.more.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') +
       (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. ' + (H.groups.length ? 'These points come from the lesson records only. Read the comments below and add what you saw.' : 'Read the class comments below. Choose one thing the child does well, one thing to work on, and one next step.') + '</div>') + '</div>' +
-      '<details class="mbFold"><summary><span>For you only: check the ' + c.length + ' class comments<br><span class="sub">Use these to check a point, or to find an example.</span></span></summary>' + c.map(function (x) { return '<p><b>' + mbDay(x.on) + ' · ' + esc(x.item) + ' · ' + esc(x.by) + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; }).join('') + '</details>' +
+      '<details class="mbFold"' + (b.brief ? '' : ' open') + '><summary><span>For you only: check the ' + (c.length + lc.length) + ' comments<br><span class="sub">Use these to check a point, or to find an example.</span></span></summary>' + c.map(one).join('') + (lc.length ? '<p class="sub"><b>Comments written on the lesson page</b></p>' + lc.map(one).join('') : '') + '</details>' +
       '<div class="sub">You know ' + esc(b.name) + ' best. If you saw something different, say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
   }
   function mbAsks(b) {
@@ -1427,6 +1430,8 @@
     var rec = '<ul class="mbF">' + li('Classes logged', f.classes + ' on ' + pl(f.days, 'day') + ' (' + mbDay(f.from) + ' to ' + mbDay(f.to) + '), with ' + esc(f.trainers.join(', '))) +
       li('Lessons finished', f.finished.length ? f.finished.map(esc).join(', ') : 'none recorded') +
       li('Quizzes', f.quizAverage == null ? 'no score recorded' : 'average ' + f.quizAverage + '%' + (f.quizHard.length ? '. Hard ones: ' + f.quizHard.map(function (q) { return esc(q.title) + ' (' + q.right + '/' + q.of + (q.fails ? ', ' + q.fails + (q.fails === 1 ? ' failed try' : ' failed tries') : '') + ')'; }).join('; ') : '')) +
+      ((f.quizOpen || []).length ? li('Quizzes not finished yet (for you only)', f.quizOpen.map(function (q) { return esc(q.title) + ' (' + q.right + ' of ' + q.of + ' so far)'; }).join('; ')) : '') +
+      ((f.finishedNoDate || []).length ? li('Finished earlier, date not saved', f.finishedNoDate.map(esc).join(', ')) : '') +
       ((f.quizStrong || []).length ? li('Did well in', f.quizStrong.map(esc).join(', ')) : '') +
       (f.skills ? li('Trainer scores on build videos, out of 5', Object.keys(f.skills).map(function (x) { return ({ problem: 'problem solving', hardware: 'building', presentation: 'presenting' }[x] || x) + ' ' + f.skills[x]; }).join(', ')) : '') +
       (f.videos ? li('Showcase videos', String(f.videos)) : '') + (f.certificates.length ? li('Certificates', f.certificates.map(esc).join(', ')) : '') +
@@ -1474,7 +1479,7 @@
     var b = MB[d.key]; if (!b || !b.loading) return;   // closed again, or an old answer
     if (d.ok && d.memberId + '|' + d.milestone !== d.key) d = { key: d.key, ok: false, error: 'The records did not match this child, so nothing is shown. Please try again.' };
     var v = {}; MB_PARTS.forEach(function (q) { v[q[0]] = (d.brief && d.brief[q[0]]) || ''; });
-    MB[d.key] = Object.assign({}, d, { okData: d.ok, ok: false, loading: false, v: v });
+    MB[d.key] = Object.assign({}, d, { okData: d.ok, ok: false, loading: false, v: v, open: d.brief ? {} : { rec: true } });   // no written summary: the class records open by themselves
     mbDraw(d.key);
   }
 
