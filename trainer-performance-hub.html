@@ -1344,10 +1344,10 @@
   }
   function mbAdvice(b) {
     var H = mbHigh(b), c = (b.facts && b.facts.comments) || [];
-    return '<div class="hl"><b style="font-size:16px">Tell the parent these ' + H.groups.length + ' things</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
+    return '<div class="hl"><b style="font-size:16px">' + (!H.groups.length ? 'No points to show yet' : H.groups.length === 1 ? 'Tell the parent this' : 'Tell the parent these ' + H.groups.length + ' things') + '</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
       H.groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
       (H.more.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--teal);font-weight:700">More things ' + esc(b.name) + ' did (' + H.more.length + ')</summary><ul>' + H.more.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') +
-      (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. These points come from the lesson records only. Read the comments below and add what you saw.</div>') + '</div>' +
+      (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. ' + (H.groups.length ? 'These points come from the lesson records only. Read the comments below and add what you saw.' : 'Read the class comments below. Choose one thing the child does well, one thing to work on, and one next step.') + '</div>') + '</div>' +
       '<details class="mbFold"><summary><span>For you only: check the ' + c.length + ' class comments<br><span class="sub">Use these to check a point, or to find an example.</span></span></summary>' + c.map(function (x) { return '<p><b>' + mbDay(x.on) + ' · ' + esc(x.item) + ' · ' + esc(x.by) + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; }).join('') + '</details>' +
       '<div class="sub">You know ' + esc(b.name) + ' best. If you saw something different, say that instead. Talk about learning only: never name a condition. If the parent asks about health or behaviour, tell Kian the same day.</div>';
   }
