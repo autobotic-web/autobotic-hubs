@@ -186,6 +186,32 @@
   .fSay { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; font-size: 14px; color: var(--muted); } .fClr { background: transparent; border: 0; color: var(--teal); font: 700 14px 'Sora', sans-serif; min-height: 44px; padding: 0 4px; cursor: pointer; }
   .pmF { background: var(--panel2); border-radius: 10px; padding: 12px; margin-top: 10px; } .pmF label { display: block; font-size: 14px; margin-top: 8px; } .pmF input, .pmF select { background: var(--navy); }
   .fRow[hidden], .fSay [hidden], .fSay[hidden], .mlMore[hidden] { display: none; }
+  /* Meetings v2 (Kian, 30 Dec 2026): computer = the list on the left and the child on the right; phone = one child on the screen.
+     Only where the website says so (CARE.meetV2): on test with two trainers first. */
+  body[data-v2] .wrap { max-width: 1040px; }
+  body[data-v2] .tabsWrap #pageTabs { flex-wrap: wrap; overflow: visible; } body[data-v2] .tabAr { display: none; }
+  .m2R { display: none; } .fTwo.one { grid-template-columns: 1fr; } .fTwo.one label + label { display: none; }
+  body[data-v2] #mlOwn .mlO[aria-expanded="true"] { background: rgba(0,201,167,.08); }
+  .kidH { position: sticky; top: 0; z-index: 4; background: var(--navy); display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .kidH b { flex: 1; min-width: 0; overflow-wrap: anywhere; font: 700 18px/1.3 'Sora', sans-serif; } .kidH small { display: block; font: 400 13px 'DM Sans', sans-serif; color: var(--muted); }
+  .kidBack { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--teal); border-radius: 10px; background: transparent; color: var(--teal); font: 700 14px 'Sora', sans-serif; cursor: pointer; }
+  .stp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+  .stp button { min-height: 64px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font: 700 13px/1.25 'Sora', sans-serif; cursor: pointer; }
+  .stp i { display: block; font: 700 16px/1.3 'JetBrains Mono', monospace; font-style: normal; color: var(--text); } .stp small { display: block; font: 400 12px 'DM Sans', sans-serif; }
+  .stp button.ok, .stp button.ok i { color: var(--teal); } .stp button[aria-current] { border-color: var(--teal); background: rgba(0,201,167,.14); color: var(--text); }
+  .stp button:disabled { opacity: .5; cursor: default; } .stp button.ok:disabled { opacity: 1; } .stp button:focus-visible, .kidBack:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .stpSay { background: var(--panel2); border-radius: 8px; padding: 8px 10px; font-size: 15px; } .kidNone { margin-top: 10px; }
+  .hlW { border-left: 4px solid var(--teal); background: var(--panel2); border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 15px; }
+  @media (min-width: 860px) {
+    body[data-v2] .m2 { display: grid; grid-template-columns: 370px minmax(0, 1fr); gap: 24px; align-items: start; } body[data-v2] .m2R { display: block; }
+    body[data-v2] .m2L { position: sticky; top: 72px; max-height: calc(100vh - 84px); overflow-y: auto; padding-right: 4px; } body[data-v2] .kidBack { display: none; } body[data-v2] .kidH { top: 68px; }
+  }
+  @media (max-width: 859px) {
+    body[data-v2][data-kid][data-tab="meet"] .m2L, body[data-v2][data-kid][data-tab="meet"] .tabsWrap, body[data-v2][data-kid][data-tab="meet"] #careTop, body[data-v2][data-kid][data-tab="meet"] .wrap > h1, body[data-v2][data-kid][data-tab="meet"] #gen { display: none; }
+    body[data-v2][data-kid] .m2R { display: block; }
+    body[data-v2] .tabsWrap { position: static; }   /* two rows of tabs would cover a small screen: they scroll away, Back to top brings them back */
+    body[data-v2] .kidH { top: 0; }
+  }
   /* Meetings tab: one row for each child (Kian, 30 Dec 2026) */
   .mlF { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } .mlF button { min-height: 56px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--muted); font: 700 14px/1.25 'Sora', sans-serif; cursor: pointer; } .mlF button b { display: block; font: 700 18px/1.2 'JetBrains Mono', monospace; color: var(--text); }
   .mlF button[aria-pressed="true"] { border-color: var(--teal); background: rgba(0,201,167,.14); color: var(--teal); } .mlF button[aria-pressed="true"] b { color: var(--teal); } .mlF button:focus-visible, .mlO:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
@@ -1067,11 +1093,13 @@
     if (ms1) html += '<div class="nx">👉 Do this next<b>Set the parent meeting for ' + esc(ms1.s.name) + '</b>Last Starter class: ' + pmWhen(ms1.m.lastDay, ms1.m.lastStart) + '. The meeting must be on that day.</div>';
     else if (!nx && quiet1) html += '<div class="nx">👉 Do this next<b>Call the parent of ' + esc(quiet1.s.name) + '</b>No class for ' + quiet1.m.quiet + ' days, and the parent meeting is not done.</div>';
     else if (nx || !C.canManage) html += '<div class="nx">👉 Do this next<b>' + (!nx ? 'Nothing due now. Well done!' : (nx.x.interviewDone ? 'Talk to the parent of ' : 'Interview ') + esc(nx.s.name)) + '</b>' + (nx ? (nx.x.status === 'overdue' ? 'Overdue since ' : 'By ') + dueText(nx.x.dueBy) : 'A child shows here after Starter class 4, or every 12 sessions.') + '</div>';
+    if (V2()) html = '<h2 id="careTop">Interviews and parent meetings</h2>' + (CARE_MSG && !mlShown(C, ML_OPEN) ? '<div class="card sub" role="status" style="margin-bottom:10px">' + esc(CARE_MSG) + '</div>' : '') + '<div class="m2"><div class="m2L">' + nextCard(C);
     html += mlSection(C, false) + (monthList(C) ? '<details id="monthBox"' + (MONTH_OPEN ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>Finished this month, by trainer</b></summary>' + monthList(C) + '</details>' : '') + othersCard(C);
     if (C.canManage && (C.noMeeting || []).length) {
       html += '<details class="card" style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Parent declined or not reachable (Kian and head facilitator only)</summary>' + C.noMeeting.map(function (t) {
         return '<div class="item"><span><b>' + esc(t.name) + '</b></span><span class="n">' + t.declined + ' declined, ' + t.notReachable + ' not reachable, of ' + t.saved + '</span></div>' + t.list.map(function (x) { return '<div class="sub">' + esc(x.day) + ' · ' + esc(x.student) + ' · ' + esc(x.how) + ': ' + esc(x.notes) + '</div>'; }).join(''); }).join('') + '</details>';
     }
+    if (V2()) html += '</div><div class="m2R" id="kidPane">' + kidPane(C) + '</div></div>';
     return html;
   }
   /* ---- Home Coach tab (Kian, 28 Dec 2026): Kian and head facilitators only. Every change names the child and the trainer, and asks once. ---- */
@@ -1228,18 +1256,74 @@
   function mlShown(C, id) { return !!id && mlKids(C).some(function (k) { return k.s.memberId === id; }); }
   /** Open one child, whatever the filters say. */
   function mlShow(id) { var k = mlKids(CARE).filter(function (x) { return x.s.memberId === id; })[0]; ML_OPEN = id; PM_OPEN = ''; FIL.meet.q = FIL.meet.co = ''; if (k) ML.meet.f = k.L[0].cat; }
+  /* ---- Meetings v2: the next child, the three steps, one child on the screen ---- */
+  var KID_NEXT = false;
+  function V2() { return !!(CARE && !CARE.error && CARE.meetV2); }
+  /** The three steps for one mark. ok = done, can = can be opened, opt = not needed for a child who stopped coming, now = do this next. */
+  function kidSteps(i) {
+    var m = i.m, x = i.x, live = !!m && m.state !== 'done';
+    var ivDone = x ? !!x.interviewDone : !!(m && m.interviewDone), canIv = !!x || !!CARE.ivEarly && live && m.key === 'starter';
+    var set = live && !(m.early && m.lastKnown && !m.lastDay && !m.over);
+    var rec = x ? !x.meetingDone && !(live && m.early && !m.over) : live && (!m.early || m.over), met = x ? !!x.meetingDone : !live;
+    var S3 = [{ id: 'interview', t: 'Talk to the child', ok: ivDone, can: canIv && !ivDone, opt: !x && live && (!!m.quiet || !!(m.early && m.over)) },
+      { id: 'date', t: 'Set a day with the parent', ok: live ? !!m.date : met, can: !!set },
+      { id: 'meeting', t: 'Talk to the parent', ok: met, can: !!rec }];
+    var n = S3.filter(function (t) { return !t.ok && t.can && !t.opt; })[0] || S3.filter(function (t) { return !t.ok && t.can; })[0]; if (n) n.now = true;
+    return S3;
+  }
+  /** Open one child with the next step ready. */
+  function kidOpen(id) {
+    ML_OPEN = id; CARE_OPEN = {}; PM_OPEN = ''; PM_ERR = ''; CARE_ERR = '';
+    var k = mlKids(CARE).filter(function (x) { return x.s.memberId === id; })[0]; if (!k) return;
+    var i = k.L[0], key = id + '|' + (i.m || i.x).key, n = kidSteps(i).filter(function (t) { return t.now; })[0];
+    if (n) { if (n.id === 'date') PM_OPEN = key; else CARE_OPEN[key] = n.id; }
+  }
+  function kidSeen() { var p = $('kidPane'); if (!p) return; if (window.matchMedia('(max-width: 859px)').matches) window.scrollTo(0, 0); else p.scrollIntoView({ block: 'nearest' }); }
+  function nextCard(C) {
+    var K = mlKids(C), own = K.filter(function (k) { return !C.canManage || k.s.coachEmail === C.myEmail; }), k = own[0] || (C.canManage ? K[0] : null);
+    if (!k) return '<div class="nx">👉 Do this next<b>Nothing is waiting. Well done!</b>A child shows here after Starter class 3, or every 12 sessions.</div>';
+    var n = k.L[0].n;
+    return '<div class="nx">👉 ' + (own[0] ? 'Your next child' : 'Next in the list') + '<b>' + esc(k.s.name) + '</b>' + esc(n[0]) + ' · ' + esc(n[1]) + '<button type="button" class="btn" data-kidgo="' + esc(k.s.memberId) + '" style="margin-top:10px">Start</button></div>';
+  }
+  function kidPane(C) {
+    var K = mlKids(C), k = K.filter(function (x) { return x.s.memberId === ML_OPEN; })[0], ALL = [];
+    if (!k) return '<div class="card sub kidNone">👈 Tap a child in the list, or tap Start. The steps open here.</div>';
+    K.forEach(function (x) { ALL = ALL.concat(x.L); });
+    return '<div class="kidH"><button type="button" class="kidBack" data-kidback>← Back</button><b>' + esc(k.s.name) + (C.canManage ? '<small>Home Coach: ' + esc(k.s.coachName || 'none yet') + '</small>' : '') + '</b></div>' +
+      (CARE_MSG ? '<div class="sub" role="status" style="color:var(--teal);margin-top:8px">' + esc(CARE_MSG) + '</div>' : '') + k.L.map(function (i) { return kidItem(C, i, ALL); }).join('');
+  }
+  function kidItem(C, i, ALL) {
+    var m = i.m, x = i.x, s = i.s, k = s.memberId + '|' + (m || x).key, form = CARE_OPEN[k] || '', live = m && m.state !== 'done';
+    var sib = live && m.group ? ALL.filter(function (y) { return y !== i && y.m && y.m.group === m.group && y.m.state === m.state; }) : [], R = [i].concat(sib), pm = !!live && PM_OPEN === k;
+    var due = (x && x.dueBy) || (m && m.dueBy) || '', S3 = kidSteps(i), open = pm ? 'date' : form, now = S3.filter(function (t) { return t.now; })[0], at = S3.map(function (t) { return t.id; }).indexOf(open);
+    var say = { interview: 'Ask these questions in class. Write short answers, in the child\'s own words. Then save.', date: 'Agree a day and time with the parent. Then save it here.', meeting: 'Before you talk to the parent, tap "Show the highlights for the parent". After the talk, fill in the form and save.' };
+    var h = '<div class="mlI"><div class="sub">' + (live ? pmQuiet(m, false) + (m.early ? pmEarly(m, false, false) : esc(m.label)) : esc((x || m).label)) + (due ? ' · finish by ' + niceDay(due) : '') + '</div>' +
+      (live && m.date ? '<div class="pmD">📅 ' + pmWhen(m.date, m.time) + ' · ' + esc(m.how) + '</div>' + (m.notFree ? '<div class="sub" style="color:var(--good)">Parent not free on the last class day</div>' : '') + (m.setBy && m.setBy !== s.coachName ? '<div class="sub">Date set by ' + esc(m.setBy) + '</div>' : '') : '') +
+      (sib.length ? '<div class="sub">Same meeting as ' + sib.map(function (y) { return esc(y.s.name); }).join(' and ') + '. Record it for each child.</div>' : '') +
+      '<div class="stp" role="group" aria-label="The three steps">' + S3.map(function (t, n) {
+        return '<button type="button" ' + (t.id === 'date' ? 'data-pmset="' + esc(k) + '"' : 'data-care="' + esc(k) + '|' + t.id + '"') + (open === t.id ? ' aria-current="step"' : '') + (t.ok ? ' class="ok"' : '') + (t.can ? '' : ' disabled') + '><i>' + (t.ok ? '✓' : n + 1) + '</i>' + t.t + (t.opt && !t.ok ? '<small>if you can</small>' : '') + '</button>'; }).join('') + '</div>' +
+      (at >= 0 ? '<div class="stpSay"><b>Step ' + (at + 1) + ' of 3.</b> ' + say[open] + '</div>' : now ? '<div class="stpSay">Next: <b>step ' + (S3.indexOf(now) + 1) + ', ' + now.t.toLowerCase() + '</b>. Tap it above.</div>'
+        : live && m.early && !m.over ? '<div class="stpSay">You can record the parent meeting after Starter class 4 is logged.</div>' : '');
+    if (open === 'interview' && S3[0].can) h += '<div class="careForm" data-k="' + esc(k) + '" data-part="interview">' + (C.questions || []).map(function (q) {
+      return '<label class="sub" style="display:block;margin-top:8px">' + esc(q.label) + ' (the student\'s words)<textarea rows="2" maxlength="600" data-q="' + esc(q.key) + '" style="width:100%;' + SEL + '"></textarea></label>';
+    }).join('') + '<button class="btn" data-save="' + esc(k) + '">Save interview</button></div>';
+    if (open === 'meeting' && S3[2].can) h += meetForm(C, k);
+    if (open === 'date' && S3[1].can) h += pmForm(C, R, ALL, k);
+    return h + '</div>';
+  }
   function mlSection(C, ro) {
     var p = ro ? 'others' : 'meet', K = mlKids(C), ALL = [], done = [];
     K.forEach(function (k) { ALL = ALL.concat(k.L); });
     (C.students || []).forEach(function (s) { (s.meetings || []).forEach(function (m) { if (m.state === 'done') done.push({ s: s, m: m }); }); });
     done.sort(function (a, b) { return a.m.doneOn < b.m.doneOn ? 1 : -1; });
     var coach = function (s) { return C.canManage ? ' <span class="sub">· ' + esc(s.coachName || 'no Home Coach') + '</span>' : ''; };
-    return '<div id="' + (ro ? 'pmOthers' : 'mlOwn') + '">' + (C.canManage ? filterBar(p, C.students) : '') +
+    var v2 = V2() && !ro;
+    return '<div id="' + (ro ? 'pmOthers' : 'mlOwn') + '">' + (C.canManage ? filterBar(p, C.students) : v2 ? filterBar(p, C.students).replace('class="fTwo"', 'class="fTwo one"') : '') +
       '<div class="mlF" role="group" aria-label="Which children to show">' + ML_CAT.map(function (c) { return '<button type="button" data-mlf="' + c[0] + '" aria-pressed="false"><b>0</b>' + c[1] + '</button>'; }).join('') + '</div>' +
       '<div class="card" style="margin-top:10px"><div class="sub" data-mlsay role="status" style="margin-bottom:6px"></div>' + K.map(function (k) {
         var n = k.L[0].n, open = ML_OPEN === k.s.memberId;
         return '<div class="mlR fRow"' + fAttr([k.s]) + ' data-cat="' + k.L[0].cat + '" data-ml="' + esc(k.s.memberId) + '"><button type="button" class="mlO" aria-expanded="' + open + '"><span><b>' + esc(k.s.name) + '</b>' + coach(k.s) + '<small' + (n[2] ? ' class="late"' : '') + '>' + esc(n[1]) + (k.L.length > 1 ? ' · ' + (k.L.length - 1) + ' more' : '') + '</small></span><span class="mlN' + (n[0] === 'Meeting set' ? ' wait' : '') + '">' + esc(n[0]) + '</span></button>' +
-          (open ? (CARE_MSG ? '<div class="sub" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '') + k.L.map(function (i) { return mlBody(C, ro, i, ALL); }).join('') : '') + '</div>';
+          (open && !v2 ? (CARE_MSG ? '<div class="sub" role="status" style="color:var(--teal)">' + esc(CARE_MSG) + '</div>' : '') + k.L.map(function (i) { return mlBody(C, ro, i, ALL); }).join('') : '') + '</div>';
       }).join('') + '<button type="button" class="btn ghost mlMore" data-mlall hidden></button></div>' +
       (done.length ? '<details data-mldone' + (ML_DONE ? ' open' : '') + ' style="margin-top:10px"><summary style="cursor:pointer"><b>✅ Parent meetings done in the last 60 days: <span>' + done.length + '</span></b></summary>' + done.map(function (d) {
         return '<div class="pmR fRow"' + fAttr([d.s]) + ' data-cat="done"><b>' + esc(d.s.name) + '</b>' + coach(d.s) + '<div class="sub">✅ ' + pmWhen(d.m.doneOn) + (d.m.doneHow ? ' · ' + esc(d.m.doneHow) : '') + (d.m.doneBy ? ' · by ' + esc(d.m.doneBy) : '') + '</div></div>'; }).join('') + '</details>' : '') +
@@ -1304,7 +1388,10 @@
     var of = function (b) { return b.closest('#pmOthers') ? 'others' : 'meet'; };
     all('[data-mlf]', function (b) { var p = of(b); ML[p].f = b.getAttribute('data-mlf'); ML[p].all = false; if (FIL[p].q) { FIL[p].q = ''; var q = b.closest('#pmOthers, #mlOwn').querySelector('[data-fq]'); if (q) q.value = ''; } mlGo(p); });
     all('[data-mlall]', function (b) { ML[of(b)].all = true; mlGo(of(b)); });
+    all('[data-kidgo]', function (b) { kidOpen(b.getAttribute('data-kidgo')); CARE_MSG = ''; render(); kidSeen(); });
+    all('[data-kidback]', function () { var id = ML_OPEN; ML_OPEN = ''; CARE_OPEN = {}; PM_OPEN = ''; PM_ERR = ''; CARE_ERR = ''; render(); var r = document.querySelector('.mlR[data-ml="' + id + '"]'); if (r) { r.scrollIntoView({ block: 'center' }); r.firstChild.focus({ preventScroll: true }); } });
     all('.mlO', function (b) {
+      if (V2() && !b.closest('#pmOthers')) { kidOpen(b.parentNode.getAttribute('data-ml')); CARE_MSG = ''; render(); kidSeen(); return; }
       var id = b.parentNode.getAttribute('data-ml'); ML_OPEN = ML_OPEN === id ? '' : id; CARE_OPEN = {}; PM_OPEN = ''; PM_ERR = ''; CARE_MSG = ''; CARE_ERR = ''; render();
       var r = document.querySelector('.mlR[data-ml="' + id + '"]'); if (r) { r.firstChild.focus({ preventScroll: true }); r.scrollIntoView({ block: 'nearest' }); }
     });
@@ -1397,7 +1484,9 @@
   function mbAdvice(b) {
     var H = mbHigh(b), c = (b.facts && b.facts.comments) || [], lc = (b.facts && b.facts.lessonComments) || [];
     var one = function (x) { return '<p><b>' + [x.on ? mbDay(x.on) : 'Date not saved', esc(x.item), esc(x.by)].filter(Boolean).join(' · ') + '</b><br>' + (x.note ? esc(x.note) : 'No comment') + '</p>'; };
-    return '<div class="hl"><b style="font-size:16px">' + (!H.groups.length ? 'No points to show yet' : H.groups.length === 1 ? 'Tell the parent this' : 'Tell the parent these ' + H.groups.length + ' things') + '</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
+    var br = b.brief || {};
+    return (br.where ? '<div class="hlW">📍 <b>Where ' + esc(b.name) + ' is</b><br>' + esc(br.where) + '</div>' : '') + (br.show ? '<div class="hlW">🎬 <b>Show the parent</b><br>' + esc(br.show) + '</div>' : '') +
+      '<div class="hl"><b style="font-size:16px">' + (!H.groups.length ? 'No points to show yet' : H.groups.length === 1 ? 'Tell the parent this' : 'Tell the parent these ' + H.groups.length + ' things') + '</b>' + (H.fact ? '<div class="sub">' + esc(H.fact) + '</div>' : '') +
       H.groups.map(function (g) { return '<h4>' + esc(g[0]) + '</h4><ul>' + g[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }).join('') +
       (H.more.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--teal);font-weight:700">More things ' + esc(b.name) + ' did (' + H.more.length + ')</summary><ul>' + H.more.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>' : '') +
       (b.brief ? '' : '<div class="mbWarn">The written summary for this child is not ready yet. ' + (H.groups.length ? 'These points come from the lesson records only. Read the comments below and add what you saw.' : 'Read the class comments below. Choose one thing the child does well, one thing to work on, and one next step.') + '</div>') + '</div>' +
@@ -1524,12 +1613,12 @@
   function careSaved(d) {
     if (PM_SENT) {
       PM_SENT = false;
-      if (d.ok) { delete PM_D[PM_OPEN]; PM_OPEN = ''; CARE_MSG = (d.plan === 'removed' ? 'Date removed.' : 'Date saved.') + ' Refreshing…'; } else PM_ERR = d.error || 'Could not save.';
+      if (d.ok) { delete PM_D[PM_OPEN]; PM_OPEN = ''; KID_NEXT = d.plan !== 'removed'; CARE_MSG = (d.plan === 'removed' ? 'Date removed.' : 'Date saved.') + ' Refreshing…'; } else PM_ERR = d.error || 'Could not save.';
       render(); return;
     }
     CARE_ERR = '';
     if (d.ok) {
-      if (d.set == null) Object.keys(CARE_OPEN).forEach(function (k) { delete DRAFT[k + '|' + CARE_OPEN[k]]; });
+      if (d.set == null) { Object.keys(CARE_OPEN).forEach(function (k) { delete DRAFT[k + '|' + CARE_OPEN[k]]; }); KID_NEXT = true; }
       CARE_OPEN = {};
       CARE_MSG = d.set != null
         ? 'Home Coach set for ' + d.set + ' students.' + (d.skipped ? ' ' + d.skipped + ' left for you to place by hand, because their suggested trainer is at the cap.' : '') + (d.mentors ? ' ' + d.mentors + ' Starter records now name the Home Coach as mentor.' : '') + ' Refreshing…'
@@ -2243,6 +2332,7 @@
       '<div data-pane="help"><h2 id="meetHelp">Interviews and parent meetings</h2>' + careRules() + careAnswers() + chSection() + '</div><div data-pane="coach">' + (coachSection() || '<div class="card sub">Loading the Home Coaches…</div>') + '</div><div data-pane="fix">' + (crSection() || '<div class="card sub">Loading the tasks…</div>') + '</div>' +
       (canObs ? '<div data-pane="manage">' + talkBox() + stuckAllBox() + mindsetAllBox() + '<button class="btn ghost" id="copyBtn">Copy summary for the Lark group</button><button class="btn ghost" id="copyPrivBtn">Copy a private message for each trainer (managers)</button>' +
         '<details class="card" id="mgrBox" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Manager tools (Kian and head facilitator only)</summary>' + checkBox() + obsForm() + leaveForm() + '</details></div>' : '');
+    document.body.toggleAttribute('data-v2', V2()); document.body.toggleAttribute('data-kid', V2() && !!ML_OPEN && mlShown(CARE, ML_OPEN));
     $('out').innerHTML = html;
     if (window.RT) RT.mount($('rtHere'));
     pageTabs(!!my, !!canObs);
@@ -2300,7 +2390,8 @@
     if (d && d.source === 'stuck-plan-saved') return spSaved(d);
     if (d && d.source === 'trainer-observation-saved') return obsSaved(d);
     if (d && d.source === 'trainer-leave-saved') return leaveSaved(d);
-    if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', ''); if (DATA) render(); return; }
+    if (d && d.source === 'student-care') { CARE = d; if (CARE_MSG && /Refreshing/.test(CARE_MSG)) CARE_MSG = CARE_MSG.replace(' Refreshing…', '');
+      if (KID_NEXT) { KID_NEXT = false; if (V2() && ML_OPEN) { var msg = CARE_MSG; if (mlShown(CARE, ML_OPEN)) kidOpen(ML_OPEN); else { ML_OPEN = ''; msg = (msg ? msg + ' ' : '') + 'This child is finished. Well done!'; } CARE_MSG = msg; } } if (DATA) render(); return; }
     if (d && d.source === 'care-open') return careGo(d.memberId);
     if (d && d.source === 'care-brief-data') return briefData(d);
     if (d && d.source === 'care-saved') return careSaved(d);
